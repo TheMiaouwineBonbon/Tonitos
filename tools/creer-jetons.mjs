@@ -1,14 +1,14 @@
 // =====================================================================
 // Spellaho - Les jetons deviennent des cartes
 // ---------------------------------------------------------------------
-// Quatre creatures sont fabriquees en cours de partie sans exister nulle
+// Plusieurs creatures sont fabriquees en cours de partie sans exister nulle
 // part au catalogue : impossible de les voir dans la Collection, et
 // surtout impossible de les IMPRIMER. Sur une table, il faut pourtant
 // bien poser quelque chose quand Largage d Ulgod sort deux squelettes.
 //
 // Elles vivent dans data/tokens.json, a part :
-//   - leur numerotation est la leur (J1/4 a J4/4), donc les 204 cartes
-//     du set gardent les numeros deja imprimes ;
+//   - leur numerotation est la leur, donc les cartes du set gardent leurs
+//     numeros de collection ;
 //   - le constructeur de decks ne les voit pas, puisqu il ne recoit que
 //     { cards, spells, lands }. Aucun deck ne peut donc en contenir.
 //
@@ -110,6 +110,21 @@ const definitions = [
     flavor: "La forêt ne délègue qu'à ceux qui savent attendre.",
     image: "Images/Protécteurs de la nature.PNG",
     palette: { primary: "#3f8a45", secondary: "#a9d778", deep: "#112513" }
+  },
+  {
+    id: "mouton-jeton",
+    name: "Mouton",
+    subtitle: "Une menace devenue laine",
+    family: "Incolore",
+    type: "Jeton - Mouton",
+    attack: 1,
+    life: 1,
+    keywords: ["Jeton"],
+    abilityName: "Bêlement confus",
+    abilityText: "Créé par Métamorphose. Ce Mouton remplace entièrement la créature transformée.",
+    flavor: "Il se souvient vaguement d'avoir été redoutable.",
+    image: "Images/Mouton.png",
+    palette: { primary: "#7b776c", secondary: "#f4e7c5", deep: "#24211d" }
   }
 ];
 

@@ -50,7 +50,7 @@ export const DECKS = [
       creatures: [
         { id: "chevalier-froussard", copies: 4 },
         { id: "guerrier-lapin", copies: 2 },
-        { id: "robot-antique-drone", copies: 1 },
+        { id: "petit-elementaire-forces-unies", copies: 1 },
         { id: "fee", copies: 3 },
         { id: "dyklanne", copies: 1 },
         { id: "protecteurs-nature", copies: 3 },
@@ -68,7 +68,7 @@ export const DECKS = [
         { id: "chute", copies: 3 },
         { id: "benediction-du-heros", copies: 2 },
         { id: "vengeance-uldrid", copies: 2 },
-        { id: "generateur-antique", copies: 1 }
+        { id: "metamorphose", copies: 1 }
       ]
     }
   },

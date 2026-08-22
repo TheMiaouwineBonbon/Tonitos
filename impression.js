@@ -11,7 +11,7 @@
 // externes. Inline, elles s affichent et restent vectorielles.
 // =====================================================================
 import { cardSvg } from "./carte-gabarit.mjs?v=20260820-couts-1";
-import { DECKS, deckPrintList, getDeckSpec } from "./decks.mjs?v=20260822-envoye-1";
+import { DECKS, deckPrintList, getDeckSpec } from "./decks.mjs?v=20260822-metamorphose-1";
 
 const COLONNES = 3;
 const LIGNES = 3;
@@ -330,9 +330,11 @@ function remplirSelection() {
 function majEtatInterface() {
   const estDeck = els.selection.value.startsWith("deck:");
   els.categorie.disabled = estDeck;
-  els.categorie.closest("label").style.opacity = estDeck ? 0.45 : 1;
+  const categorieLabel = els.categorie.closest("label");
+  if (categorieLabel) categorieLabel.style.opacity = estDeck ? 0.45 : 1;
   els.retournement.disabled = els.faces.value === "recto";
-  els.retournement.closest("label").style.opacity = els.faces.value === "recto" ? 0.45 : 1;
+  const retournementLabel = els.retournement.closest("label");
+  if (retournementLabel) retournementLabel.style.opacity = els.faces.value === "recto" ? 0.45 : 1;
 }
 
 async function init() {

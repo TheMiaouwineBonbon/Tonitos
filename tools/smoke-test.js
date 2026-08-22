@@ -814,7 +814,7 @@ async function main() {
 
   res = await fetch(`${base}/data/cards.json`);
   const cards = await res.json();
-  check("cards.json = 91 créatures", Array.isArray(cards) && cards.length === 91);
+  check("cards.json = 92 créatures", Array.isArray(cards) && cards.length === 92);
   const connor = cards.find((c) => c.id === "roi-sorcier-connor");
   check(
     "Roi Sorcier Connor = Blanc 1/2 à croissance",
@@ -868,7 +868,7 @@ async function main() {
       gameSource.includes("tickDelayedReturns")
   );
   check(
-    "Les 24 nouvelles créatures respectent leur identité",
+    "Les 25 nouvelles créatures respectent leur identité",
     [
       ["aventurier", "Blanc"],
       ["envoye-bhaal", "Noir"],
@@ -893,7 +893,8 @@ async function main() {
       ["robot-antique-argonien", "Bleu"],
       ["robot-antique-khajiit", "Vert"],
       ["mage-supreme-claudia", "Bleu"],
-      ["mage-supreme-dominica", "Noir"]
+      ["mage-supreme-dominica", "Noir"],
+      ["petit-elementaire-forces-unies", "Incolore"]
     ].every(([id, family]) => cards.find((card) => card.id === id)?.family === family)
   );
   check(
@@ -974,7 +975,7 @@ async function main() {
 
   res = await fetch(`${base}/data/spells.json`);
   const spells = await res.json();
-  check("55 sorts avec illustrations autonomes", spells.length === 55);
+  check("56 sorts avec illustrations autonomes", spells.length === 56);
   check(
     "Aucun sort ne réutilise une image de créature ou de terrain",
     spells.every((spell) => !cards.some((c) => c.image === spell.image))
@@ -998,6 +999,16 @@ async function main() {
   check("Aucune limite = Rouge", spells.find((s) => s.id === "aucune-limite")?.family === "Rouge");
   check("Sommeil menaçant = Bleu", spells.find((s) => s.id === "sommeil-menacant")?.family === "Bleu");
   check("Terrible découverte = Bleu", spells.find((s) => s.id === "terrible-decouverte")?.family === "Bleu");
+  const metamorphose = spells.find((spell) => spell.id === "metamorphose");
+  check(
+    "Métamorphose transforme une créature en Mouton pour 2 blancs et 1 générique",
+    metamorphose?.family === "Blanc" &&
+      metamorphose?.cost === 3 &&
+      metamorphose?.manaCost?.Blanc === 2 &&
+      metamorphose?.manaCost?.generic === 1 &&
+      metamorphose?.effect === "metamorphoseSheep" &&
+      gameSource.includes('card.effect === "metamorphoseSheep"')
+  );
   check(
     "Générateur antique = artefact incolore créateur de Robots",
     spells.find((spell) => spell.id === "generateur-antique")?.family === "Incolore" &&
@@ -1135,6 +1146,15 @@ async function main() {
   // Les jetons ont leur propre fichier et leur propre numerotation, mais ils
   // sont imprimes comme les autres : leur SVG doit exister lui aussi.
   const tokens = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "tokens.json"), "utf8"));
+  const mouton = tokens.find((token) => token.id === "mouton-jeton");
+  check(
+    "Le Mouton est un jeton 1/1 séparé des decks",
+    tokens.length === 5 &&
+      mouton?.token === true &&
+      mouton?.attack === 1 &&
+      mouton?.life === 1 &&
+      mouton?.image === "Images/Mouton.png"
+  );
   const allCards = [...cards, ...lands, ...spells, ...tokens];
   const svgFileName = (name) => `${name}.svg`.replace(/[<>:"/\\|?*]/g, "-");
   const generatedSvgFiles = fs.readdirSync(path.join(__dirname, "..", "Images", "Cartes"))
@@ -1206,6 +1226,13 @@ async function main() {
     whiteGreenDeck.lands.length === 24 &&
       whiteGreenDeck.creatures.length === 22 &&
       whiteGreenDeck.spells.length === 14
+  );
+  check(
+    "Métamorphose et le Petit élémentaire remplacent Générateur et Drone dans le deck Blanc/Vert",
+    whiteGreenCopies.get("metamorphose") === 1 &&
+      whiteGreenCopies.get("petit-elementaire-forces-unies") === 1 &&
+      !whiteGreenCopies.has("generateur-antique") &&
+      !whiteGreenCopies.has("robot-antique-drone")
   );
   check(
     "Le deck Blanc/Vert definitif respecte couleurs, unicite legendaire et quatre copies",

@@ -27,7 +27,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "147/204"
+    "numero": "149/206"
   },
   {
     "id": "chateau-luxurieux",
@@ -57,7 +57,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "148/204"
+    "numero": "150/206"
   },
   {
     "id": "monde-au-dessus",
@@ -87,7 +87,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "149/204"
+    "numero": "151/206"
   },
   {
     "id": "monde-celeste-azure",
@@ -121,7 +121,7 @@
       "fit": "cover",
       "position": "58% 46%"
     },
-    "numero": "150/204"
+    "numero": "152/206"
   },
   {
     "id": "oceania-cite-sous-marine",
@@ -151,7 +151,7 @@
       "secondary": "#83d8ff",
       "deep": "#0d2231"
     },
-    "numero": "151/204"
+    "numero": "153/206"
   },
   {
     "id": "ruines-sous-marine",
@@ -181,7 +181,7 @@
       "secondary": "#83d8ff",
       "deep": "#0d2231"
     },
-    "numero": "152/204"
+    "numero": "154/206"
   },
   {
     "id": "lac-bleu",
@@ -211,7 +211,7 @@
       "secondary": "#83d8ff",
       "deep": "#0d2231"
     },
-    "numero": "153/204"
+    "numero": "155/206"
   },
   {
     "id": "tempete-bleue",
@@ -241,7 +241,7 @@
       "secondary": "#83d8ff",
       "deep": "#0d2231"
     },
-    "numero": "154/204"
+    "numero": "156/206"
   },
   {
     "id": "cimetiere",
@@ -271,7 +271,7 @@
       "secondary": "#d54454",
       "deep": "#12080d"
     },
-    "numero": "155/204"
+    "numero": "157/206"
   },
   {
     "id": "lac-putride",
@@ -301,7 +301,7 @@
       "secondary": "#d54454",
       "deep": "#12080d"
     },
-    "numero": "156/204"
+    "numero": "158/206"
   },
   {
     "id": "manoir-dracul",
@@ -331,7 +331,7 @@
       "secondary": "#d54454",
       "deep": "#12080d"
     },
-    "numero": "157/204"
+    "numero": "159/206"
   },
   {
     "id": "laboratoire-noir",
@@ -361,7 +361,7 @@
       "secondary": "#d54454",
       "deep": "#12080d"
     },
-    "numero": "158/204"
+    "numero": "160/206"
   },
   {
     "id": "royaume-noxis",
@@ -391,7 +391,7 @@
       "secondary": "#d54454",
       "deep": "#12080d"
     },
-    "numero": "159/204"
+    "numero": "161/206"
   },
   {
     "id": "village-demoniaque",
@@ -421,7 +421,7 @@
       "secondary": "#d54454",
       "deep": "#12080d"
     },
-    "numero": "160/204"
+    "numero": "162/206"
   },
   {
     "id": "forge-elfique-volcanique",
@@ -451,7 +451,7 @@
       "secondary": "#e3a55c",
       "deep": "#28140a"
     },
-    "numero": "161/204"
+    "numero": "163/206"
   },
   {
     "id": "volcan-infinie",
@@ -481,7 +481,7 @@
       "secondary": "#e3a55c",
       "deep": "#28140a"
     },
-    "numero": "162/204"
+    "numero": "164/206"
   },
   {
     "id": "riviere-toukamon",
@@ -511,7 +511,7 @@
       "secondary": "#e3a55c",
       "deep": "#28140a"
     },
-    "numero": "163/204"
+    "numero": "165/206"
   },
   {
     "id": "volcan-rouge",
@@ -541,7 +541,7 @@
       "secondary": "#e3a55c",
       "deep": "#28140a"
     },
-    "numero": "164/204"
+    "numero": "166/206"
   },
   {
     "id": "paradis-uldrid",
@@ -571,7 +571,7 @@
       "secondary": "#a9d778",
       "deep": "#112513"
     },
-    "numero": "165/204"
+    "numero": "167/206"
   },
   {
     "id": "riviere-manhil",
@@ -601,7 +601,7 @@
       "secondary": "#a9d778",
       "deep": "#112513"
     },
-    "numero": "166/204"
+    "numero": "168/206"
   },
   {
     "id": "sentier-uldrid",
@@ -631,7 +631,7 @@
       "secondary": "#a9d778",
       "deep": "#112513"
     },
-    "numero": "167/204"
+    "numero": "169/206"
   },
   {
     "id": "champ-coquelicots",
@@ -661,7 +661,7 @@
       "secondary": "#a9d778",
       "deep": "#112513"
     },
-    "numero": "168/204"
+    "numero": "170/206"
   },
   {
     "id": "prairie-verte",
@@ -691,7 +691,7 @@
       "secondary": "#a9d778",
       "deep": "#112513"
     },
-    "numero": "169/204"
+    "numero": "171/206"
   },
   {
     "id": "entree-ruche",
@@ -726,7 +726,7 @@
       "fit": "cover",
       "position": "50% 48%"
     },
-    "numero": "170/204"
+    "numero": "172/206"
   },
   {
     "id": "nid-ruche",
@@ -761,7 +761,7 @@
       "fit": "cover",
       "position": "50% 48%"
     },
-    "numero": "171/204"
+    "numero": "173/206"
   },
   {
     "id": "temple-antique-desert",
@@ -796,7 +796,7 @@
       "fit": "cover",
       "position": "56% 48%"
     },
-    "numero": "172/204"
+    "numero": "174/206"
   },
   {
     "id": "temple-antique-naturel",
@@ -831,7 +831,7 @@
       "fit": "cover",
       "position": "54% 48%"
     },
-    "numero": "173/204"
+    "numero": "175/206"
   },
   {
     "id": "temple-antique-mers",
@@ -866,7 +866,7 @@
       "fit": "cover",
       "position": "55% 48%"
     },
-    "numero": "174/204"
+    "numero": "176/206"
   },
   {
     "id": "temple-antique-aube-polaire",
@@ -901,7 +901,7 @@
       "fit": "cover",
       "position": "55% 48%"
     },
-    "numero": "175/204"
+    "numero": "177/206"
   },
   {
     "id": "capitale-mythalor",
@@ -937,7 +937,7 @@
       "fit": "cover",
       "position": "50% 45%"
     },
-    "numero": "176/204"
+    "numero": "178/206"
   },
   {
     "id": "capitale-gronnak",
@@ -973,7 +973,7 @@
       "fit": "cover",
       "position": "50% 45%"
     },
-    "numero": "177/204"
+    "numero": "179/206"
   },
   {
     "id": "capitale-madorr",
@@ -1009,7 +1009,7 @@
       "fit": "cover",
       "position": "50% 45%"
     },
-    "numero": "178/204"
+    "numero": "180/206"
   },
   {
     "id": "ville-enneigee",
@@ -1045,7 +1045,7 @@
       "fit": "cover",
       "position": "50% 45%"
     },
-    "numero": "179/204"
+    "numero": "181/206"
   },
   {
     "id": "royaume-paisible",
@@ -1082,7 +1082,7 @@
       "position": "50% 45%"
     },
     "texteEchelle": 0.98,
-    "numero": "180/204"
+    "numero": "182/206"
   },
   {
     "id": "empire-bhaal",
@@ -1118,7 +1118,7 @@
       "fit": "cover",
       "position": "50% 45%"
     },
-    "numero": "181/204"
+    "numero": "183/206"
   },
   {
     "id": "gouffre-namor",
@@ -1155,7 +1155,7 @@
       "position": "50% 45%"
     },
     "texteEchelle": 0.97,
-    "numero": "182/204"
+    "numero": "184/206"
   },
   {
     "id": "village-cache",
@@ -1189,7 +1189,7 @@
       "fit": "cover",
       "position": "50% 48%"
     },
-    "numero": "183/204"
+    "numero": "185/206"
   },
   {
     "id": "royaume-celeste",
@@ -1228,7 +1228,7 @@
       "fit": "cover",
       "position": "50% 45%"
     },
-    "numero": "184/204"
+    "numero": "186/206"
   },
   {
     "id": "sanctuaire-merveilleux",
@@ -1258,7 +1258,7 @@
       "deep": "#2a160d"
     },
     "kind": "land",
-    "numero": "185/204"
+    "numero": "187/206"
   },
   {
     "id": "temple-anormal",
@@ -1290,7 +1290,7 @@
       "deep": "#2a160d"
     },
     "kind": "land",
-    "numero": "186/204"
+    "numero": "188/206"
   },
   {
     "id": "ile-marees",
@@ -1320,7 +1320,7 @@
       "deep": "#081d2a"
     },
     "kind": "land",
-    "numero": "187/204"
+    "numero": "189/206"
   },
   {
     "id": "port-gronnak",
@@ -1350,7 +1350,7 @@
       "deep": "#081d2a"
     },
     "kind": "land",
-    "numero": "188/204"
+    "numero": "190/206"
   },
   {
     "id": "muraille-nazeroth",
@@ -1380,7 +1380,7 @@
       "deep": "#12080d"
     },
     "kind": "land",
-    "numero": "189/204"
+    "numero": "191/206"
   },
   {
     "id": "portail-autre-monde",
@@ -1412,7 +1412,7 @@
       "deep": "#12080d"
     },
     "kind": "land",
-    "numero": "190/204"
+    "numero": "192/206"
   },
   {
     "id": "avant-poste-desertique",
@@ -1442,7 +1442,7 @@
       "deep": "#2b0d08"
     },
     "kind": "land",
-    "numero": "191/204"
+    "numero": "193/206"
   },
   {
     "id": "premier-arbre",
@@ -1472,7 +1472,7 @@
       "deep": "#112513"
     },
     "kind": "land",
-    "numero": "192/204"
+    "numero": "194/206"
   },
   {
     "id": "jardin-sureleve",
@@ -1504,7 +1504,7 @@
       "deep": "#112513"
     },
     "kind": "land",
-    "numero": "193/204"
+    "numero": "195/206"
   },
   {
     "id": "champ-deux-couronnes",
@@ -1536,7 +1536,7 @@
       "deep": "#2a160d"
     },
     "kind": "land",
-    "numero": "194/204"
+    "numero": "196/206"
   },
   {
     "id": "forge-du-mal",
@@ -1568,7 +1568,7 @@
       "deep": "#2b0d08"
     },
     "kind": "land",
-    "numero": "195/204"
+    "numero": "197/206"
   },
   {
     "id": "foret-oceanique",
@@ -1600,7 +1600,7 @@
       "secondary": "#67d3ff",
       "deep": "#081d2a"
     },
-    "numero": "196/204"
+    "numero": "198/206"
   },
   {
     "id": "temple-englouti",
@@ -1632,7 +1632,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "197/204"
+    "numero": "199/206"
   },
   {
     "id": "volcan-marin",
@@ -1664,7 +1664,7 @@
       "secondary": "#ffb45a",
       "deep": "#2b0d08"
     },
-    "numero": "198/204"
+    "numero": "200/206"
   },
   {
     "id": "cathedrale-unite",
@@ -1696,7 +1696,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "199/204"
+    "numero": "201/206"
   },
   {
     "id": "conseil-des-heros",
@@ -1726,7 +1726,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "200/204"
+    "numero": "202/206"
   },
   {
     "id": "trone-des-mers",
@@ -1756,7 +1756,7 @@
       "secondary": "#67d3ff",
       "deep": "#081d2a"
     },
-    "numero": "201/204"
+    "numero": "203/206"
   },
   {
     "id": "grotte-du-mal",
@@ -1786,7 +1786,7 @@
       "secondary": "#d54454",
       "deep": "#12080d"
     },
-    "numero": "202/204"
+    "numero": "204/206"
   },
   {
     "id": "lac-ulgod",
@@ -1816,7 +1816,7 @@
       "secondary": "#ffb45a",
       "deep": "#2b0d08"
     },
-    "numero": "203/204"
+    "numero": "205/206"
   },
   {
     "id": "montagnes-merveilleuses",
@@ -1846,6 +1846,6 @@
       "secondary": "#a9d778",
       "deep": "#112513"
     },
-    "numero": "204/204"
+    "numero": "206/206"
   }
 ]

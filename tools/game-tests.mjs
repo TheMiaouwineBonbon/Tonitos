@@ -1074,6 +1074,61 @@ section("Réseau antique");
 }
 
 // ======================================================================
+// Métamorphose remplace la menace au lieu de la détruire. La créature
+// d'origine ne doit donc ni survivre sous son ancien identifiant, ni
+// rejoindre le cimetière.
+section("Métamorphose et Forces Unies");
+{
+  await lancerPartie("pve");
+  jeu().player.lands.length = 0;
+  for (let i = 0; i < 3; i += 1) {
+    const plaine = jeu().lands.find(
+      (terrain) => (terrain.manaProduction?.colors || []).includes("Blanc")
+    );
+    jeu().player.lands.push({ ...plaine, uid: `terrain-metamorphose-${i}`, tapped: false });
+  }
+
+  const modele = jeu().cards[0];
+  jeu().enemy.board.length = 0;
+  jeu().enemy.board.push(
+    { ...modele, uid: "cible-metamorphose", owner: "enemy", attack: 7, maxLife: 7, currentLife: 7, tapped: false },
+    { ...modele, uid: "petite-menace", owner: "enemy", attack: 1, maxLife: 2, currentLife: 2, tapped: false }
+  );
+  const cimetiereAvant = jeu().enemy.graveyard.length;
+  const metamorphose = jeu().spells.find((sort) => sort.id === "metamorphose");
+  jeu().player.hand.push({ ...metamorphose, uid: "sort-metamorphose" });
+  rendre();
+  const lance = jouerParFiche("sort-metamorphose");
+  const mouton = jeu().enemy.board.find((unite) => unite.id === "mouton-jeton");
+
+  verifier(lance.active, "Métamorphose est jouable avec 2 blancs et 1 générique");
+  verifier(!jeu().enemy.board.some((unite) => unite.uid === "cible-metamorphose"), "La créature la plus forte disparaît entièrement");
+  verifier(jeu().enemy.board.some((unite) => unite.uid === "petite-menace"), "La créature la moins forte reste intacte");
+  verifier(
+    mouton?.token === true && mouton?.attack === 1 && mouton?.maxLife === 1 && mouton?.currentLife === 1,
+    "La cible devient un jeton Mouton 1/1",
+    `${mouton?.attack}/${mouton?.currentLife}`
+  );
+  verifier(mouton?.image === "Images/Mouton.png", "Le Mouton utilise sa propre illustration", mouton?.image);
+  verifier(jeu().enemy.graveyard.length === cimetiereAvant, "Une transformation ne déclenche pas une mort");
+
+  await lancerPartie("pve");
+  const terrain = jeu().lands[0];
+  jeu().player.lands.length = 0;
+  jeu().player.lands.push({ ...terrain, uid: "terrain-elementaire", tapped: false });
+  jeu().player.board.length = 0;
+  jeu().player.life = 16;
+  const elementaire = jeu().cards.find((carte) => carte.id === "petit-elementaire-forces-unies");
+  jeu().player.hand.push({ ...elementaire, uid: "creature-elementaire" });
+  rendre();
+  const pose = jouerParFiche("creature-elementaire");
+  verifier(pose.active, "Petit élémentaire est jouable avec n'importe quel terrain");
+  verifier(jeu().player.board.some((unite) => unite.id === elementaire.id), "Petit élémentaire rejoint le champ de bataille");
+  verifier(jeu().player.life === 17, "Forces Unies rend 1 point de vie", String(jeu().player.life));
+  verifier(debug.validate().length === 0, "L'état reste valide après les deux nouvelles cartes", debug.validate().join(" / "));
+}
+
+// ======================================================================
 // Les jetons doivent avoir LEUR illustration, pas celle du sort qui les
 // invoque : deux squelettes affichaient l'image du Largage.
 section("Squelettes d'Ulgod");

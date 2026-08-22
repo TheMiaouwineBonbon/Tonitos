@@ -3,7 +3,7 @@
 // que le jeu applique.
 import { describeLandProduction, describeManaCost } from "./engine-core.mjs?v=20260821-mort-1";
 
-// Les jetons ferment la liste : ils ne font pas partie des 204 cartes du
+// Les jetons ferment la liste : ils ne font pas partie des cartes du
 // set - ils ont leur propre numerotation - mais il faut pouvoir les
 // consulter et surtout les imprimer, sans quoi rien ne materialise sur la
 // table les squelettes que Largage d Ulgod fait tomber.
@@ -62,7 +62,7 @@ const elements = {
 };
 
 const svgCards = new WeakMap();
-const SVG_ASSET_VERSION = "20260822-jetons-1";
+const SVG_ASSET_VERSION = "20260822-metamorphose-1";
 
 const svgObserver = "IntersectionObserver" in window
   ? new IntersectionObserver((entries) => {

@@ -30,7 +30,7 @@
       "fit": "cover",
       "position": "50% 42%"
     },
-    "numero": "092/204"
+    "numero": "093/206"
   },
   {
     "id": "malediction-ulgod",
@@ -59,7 +59,7 @@
       "deep": "#2b0d08"
     },
     "effect": "dealAllEnemies2",
-    "numero": "093/204"
+    "numero": "094/206"
   },
   {
     "id": "pitie-aldia",
@@ -88,7 +88,7 @@
       "deep": "#3d3520"
     },
     "effect": "restoreTeam",
-    "numero": "094/204"
+    "numero": "095/206"
   },
   {
     "id": "benediction-du-heros",
@@ -117,7 +117,7 @@
       "deep": "#3d3520"
     },
     "effect": "buffTeam1",
-    "numero": "095/204"
+    "numero": "096/206"
   },
   {
     "id": "vengeance-uldrid",
@@ -147,7 +147,7 @@
     },
     "effect": "vengeanceUldrid",
     "texteEchelle": 0.98,
-    "numero": "096/204"
+    "numero": "097/206"
   },
   {
     "id": "pierre-norne",
@@ -175,7 +175,7 @@
       "deep": "#17140f"
     },
     "effect": "drawOneGainOne",
-    "numero": "097/204"
+    "numero": "098/206"
   },
   {
     "id": "sceptre-rena",
@@ -204,7 +204,7 @@
       "deep": "#112513"
     },
     "effect": "createGuardian",
-    "numero": "098/204"
+    "numero": "099/206"
   },
   {
     "id": "confiance-aldia",
@@ -233,7 +233,7 @@
       "deep": "#3d3520"
     },
     "effect": "toughTeam",
-    "numero": "099/204"
+    "numero": "100/206"
   },
   {
     "id": "protection-umi",
@@ -262,7 +262,7 @@
       "deep": "#0d2231"
     },
     "effect": "freezeAll",
-    "numero": "100/204"
+    "numero": "101/206"
   },
   {
     "id": "courroux-ulgod",
@@ -291,7 +291,7 @@
       "deep": "#2b0d08"
     },
     "effect": "dealHero3",
-    "numero": "101/204"
+    "numero": "102/206"
   },
   {
     "id": "retour-vie",
@@ -320,7 +320,7 @@
       "deep": "#120711"
     },
     "effect": "reanimate",
-    "numero": "102/204"
+    "numero": "103/206"
   },
   {
     "id": "abysses",
@@ -353,7 +353,7 @@
       "fit": "cover",
       "position": "50% 38%"
     },
-    "numero": "103/204"
+    "numero": "104/206"
   },
   {
     "id": "amour-rena",
@@ -386,7 +386,7 @@
       "fit": "cover",
       "position": "50% 48%"
     },
-    "numero": "104/204"
+    "numero": "105/206"
   },
   {
     "id": "repos-heros",
@@ -419,7 +419,7 @@
       "fit": "cover",
       "position": "50% 48%"
     },
-    "numero": "105/204"
+    "numero": "106/206"
   },
   {
     "id": "reincarnation-divine",
@@ -453,7 +453,7 @@
       "position": "50% 42%"
     },
     "texteEchelle": 0.97,
-    "numero": "106/204"
+    "numero": "107/206"
   },
   {
     "id": "damnation",
@@ -486,7 +486,7 @@
       "fit": "cover",
       "position": "50% 44%"
     },
-    "numero": "107/204"
+    "numero": "108/206"
   },
   {
     "id": "menace-abysses",
@@ -519,7 +519,7 @@
       "fit": "cover",
       "position": "50% 50%"
     },
-    "numero": "108/204"
+    "numero": "109/206"
   },
   {
     "id": "passe-naturel",
@@ -552,7 +552,7 @@
       "fit": "cover",
       "position": "50% 50%"
     },
-    "numero": "109/204"
+    "numero": "110/206"
   },
   {
     "id": "couronne-ulgod",
@@ -585,7 +585,7 @@
       "fit": "cover",
       "position": "50% 50%"
     },
-    "numero": "110/204"
+    "numero": "111/206"
   },
   {
     "id": "ancien-corps-bhaal",
@@ -618,7 +618,7 @@
       "fit": "cover",
       "position": "50% 50%"
     },
-    "numero": "111/204"
+    "numero": "112/206"
   },
   {
     "id": "esprits-vengeurs",
@@ -651,7 +651,7 @@
       "fit": "cover",
       "position": "50% 50%"
     },
-    "numero": "112/204"
+    "numero": "113/206"
   },
   {
     "id": "ego-des-hommes",
@@ -684,7 +684,7 @@
       "fit": "cover",
       "position": "50% 48%"
     },
-    "numero": "113/204"
+    "numero": "114/206"
   },
   {
     "id": "aucune-limite",
@@ -717,7 +717,7 @@
       "fit": "cover",
       "position": "50% 44%"
     },
-    "numero": "114/204"
+    "numero": "115/206"
   },
   {
     "id": "sommeil-menacant",
@@ -750,7 +750,7 @@
       "fit": "cover",
       "position": "58% 48%"
     },
-    "numero": "115/204"
+    "numero": "116/206"
   },
   {
     "id": "terrible-decouverte",
@@ -783,7 +783,7 @@
       "fit": "cover",
       "position": "53% 48%"
     },
-    "numero": "116/204"
+    "numero": "117/206"
   },
   {
     "id": "generateur-antique",
@@ -816,7 +816,7 @@
       "fit": "cover",
       "position": "50% 48%"
     },
-    "numero": "117/204"
+    "numero": "118/206"
   },
   {
     "id": "conseil-des-sages",
@@ -849,7 +849,7 @@
       "fit": "cover",
       "position": "50% 47%"
     },
-    "numero": "118/204"
+    "numero": "119/206"
   },
   {
     "id": "rivalite-au-dela-du-temps",
@@ -889,7 +889,7 @@
       "position": "50% 50%",
       "svgFit": "cover"
     },
-    "numero": "119/204"
+    "numero": "120/206"
   },
   {
     "id": "la-verite",
@@ -923,7 +923,7 @@
       "position": "50% 48%",
       "svgFit": "cover"
     },
-    "numero": "120/204"
+    "numero": "121/206"
   },
   {
     "id": "assassinat",
@@ -957,7 +957,7 @@
       "position": "42% 47%",
       "svgFit": "cover"
     },
-    "numero": "121/204"
+    "numero": "122/206"
   },
   {
     "id": "pacte-maudit",
@@ -991,7 +991,7 @@
       "position": "50% 46%",
       "svgFit": "cover"
     },
-    "numero": "122/204"
+    "numero": "123/206"
   },
   {
     "id": "trident-umi",
@@ -1024,7 +1024,7 @@
       "fit": "cover",
       "position": "50% 40%"
     },
-    "numero": "123/204"
+    "numero": "124/206"
   },
   {
     "id": "desolation",
@@ -1063,7 +1063,7 @@
       "fit": "cover",
       "position": "55% 50%"
     },
-    "numero": "124/204"
+    "numero": "125/206"
   },
   {
     "id": "livre-claudia",
@@ -1096,7 +1096,7 @@
       "fit": "cover",
       "position": "50% 45%"
     },
-    "numero": "125/204"
+    "numero": "126/206"
   },
   {
     "id": "rencontre-agreable",
@@ -1129,7 +1129,7 @@
       "fit": "cover",
       "position": "62% 45%"
     },
-    "numero": "126/204"
+    "numero": "127/206"
   },
   {
     "id": "eclair-divin",
@@ -1153,7 +1153,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "127/204"
+    "numero": "128/206"
   },
   {
     "id": "tornade-umi",
@@ -1177,7 +1177,7 @@
       "secondary": "#67d3ff",
       "deep": "#081d2a"
     },
-    "numero": "128/204"
+    "numero": "129/206"
   },
   {
     "id": "piege-obscur",
@@ -1201,7 +1201,7 @@
       "secondary": "#d54454",
       "deep": "#12080d"
     },
-    "numero": "129/204"
+    "numero": "130/206"
   },
   {
     "id": "explosion-celeste",
@@ -1225,7 +1225,7 @@
       "secondary": "#ffb45a",
       "deep": "#2b0d08"
     },
-    "numero": "130/204",
+    "numero": "131/206",
     "keywords": [
       "Feu",
       "Zone",
@@ -1258,7 +1258,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "131/204"
+    "numero": "132/206"
   },
   {
     "id": "portail-antique",
@@ -1286,7 +1286,7 @@
       "secondary": "#c3d0dc",
       "deep": "#141a20"
     },
-    "numero": "132/204"
+    "numero": "133/206"
   },
   {
     "id": "pierre-cupidite",
@@ -1314,7 +1314,7 @@
       "secondary": "#c3d0dc",
       "deep": "#141a20"
     },
-    "numero": "133/204"
+    "numero": "134/206"
   },
   {
     "id": "don-des-dieux",
@@ -1342,7 +1342,7 @@
       "secondary": "#c3d0dc",
       "deep": "#141a20"
     },
-    "numero": "134/204"
+    "numero": "135/206"
   },
   {
     "id": "intervention-aldia",
@@ -1370,7 +1370,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "135/204"
+    "numero": "136/206"
   },
   {
     "id": "seconde-chance",
@@ -1399,7 +1399,7 @@
       "secondary": "#f3d183",
       "deep": "#2a160d"
     },
-    "numero": "136/204"
+    "numero": "137/206"
   },
   {
     "id": "bulle-revigorante",
@@ -1427,7 +1427,7 @@
       "secondary": "#67d3ff",
       "deep": "#081d2a"
     },
-    "numero": "137/204"
+    "numero": "138/206"
   },
   {
     "id": "jamais-abandonner",
@@ -1455,7 +1455,7 @@
       "secondary": "#67d3ff",
       "deep": "#081d2a"
     },
-    "numero": "138/204"
+    "numero": "139/206"
   },
   {
     "id": "regeneration-du-mal",
@@ -1483,7 +1483,7 @@
       "secondary": "#d54454",
       "deep": "#12080d"
     },
-    "numero": "139/204"
+    "numero": "140/206"
   },
   {
     "id": "flamme-purificatrice",
@@ -1512,7 +1512,7 @@
       "secondary": "#ffb45a",
       "deep": "#2b0d08"
     },
-    "numero": "140/204"
+    "numero": "141/206"
   },
   {
     "id": "bain-de-soleil",
@@ -1540,7 +1540,7 @@
       "secondary": "#a9d778",
       "deep": "#112513"
     },
-    "numero": "141/204"
+    "numero": "142/206"
   },
   {
     "id": "ultime-vengeur",
@@ -1568,7 +1568,7 @@
       "secondary": "#67d3ff",
       "deep": "#081d2a"
     },
-    "numero": "142/204"
+    "numero": "143/206"
   },
   {
     "id": "largage-ulgod",
@@ -1601,7 +1601,7 @@
       "fit": "cover",
       "position": "50% 45%"
     },
-    "numero": "143/204"
+    "numero": "144/206"
   },
   {
     "id": "tir-robot",
@@ -1634,7 +1634,7 @@
       "fit": "cover",
       "position": "50% 50%"
     },
-    "numero": "144/204"
+    "numero": "145/206"
   },
   {
     "id": "bouclier-antique",
@@ -1667,7 +1667,7 @@
       "fit": "cover",
       "position": "50% 50%"
     },
-    "numero": "145/204"
+    "numero": "146/206"
   },
   {
     "id": "auto-reparation",
@@ -1704,6 +1704,43 @@
         "hauteur": 941
       }
     },
-    "numero": "146/204"
+    "numero": "147/206"
+  },
+  {
+    "id": "metamorphose",
+    "kind": "spell",
+    "name": "Métamorphose",
+    "subtitle": "Une menace, beaucoup de laine",
+    "family": "Blanc",
+    "type": "Rituel - Transformation",
+    "cost": 3,
+    "manaCost": {
+      "Blanc": 2,
+      "generic": 1
+    },
+    "effect": "metamorphoseSheep",
+    "slot": "defense",
+    "keywords": [
+      "Transformation",
+      "Contrôle"
+    ],
+    "abilityName": "Malédiction laineuse",
+    "abilityText": "Transforme la créature adverse la plus puissante en Mouton 1/1.",
+    "flavor": "Le rugissement s'arrêta net. Il ne resta qu'un bêlement indigné.",
+    "image": "Images/Sort - Métamorphose.jpeg",
+    "palette": {
+      "primary": "#c78135",
+      "secondary": "#f7df8b",
+      "deep": "#2a160d"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 48%",
+      "dimensions": {
+        "hauteur": 864,
+        "largeur": 1536
+      }
+    },
+    "numero": "148/206"
   }
 ]

@@ -49,8 +49,9 @@ import {
   cardFitsDeckColors,
   getDeckComposition as composerDeck,
   getDeckSpec
-} from "./decks.mjs?v=20260822-envoye-1";
+} from "./decks.mjs?v=20260822-metamorphose-1";
 import { cardSvg, ZONE_ART, RAYON_CARTE, G as GRILLE_CARTE } from "./carte-gabarit.mjs?v=20260820-couts-1";
+import { DATA_VERSION } from "./version.mjs?v=20260822-accueil-2";
 
 const COLORS = ["Blanc", "Bleu", "Noir", "Rouge", "Vert"];
 const PHASES = {
@@ -251,6 +252,7 @@ const els = {
   gameOverXp: document.querySelector("#game-over-xp"),
   gameOverRematch: document.querySelector("#game-over-rematch"),
   gameOverMenu: document.querySelector("#game-over-menu"),
+  gameOverNew: document.querySelector("#game-over-new"),
   turnHandoff: document.querySelector("#turn-handoff"),
   turnHandoffTitle: document.querySelector("#turn-handoff-title"),
   turnHandoffText: document.querySelector("#turn-handoff-text"),
@@ -290,16 +292,18 @@ init().catch(handleInitializationError);
 
 async function init() {
   if (!els.startMenu) return;
-  const dataVersion = Date.now();
+  // Clé de version fixe : `Date.now()` forçait le retéléchargement des
+  // 180 Ko du catalogue à chaque F5, y compris en 4G. Elle se bump à la
+  // main quand `data/*.json` change, comme les autres clés du projet.
   const [cardsResponse, landsResponse, spellsResponse, elementsResponse, tokensResponse] =
     await Promise.all([
-      fetch(`./data/cards.json?v=${dataVersion}`, { cache: "no-store" }),
-      fetch(`./data/lands.json?v=${dataVersion}`, { cache: "no-store" }),
-      fetch(`./data/spells.json?v=${dataVersion}`, { cache: "no-store" }),
-      fetch(`./data/elements.json?v=${dataVersion}`, { cache: "no-store" }),
+      fetch(`./data/cards.json?v=${DATA_VERSION}`),
+      fetch(`./data/lands.json?v=${DATA_VERSION}`),
+      fetch(`./data/spells.json?v=${DATA_VERSION}`),
+      fetch(`./data/elements.json?v=${DATA_VERSION}`),
       // Les jetons vivent a part : jamais dans un deck, mais le moteur y lit
       // leurs statistiques au lieu de les recopier a la main.
-      fetch(`./data/tokens.json?v=${dataVersion}`, { cache: "no-store" })
+      fetch(`./data/tokens.json?v=${DATA_VERSION}`)
     ]);
   state.cards = (await cardsResponse.json()).map((card) => ({ ...card, kind: "creature" }));
   state.lands = await landsResponse.json();
@@ -377,6 +381,14 @@ function bindEvents() {
   els.gameOverMenu?.addEventListener("click", () => {
     if (els.gameOver) els.gameOver.hidden = true;
     openStartMenu();
+  });
+  // « Nouvelle partie » repasse par la sélection de decks, là où la revanche
+  // rejoue la même affiche. `openStartMenu()` fait tout l'arrêt propre de la
+  // partie précédente ; le hub se contente ensuite d'ouvrir la bonne vue.
+  els.gameOverNew?.addEventListener("click", () => {
+    if (els.gameOver) els.gameOver.hidden = true;
+    openStartMenu();
+    annoncer("spellaho:choisir-partie");
   });
   els.cardModal?.addEventListener("click", (event) => {
     if (event.target.matches("[data-close-card-modal]")) closeCardDetail();
@@ -707,6 +719,7 @@ function openStartMenu() {
   updateMenuSummary();
   // Ambiance du menu : un thème calme, tiré au hasard.
   music.play("menu");
+  annoncer("spellaho:menu");
 }
 
 function closeStartMenu() {
@@ -718,7 +731,18 @@ function closeStartMenu() {
     gameplayPaused = false;
     // La partie commence : on bascule sur le lot de thèmes de duel.
     music.play("game");
+    annoncer("spellaho:partie", { mode: state.mode, matchId: state.matchId });
   }
+}
+
+// Le moteur signale ses changements de scène à qui veut les entendre —
+// aujourd'hui l'écran d'accueil. Il n'appelle jamais le menu directement :
+// `game.js` doit rester chargeable seul, comme le font les tests.
+function annoncer(type, detail = {}) {
+  // Le banc de test tourne sur un DOM simulé, sans constructeur d'événement :
+  // un objet littéral y suffit et suit le même chemin de distribution.
+  const evenement = typeof CustomEvent === "function" ? new CustomEvent(type, { detail }) : { type, detail };
+  document.dispatchEvent(evenement);
 }
 
 async function startGameFromMenu() {
@@ -2046,6 +2070,38 @@ function createGuardian(owner) {
   return creerJeton("gardien-nature", owner, () => createGuardianRepli(owner));
 }
 
+function createSheep(owner) {
+  return creerJeton("mouton-jeton", owner, () => ({
+    id: "mouton-jeton",
+    kind: "creature",
+    uid: `${owner}-sheep-${crypto.randomUUID()}`,
+    owner,
+    name: "Mouton",
+    subtitle: "Une menace devenue laine",
+    family: "Incolore",
+    type: "Jeton - Mouton",
+    cost: 0,
+    manaCost: { generic: 0 },
+    attack: 1,
+    life: 1,
+    maxLife: 1,
+    currentLife: 1,
+    keywords: ["Jeton"],
+    abilityName: "Bêlement confus",
+    abilityText: "Créé par Métamorphose.",
+    flavor: "",
+    image: "Images/Mouton.png",
+    palette: { primary: "#7b776c", secondary: "#f4e7c5", deep: "#24211d" },
+    tapped: false,
+    stunTurns: 0,
+    createdTurn: state.turn,
+    attacking: false,
+    blocking: null,
+    blockedBy: null,
+    token: true
+  }));
+}
+
 function createGuardianRepli(owner) {
   const source = state.cards.find((card) => card.id === "protecteurs-nature");
   return {
@@ -2244,6 +2300,29 @@ function applySpellEffect(card, side) {
     if (target) {
       target.currentLife = 0;
       logEvent(`${card.name} détruit ${target.name}.`);
+    }
+  }
+
+  if (card.effect === "metamorphoseSheep") {
+    const target = strongestCreature(opponent.board);
+    const index = target ? opponent.board.findIndex((unit) => unit.uid === target.uid) : -1;
+    if (target && index >= 0) {
+      animateCardDeparture(target, opponent.side, "decompose");
+      const sheep = createSheep(opponent.side);
+      opponent.board.splice(index, 1, sheep);
+      if (state.selectedAttackerId === target.uid || state.selectedBlockerId === target.uid) {
+        resetAttackState();
+      }
+      pushVisualEffect("summon", opponent.side, "Mouton 1/1");
+      debugEvent("EFFECT_TRIGGERED", {
+        source: card.id,
+        effect: "metamorphoseSheep",
+        target: target.id,
+        replacement: sheep.id
+      });
+      logEvent(`${card.name} transforme ${target.name} en Mouton 1/1.`);
+    } else {
+      logEvent(`${card.name} ne trouve aucune créature à transformer.`);
     }
   }
 
@@ -2677,6 +2756,12 @@ function triggerOnPlay(unit, side) {
   if (unit.id === "marinehote" && side.board.length < MAX_BOARD) {
     side.board.push(createToken(side.side));
     logEvent("Marinéhote crée un Familier ailé 1/1 avec le vol.");
+  }
+
+  if (unit.id === "petit-elementaire-forces-unies") {
+    changeLife(side, 1, "petit-elementaire-forces-unies");
+    pushVisualEffect("buff", side.side, "+1 vie");
+    logEvent(`${unit.name} rend 1 point de vie à ${sideDisplayName(side.side)}.`);
   }
 
   if (unit.id === "familliers") {
@@ -3539,6 +3624,7 @@ function isSpellWorthCasting(card, side, opponent) {
     case "freezeTwo":
       return opponent.board.some((unit) => !unit.tapped);
     case "destroyStrongest":
+    case "metamorphoseSheep":
     case "destroyTappedOrWeakest":
     case "hubrisFall":
       return opponent.board.length > 0;
