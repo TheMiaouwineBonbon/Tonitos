@@ -257,3 +257,115 @@ export function comptesConnus() {
     niveau: profils.find((p) => p.id === c.id)?.level || 1
   }));
 }
+
+// =====================================================================
+// Durabilite des donnees
+// ---------------------------------------------------------------------
+// Un stockage local n'est pas eternel. Les navigateurs l'evincent quand
+// l'espace manque, et Safari va plus loin : il efface les donnees d'un
+// site non installe apres sept jours sans visite. Un joueur pouvait donc
+// perdre compte et progression sans avoir rien fait.
+//
+// Deux reponses, complementaires :
+//   - demander le stockage PERSISTANT, qui met le site a l'abri de
+//     l'eviction automatique ;
+//   - permettre d'emporter ses donnees dans un fichier, seule facon de
+//     changer d'appareil ou de revenir apres un effacement.
+// =====================================================================
+
+// Les cles que Spellaho possede. Toute nouvelle cle doit figurer ici,
+// sinon elle sortira du perimetre de la sauvegarde sans que rien ne le
+// signale.
+const CLES_SPELLAHO = [
+  "spellaho-comptes",
+  "spellaho-active-account-v1",
+  "spellaho-accounts-v1",
+  "spellaho-reglages",
+  "spellaho-audio-prefs",
+  "spellaho-partie-en-cours"
+];
+
+// Le navigateur n'accorde la persistance qu'a un site qu'il juge digne
+// d'interet — installe sur l'ecran d'accueil, visite regulierement, ou
+// apres accord explicite. Un refus n'est pas une erreur : les donnees
+// restent, simplement evincables si l'espace vient a manquer.
+export async function demanderPersistance() {
+  if (!navigator.storage?.persist) return { possible: false, accorde: false };
+  try {
+    const dejaAccorde = await navigator.storage.persisted?.();
+    if (dejaAccorde) return { possible: true, accorde: true };
+    return { possible: true, accorde: await navigator.storage.persist() };
+  } catch {
+    return { possible: false, accorde: false };
+  }
+}
+
+export async function etatDuStockage() {
+  const etat = { persistant: false, utiliseMo: null, disponibleMo: null };
+  try {
+    etat.persistant = Boolean(await navigator.storage?.persisted?.());
+    const estimation = await navigator.storage?.estimate?.();
+    if (estimation) {
+      etat.utiliseMo = Math.round((estimation.usage || 0) / 1048576 * 10) / 10;
+      etat.disponibleMo = Math.round((estimation.quota || 0) / 1048576);
+    }
+  } catch {
+    // API absente : on rend l'etat par defaut plutot que d'echouer.
+  }
+  return etat;
+}
+
+// --- Emporter ses donnees ---------------------------------------------
+
+export function exporterSauvegarde() {
+  const donnees = {};
+  for (const cle of CLES_SPELLAHO) {
+    const valeur = localStorage.getItem(cle);
+    if (valeur !== null) donnees[cle] = valeur;
+  }
+  return {
+    format: "spellaho-sauvegarde",
+    version: 1,
+    exporteLe: new Date().toISOString(),
+    donnees
+  };
+}
+
+// Le fichier porte la date : un joueur qui en garde plusieurs doit
+// pouvoir reconnaitre le plus recent sans l'ouvrir.
+export function nomDeFichierSauvegarde() {
+  const [date] = new Date().toISOString().split("T");
+  const compte = compteConnecte();
+  const qui = compte ? compte.identifiant.replace(/[^\w-]+/g, "-") : "invite";
+  return `spellaho-${qui}-${date}.json`;
+}
+
+export function importerSauvegarde(contenu) {
+  let paquet = null;
+  try {
+    paquet = typeof contenu === "string" ? JSON.parse(contenu) : contenu;
+  } catch {
+    return { ok: false, erreur: "Ce fichier n'est pas une sauvegarde Spellaho." };
+  }
+  if (!paquet || paquet.format !== "spellaho-sauvegarde" || !paquet.donnees) {
+    return { ok: false, erreur: "Ce fichier n'est pas une sauvegarde Spellaho." };
+  }
+  if (paquet.version !== 1) {
+    return { ok: false, erreur: "Cette sauvegarde vient d'une version plus récente du jeu." };
+  }
+
+  // On ne prend que les cles connues : un fichier trafique ne doit pas
+  // pouvoir ecrire n'importe quoi dans le stockage du site.
+  const retenues = Object.entries(paquet.donnees)
+    .filter(([cle, valeur]) => CLES_SPELLAHO.includes(cle) && typeof valeur === "string");
+  if (retenues.length === 0) {
+    return { ok: false, erreur: "Cette sauvegarde ne contient aucune donnée exploitable." };
+  }
+
+  try {
+    for (const [cle, valeur] of retenues) localStorage.setItem(cle, valeur);
+  } catch {
+    return { ok: false, erreur: ERREURS.indisponible };
+  }
+  return { ok: true, cles: retenues.length };
+}

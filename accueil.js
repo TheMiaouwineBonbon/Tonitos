@@ -24,12 +24,17 @@ import {
 import {
   changerAvatar,
   compteConnecte,
+  demanderPersistance,
+  etatDuStockage,
+  exporterSauvegarde,
+  importerSauvegarde,
+  nomDeFichierSauvegarde,
   connecter,
   deconnecter,
   inscrire,
   renommer,
   stockageDisponible
-} from "./comptes.js?v=20260823-compte-1";
+} from "./comptes.js?v=20260823-sauvegarde-2";
 import { getAccount, getActiveAccountId, getGrade, getLevelProgress } from "./progression.js?v=20260726-1";
 import { GAME_VERSION } from "./version.mjs?v=20260823-ulgod-musique-1";
 import {
@@ -115,6 +120,8 @@ function capter() {
   el.roomCode = document.querySelector("#home-room-code");
   el.launch = document.querySelector("#home-launch");
   el.advanced = document.querySelector("#home-advanced");
+  el.reprendre = document.querySelector("#home-reprendre");
+  el.reprendreDetail = document.querySelector("#home-reprendre-detail");
   return true;
 }
 
@@ -126,6 +133,7 @@ function demarrer() {
   construireModes();
   construireReglages();
   brancherCompte();
+  brancherSauvegarde();
   brancherEvenements();
   rafraichirProfil();
   montrerHub({ animer: true });
@@ -265,6 +273,29 @@ function brancherEvenements() {
   // « Nouvelle partie » depuis l'écran de fin : le moteur a déjà tout arrêté
   // et rouvert le menu, on saute directement à la sélection de decks.
   document.addEventListener("spellaho:choisir-partie", () => allerA("play"));
+
+  // Une partie interrompue attend : on la propose au-dessus de tout le
+  // reste, sans jamais la reprendre d'autorité — le joueur peut vouloir
+  // en commencer une autre.
+  document.addEventListener("spellaho:reprise-possible", (evenement) => {
+    proposerReprise(evenement.detail || {});
+  });
+
+  // On DEMANDE la reprise au moteur, on ne l'importe pas. Un `import()`
+  // avec une clé de cache différente de celle du chargement initial crée
+  // une SECONDE instance de `game.js` : deux états, deux plateaux, deux
+  // IA. C'est exactement ce que le dialogue par événements évite.
+  el.reprendre?.addEventListener("click", () => {
+    playUi("ui.launch");
+    document.dispatchEvent(new CustomEvent("spellaho:demander-reprise"));
+  });
+
+  // Le moteur répond quand la sauvegarde s'avère inexploitable : on retire
+  // la promesse plutôt que de laisser un bouton qui ne fait rien.
+  document.addEventListener("spellaho:reprise-impossible", () => {
+    if (el.reprendre) el.reprendre.hidden = true;
+    playUi("ui.reject");
+  });
 
   el.startGame?.addEventListener("click", () => {
     playUi("ui.launch");
@@ -1091,4 +1122,110 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", demarrer, { once: true });
 } else {
   demarrer();
+}
+
+// =====================================================================
+// Reprise d'une partie interrompue
+// ---------------------------------------------------------------------
+// Le moteur annonce qu'une table sauvegardée existe ; l'accueil la
+// présente. La décision reste au joueur : reprendre efface le choix d'en
+// lancer une neuve, et l'inverse est vrai aussi.
+// =====================================================================
+function proposerReprise(details) {
+  if (!el.reprendre) return;
+  el.reprendre.hidden = false;
+  if (!el.reprendreDetail) return;
+  const modes = { pve: "contre l'IA", pvp: "à deux en local" };
+  const quand = decrireAnciennete(details.enregistreLe);
+  el.reprendreDetail.textContent =
+    `Tour ${details.tour} ${modes[details.mode] || ""} · ${quand}`.replace(/\s+/g, " ").trim();
+}
+
+// « il y a 3 minutes » plutôt qu'une date : ce qui compte au joueur, c'est
+// de reconnaître SA partie, pas de lire une horloge.
+function decrireAnciennete(horodatage) {
+  const ecart = Date.now() - Number(horodatage || 0);
+  if (!Number.isFinite(ecart) || ecart < 0) return "";
+  const minutes = Math.round(ecart / 60000);
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return `il y a ${minutes} min`;
+  const heures = Math.round(minutes / 60);
+  if (heures < 24) return `il y a ${heures} h`;
+  const jours = Math.round(heures / 24);
+  return jours <= 1 ? "hier" : `il y a ${jours} jours`;
+}
+
+// =====================================================================
+// Sauvegarde : durabilité et transfert
+// ---------------------------------------------------------------------
+// Un stockage local n'est pas éternel — Safari efface les données d'un
+// site non installé après sept jours sans visite. On demande donc la
+// persistance, et on donne au joueur le moyen d'emporter ses données.
+// =====================================================================
+function brancherSauvegarde() {
+  const message = document.querySelector("#compte-sauvegarde-message");
+  const etat = document.querySelector("#compte-stockage-etat");
+  const fichier = document.querySelector("#compte-fichier");
+
+  const dire = (texte, probleme = false) => {
+    if (!message) return;
+    message.textContent = texte;
+    message.hidden = !texte;
+    message.classList.toggle("est-confirmation", !probleme);
+  };
+
+  const decrireStockage = async () => {
+    if (!etat) return;
+    const infos = await etatDuStockage();
+    etat.textContent = infos.persistant
+      ? "Tes données sont protégées de l'effacement automatique par le navigateur."
+      : "Le navigateur peut effacer ces données s'il manque de place, ou après une longue absence. Ajoute Spellaho à ton écran d'accueil pour les protéger, et garde une sauvegarde.";
+  };
+
+  document.querySelector("#compte-exporter")?.addEventListener("click", () => {
+    playUi("ui.click");
+    const paquet = exporterSauvegarde();
+    const lien = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([JSON.stringify(paquet, null, 2)], { type: "application/json" }));
+    lien.href = url;
+    lien.download = nomDeFichierSauvegarde();
+    lien.click();
+    // L'URL est révoquée après le clic, sinon le blob reste en mémoire
+    // aussi longtemps que la page vit.
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    dire("Sauvegarde téléchargée. Garde-la : c'est elle qui te rendra ton compte si ce navigateur est effacé.");
+  });
+
+  document.querySelector("#compte-importer")?.addEventListener("click", () => {
+    playUi("ui.click");
+    fichier?.click();
+  });
+
+  fichier?.addEventListener("change", async () => {
+    const choisi = fichier.files?.[0];
+    if (!choisi) return;
+    const resultat = importerSauvegarde(await choisi.text());
+    // Le champ est vidé pour que réimporter le même fichier redéclenche
+    // bien l'événement.
+    fichier.value = "";
+    if (!resultat.ok) {
+      dire(resultat.erreur, true);
+      playUi("ui.reject");
+      return;
+    }
+    dire("Sauvegarde restaurée. La page se recharge pour l'appliquer…");
+    playUi("ui.panel");
+    // Les modules ont déjà lu le stockage : seul un rechargement remet
+    // tout le jeu en accord avec les données restaurées.
+    setTimeout(() => location.reload(), 1200);
+  });
+
+  decrireStockage();
+  // La persistance se demande au premier geste réel du joueur : un
+  // navigateur refuse la requête faite au chargement, sans interaction.
+  document.querySelector("#home-play")?.addEventListener("click", async function unefois() {
+    document.querySelector("#home-play").removeEventListener("click", unefois);
+    await demanderPersistance();
+    decrireStockage();
+  });
 }

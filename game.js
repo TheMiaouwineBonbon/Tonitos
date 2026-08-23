@@ -36,7 +36,7 @@ import {
   unitHasKeyword,
   untappedLandsForCard,
   validateGameState
-} from "./engine-core.mjs?v=20260823-compte-1";
+} from "./engine-core.mjs?v=20260823-sauvegarde-2";
 import { debugCheckpoint, debugEvent, installDebugApi } from "./game-debug.mjs?v=20260819-debug-2";
 import {
   DECKS,
@@ -324,6 +324,15 @@ async function init() {
   els.startGame.textContent = "Lancer Spellaho";
   updatePhoneOrientation();
   openStartMenu();
+  // Une partie interrompue attend peut-être : l'accueil décide quoi en
+  // proposer, le moteur se contente de dire qu'elle existe.
+  const reprise = partieSauvegardee();
+  if (reprise) annoncer("spellaho:reprise-possible", reprise);
+  // C'est le moteur qui reprend, jamais l'appelant : l'accueil ne fait que
+  // le demander. Le charger lui-même en créerait une seconde instance.
+  document.addEventListener("spellaho:demander-reprise", () => {
+    if (!reprendrePartieSauvegardee()) annoncer("spellaho:reprise-impossible");
+  });
 }
 
 function handleInitializationError(error) {
@@ -886,6 +895,7 @@ function newGame(config = {}) {
   draw(state.enemy, STARTING_HAND, { animate: false });
   beginTurn(state.player, true);
   const modeLabel = state.mode === "online" ? "2 joueurs en ligne" : state.mode === "pvp" ? "2 joueurs local" : "1 joueur contre IA";
+  oublierPartieSauvegardee();
   logEvent(`Spellaho commence en mode ${modeLabel} : 20 points de vie, 7 cartes, un terrain par tour.`);
   debugEvent("GAME_START", { matchId: state.matchId, mode: state.mode });
   debugCheckpoint(state, "newGame");
@@ -1348,6 +1358,128 @@ function syncProfilesFromRoom(room) {
   state.player.profile = nextPlayer;
   state.enemy.profile = nextEnemy;
   return changed;
+}
+
+// =====================================================================
+// Reprise de partie
+// ---------------------------------------------------------------------
+// Une partie survit desormais a la fermeture de l'onglet, au rechargement
+// et au plantage. L'etat complet est ecrit apres chaque rendu — le meme
+// instantane que celui publie en ligne, auquel on rend son vrai mode.
+//
+// L'ecriture est differee d'un tour de boucle : un tour de jeu enchaine
+// plusieurs rendus, et serialiser la table a chacun couterait plus cher
+// que tout le reste du rendu reuni.
+// =====================================================================
+const CLE_PARTIE = "spellaho-partie-en-cours";
+let sauvegardeDifferee = 0;
+
+function sauvegarderPartie() {
+  if (!state.started) return;
+  // Une partie en ligne vit dans son salon : la rejouer depuis un cache
+  // local la desynchroniserait de l'adversaire.
+  if (state.mode === "online") return;
+  window.clearTimeout(sauvegardeDifferee);
+  sauvegardeDifferee = window.setTimeout(() => {
+    try {
+      localStorage.setItem(CLE_PARTIE, JSON.stringify({
+        version: 1,
+        enregistreLe: Date.now(),
+        etat: { ...serializeGameState(), mode: state.mode }
+      }));
+    } catch {
+      // Quota plein ou navigation privee : la partie reste jouable, elle
+      // ne sera simplement pas reprenable.
+    }
+  }, 400);
+}
+
+function oublierPartieSauvegardee() {
+  window.clearTimeout(sauvegardeDifferee);
+  try { localStorage.removeItem(CLE_PARTIE); } catch {}
+}
+
+// Instantane utilisable, ou `null`. Un etat que le validateur refuse est
+// jete : mieux vaut ne rien proposer qu'une table incoherente.
+export function partieSauvegardee() {
+  try {
+    const brut = localStorage.getItem(CLE_PARTIE);
+    if (!brut) return null;
+    const paquet = JSON.parse(brut);
+    if (!paquet || paquet.version !== 1 || !paquet.etat?.started) return null;
+    if (paquet.etat.phase === PHASES.OVER) return null;
+    if (validateGameState(paquet.etat).length > 0) return null;
+    return {
+      enregistreLe: paquet.enregistreLe,
+      tour: paquet.etat.turn,
+      mode: paquet.etat.mode,
+      joueur: paquet.etat.player?.profile?.name || "Joueur",
+      adversaire: paquet.etat.enemy?.profile?.name || "Adversaire"
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Remet la table telle qu'elle etait. Retourne `false` si la sauvegarde
+// n'est plus exploitable, pour que l'appelant puisse le dire au joueur.
+export function reprendrePartieSauvegardee() {
+  let paquet = null;
+  try {
+    paquet = JSON.parse(localStorage.getItem(CLE_PARTIE) || "null");
+  } catch {
+    return false;
+  }
+  const etat = paquet?.etat;
+  if (!etat || validateGameState(etat).length > 0) {
+    oublierPartieSauvegardee();
+    return false;
+  }
+
+  clearGameTimers();
+  isAnimating = false;
+  cacheCarteSvg.clear();
+  reinitialiserEmpreintes();
+  clearCinematicEffects();
+  clearEnemyFlights();
+  clearAttackPreview();
+  stopOnlineSync();
+
+  state.mode = etat.mode === "pvp" ? "pvp" : "pve";
+  state.playerDeckId = etat.playerDeckId;
+  state.enemyDeckId = etat.enemyDeckId;
+  state.player = etat.player;
+  state.enemy = etat.enemy;
+  state.selectedBlockerId = null;
+  state.selectedAttackerId = null;
+  state.currentTurn = etat.currentTurn;
+  state.phase = etat.phase;
+  state.turn = etat.turn;
+  state.matchId = etat.matchId;
+  state.winner = etat.winner;
+  state.log = Array.isArray(etat.log) ? etat.log : [];
+  state.progressAwarded = false;
+  state.lastProgressAwards = [];
+  state.handoffPending = false;
+  state.started = true;
+  // Le tour repris ne doit pas rejouer son ouverture : sans cette clé, la
+  // pioche et le dégagement du début de tour se déclencheraient une
+  // seconde fois.
+  lastTurnStartKey = makeTurnStartKey(state.matchId, state.turn, state.currentTurn);
+  gameplayPaused = false;
+
+  closeCardDetail();
+  closeStartMenu();
+  setMobileView("board");
+  logEvent("Partie reprise là où elle s'était arrêtée.");
+  debugEvent("GAME_RESUMED", { matchId: state.matchId, turn: state.turn });
+  render();
+
+  // L'IA reprend la main si le tour était le sien.
+  if (state.mode === "pve" && state.currentTurn === "enemy" && state.phase !== PHASES.OVER) {
+    scheduleGameTask(enemyTurn, 700);
+  }
+  return true;
 }
 
 function serializeGameState() {
@@ -4258,6 +4390,7 @@ function render() {
   renderBoard(els.enemyBoard, haut.board, haut.side);
   renderLog();
   updateGameOver();
+  sauvegarderPartie();
   if (state.network.dirty) {
     state.network.dirty = false;
     scheduleOnlinePublish(true);
@@ -4285,6 +4418,8 @@ function updateGameOver() {
   const over = state.started && state.phase === PHASES.OVER;
   els.gameOver.hidden = !over;
   if (!over) return;
+  // Plus rien a reprendre : la sauvegarde ne doit pas survivre a la fin.
+  oublierPartieSauvegardee();
   awardMatchProgress();
 
   const localSlot = state.mode === "online" ? state.network.slot : state.mode === "pve" ? "player" : null;

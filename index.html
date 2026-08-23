@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b0705" />
     <!-- Version de cette page. Le script de fin de body la compare à
          `version.json` : c'est ce qui détecte un index.html périmé. -->
-    <meta name="spellaho-build" content="20260823-ulgod-musique-1" />
+    <meta name="spellaho-build" content="20260823-sauvegarde-2" />
     <!-- GitHub Pages sert tout en `max-age=600`, index.html compris, et
          on ne peut pas y changer les en-têtes. Ces deux lignes demandent
          au navigateur de revalider le document à chaque visite : le HTML
@@ -49,9 +49,9 @@
     <link rel="stylesheet" href="./styles.css?v=20260822-piece-1" />
     <link rel="stylesheet" href="./polish.css?v=20260819-plateau-1" />
     <link rel="stylesheet" href="./carte-modele.css?v=20260818-gabarit-3" />
-    <link rel="stylesheet" href="./accueil.css?v=20260823-compte-1" />
-    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-compte-1" />
-    <link rel="stylesheet" href="./plateau-mobile.css?v=20260823-compte-1" />
+    <link rel="stylesheet" href="./accueil.css?v=20260823-sauvegarde-2" />
+    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-sauvegarde-2" />
+    <link rel="stylesheet" href="./plateau-mobile.css?v=20260823-sauvegarde-2" />
   </head>
   <body data-mobile-view="board">
     <aside id="orientation-gate" class="orientation-gate" aria-labelledby="orientation-title">
@@ -103,12 +103,17 @@
           <div class="home-portal-ring home-portal-ring--exterieur" aria-hidden="true"></div>
           <div class="home-portal-ring home-portal-ring--interieur" aria-hidden="true"></div>
           <!-- Les cinq énergies de Spellaho tournent autour du portail. -->
+          <!-- Chaque énergie tourne dans son propre anneau, à sa vitesse et
+               sur son rayon. Un conteneur unique qui tournait d'un bloc
+               donnait cinq points figés les uns par rapport aux autres :
+               c'est la dérive entre les orbites qui rend le mouvement
+               vivant. La traînée est portée par l'élément interne. -->
           <div class="home-energies" aria-hidden="true">
-            <span class="home-energy" data-energy="Blanc"></span>
-            <span class="home-energy" data-energy="Bleu"></span>
-            <span class="home-energy" data-energy="Noir"></span>
-            <span class="home-energy" data-energy="Rouge"></span>
-            <span class="home-energy" data-energy="Vert"></span>
+            <span class="home-orbite" data-energy="Blanc"><i></i></span>
+            <span class="home-orbite" data-energy="Bleu"><i></i></span>
+            <span class="home-orbite" data-energy="Noir"><i></i></span>
+            <span class="home-orbite" data-energy="Rouge"><i></i></span>
+            <span class="home-orbite" data-energy="Vert"><i></i></span>
           </div>
           <!-- Un seul mot au centre. Les épées et la ligne d'état sous le
                titre encombraient le disque sans rien apprendre : le nom du
@@ -117,6 +122,15 @@
             <span class="home-play-label">Jouer</span>
           </button>
         </div>
+
+        <!-- N'apparait que si une partie interrompue attend d'etre reprise. -->
+        <button id="home-reprendre" class="home-reprendre" type="button" hidden>
+          <span class="home-reprendre-icone" aria-hidden="true">↺</span>
+          <span class="home-reprendre-copy">
+            <strong>Reprendre la partie</strong>
+            <small id="home-reprendre-detail"></small>
+          </span>
+        </button>
 
         <nav class="home-menu" aria-label="Sections de Spellaho">
           <button class="home-tile" type="button" data-goto="decks">
@@ -278,6 +292,20 @@
                 <button id="compte-renommer-valider" class="home-button-soft" type="button">Enregistrer</button>
                 <p id="compte-renommer-erreur" class="home-champ-erreur" role="alert" hidden></p>
               </div>
+
+
+            <!-- Emporter ses donnees : seule facon de changer d appareil ou
+                 de revenir apres un effacement, sur un site sans serveur. -->
+            <div class="home-compte-sauvegarde">
+              <h3>Sauvegarde</h3>
+              <p id="compte-stockage-etat" class="home-setting-note"></p>
+              <div class="home-compte-sauvegarde-actions">
+                <button id="compte-exporter" class="home-button-soft" type="button">Télécharger ma sauvegarde</button>
+                <button id="compte-importer" class="home-button-soft" type="button">Restaurer un fichier</button>
+                <input id="compte-fichier" type="file" accept="application/json,.json" hidden />
+              </div>
+              <p id="compte-sauvegarde-message" class="home-champ-erreur" role="status" hidden></p>
+            </div>
 
               <button id="compte-deconnexion" class="home-button-soft home-compte-deconnexion" type="button">
                 Se déconnecter

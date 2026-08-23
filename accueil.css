@@ -292,32 +292,142 @@
   animation: home-rotation-inverse 62s linear infinite;
 }
 
-/* Cinq énergies en orbite. Chacune est posée par une rotation, puis
-   décalée vers le bord : une seule règle sert les cinq couleurs. */
+/* Cinq énergies en orbite, comme un système solaire.
+
+   Deux règles physiques donnent au portail sa crédibilité :
+
+   1. AUCUN CHEVAUCHEMENT. Les rayons se déduisent d'une même base et sont
+      espacés d'un pas constant. L'écart entre deux orbites voisines est
+      toujours supérieur au diamètre de la plus grosse orbe : deux énergies
+      alignées sur le même angle passent l'une au-dessus de l'autre sans
+      jamais se toucher. Les rayons précédents n'étaient séparés que de 3 à
+      6 px pour des orbes de 11 à 14 px — elles se recouvraient forcément.
+
+   2. LES ORBITES INTÉRIEURES VONT PLUS VITE. C'est la troisième loi de
+      Kepler : la période croît comme le rayon à la puissance 3/2. Sans
+      elle, cinq points tournant de concert font une roue ; avec elle, les
+      alignements se font et se défont sans jamais se répéter.
+
+   L'anneau porte la rotation, l'élément interne porte l'orbe. Cette
+   séparation évite qu'un `transform` n'écrase l'autre. */
 .home-energies {
   position: absolute;
   inset: 0;
-  animation: home-rotation 26s linear infinite;
+  pointer-events: none;
+  /* Base commune : tous les rayons en découlent, donc l'écart entre deux
+     orbites reste proportionnel quelle que soit la taille de l'écran. */
+  --base: clamp(210px, 34vh, 330px);
+  /* Diamètre du disque central, repris à l'identique de `.home-play` :
+     la première orbite part de son bord, jamais de dessous. La boule
+     Lumière, la plus intérieure, tournait sinon derrière l'or et ne se
+     voyait pas — on croyait à une énergie manquante. */
+  --bouton: clamp(132px, 21vh, 194px);
+  --depart: calc(var(--bouton) / 2 + 18px);
+  --pas: calc(var(--base) * 0.072);
+}
+
+.home-orbite {
+  position: absolute;
+  inset: 0;
+  animation: home-rotation var(--duree) linear infinite;
+  animation-delay: var(--retard, 0s);
   will-change: transform;
 }
 
-.home-energy {
+/* Le chemin de l'orbite, tracé en clair. C'est ce trait qui fait lire
+   l'ensemble comme un système, et non comme cinq points épars. */
+.home-orbite::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--rayon));
+  border: 1px solid color-mix(in srgb, var(--teinte) 22%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* La traînée : un arc effilé qui suit l'orbe sur sa course. */
+.home-orbite::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--rayon) - var(--taille) / 2);
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--teinte) 60%, transparent) 0deg,
+    color-mix(in srgb, var(--teinte) 15%, transparent) 24deg,
+    transparent 50deg);
+  mask: radial-gradient(circle,
+    transparent 0 calc(100% - var(--taille)),
+    #000 calc(100% - var(--taille)));
+  transform: rotate(-90deg);
+  opacity: 0.8;
+}
+
+.home-orbite > i {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 13px;
-  height: 13px;
-  margin: -6.5px 0 0 -6.5px;
+  width: var(--taille);
+  height: var(--taille);
+  margin: calc(var(--taille) / -2) 0 0 calc(var(--taille) / -2);
   border-radius: 50%;
-  background: var(--teinte);
-  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--teinte) 70%, transparent);
+  /* Lumière rasante en haut à gauche : une sphère, pas une pastille. */
+  background: radial-gradient(circle at 34% 28%, #fff, var(--teinte) 58%, color-mix(in srgb, var(--teinte) 55%, #000) 100%);
+  transform: translateY(calc(-1 * var(--rayon)));
+  box-shadow:
+    0 0 9px 2px color-mix(in srgb, var(--teinte) 85%, transparent),
+    0 0 22px 5px color-mix(in srgb, var(--teinte) 35%, transparent);
 }
 
-.home-energy[data-energy="Blanc"] { --teinte: var(--e-blanc); transform: rotate(0deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
-.home-energy[data-energy="Bleu"]  { --teinte: var(--e-bleu);  transform: rotate(72deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
-.home-energy[data-energy="Noir"]  { --teinte: var(--e-noir);  transform: rotate(144deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
-.home-energy[data-energy="Rouge"] { --teinte: var(--e-rouge); transform: rotate(216deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
-.home-energy[data-energy="Vert"]  { --teinte: var(--e-vert);  transform: rotate(288deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
+/* Rayons : cinq crans d'un même pas, du plus serré au plus large. Le pas
+   (7,2 % de la base, soit ~24 px sur un grand écran) reste supérieur au
+   diamètre de la plus grosse orbe, chevauchement impossible.
+   Périodes : 18 s pour la plus intérieure, puis Kepler. */
+.home-orbite[data-energy="Blanc"] {
+  --teinte: var(--e-blanc);
+  --rayon: var(--depart);
+  --taille: 11px;
+  --duree: 18s;
+}
+
+.home-orbite[data-energy="Bleu"] {
+  --teinte: var(--e-bleu);
+  --rayon: calc(var(--depart) + var(--pas));
+  --taille: 14px;
+  --duree: 25s;
+  --retard: -7s;
+}
+
+.home-orbite[data-energy="Noir"] {
+  --teinte: var(--e-noir);
+  --rayon: calc(var(--depart) + var(--pas) * 2);
+  --taille: 10px;
+  --duree: 33s;
+  --retard: -18s;
+}
+
+.home-orbite[data-energy="Rouge"] {
+  --teinte: var(--e-rouge);
+  --rayon: calc(var(--depart) + var(--pas) * 3);
+  --taille: 13px;
+  --duree: 43s;
+  --retard: -5s;
+}
+
+.home-orbite[data-energy="Vert"] {
+  --teinte: var(--e-vert);
+  --rayon: calc(var(--depart) + var(--pas) * 4);
+  --taille: 12px;
+  --duree: 54s;
+  --retard: -30s;
+}
+
+/* Au survol du disque, tout le système accélère : le portail répond avant
+   même le clic, et les rapports de vitesse restent justes. */
+.home-portal:has(.home-play:hover) .home-orbite,
+.home-portal:has(.home-play:focus-visible) .home-orbite {
+  animation-duration: calc(var(--duree) / 3);
+}
 
 .home-play {
   position: relative;
@@ -1306,15 +1416,22 @@
     height: clamp(100px, 26vh, 132px);
   }
 
-  .home-energy {
-    --rayon: clamp(76px, 20vh, 106px);
+  /* Écran bas : le système se resserre par sa base, mais le pas est
+     ÉLARGI (9,5 % au lieu de 7,2 %) et les orbes réduites. Un pas
+     simplement proportionnel retombait à 12 px pour des orbes de 12 à
+     15 px, et deux énergies alignées se recouvraient à nouveau. */
+  .home-energies {
+    --base: clamp(150px, 40vh, 210px);
+    --bouton: clamp(100px, 26vh, 132px);
+    --depart: calc(var(--bouton) / 2 + 14px);
+    --pas: calc(var(--base) * 0.095);
   }
 
-  .home-energy[data-energy="Blanc"] { transform: rotate(0deg) translateY(calc(-50% - var(--rayon))); }
-  .home-energy[data-energy="Bleu"]  { transform: rotate(72deg) translateY(calc(-50% - var(--rayon))); }
-  .home-energy[data-energy="Noir"]  { transform: rotate(144deg) translateY(calc(-50% - var(--rayon))); }
-  .home-energy[data-energy="Rouge"] { transform: rotate(216deg) translateY(calc(-50% - var(--rayon))); }
-  .home-energy[data-energy="Vert"]  { transform: rotate(288deg) translateY(calc(-50% - var(--rayon))); }
+  .home-orbite[data-energy="Blanc"] { --taille: 8px; }
+  .home-orbite[data-energy="Bleu"]  { --taille: 10px; }
+  .home-orbite[data-energy="Noir"]  { --taille: 8px; }
+  .home-orbite[data-energy="Rouge"] { --taille: 9px; }
+  .home-orbite[data-energy="Vert"]  { --taille: 8px; }
 
   .home-menu {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1363,7 +1480,7 @@
    disent au joueur que son geste a été pris en compte. */
 [data-animations="reduites"] .home-nebula,
 [data-animations="reduites"] .home-portal-ring,
-[data-animations="reduites"] .home-energies,
+[data-animations="reduites"] .home-orbite,
 [data-animations="reduites"] .home-portal-halo {
   animation: none;
 }
@@ -1398,8 +1515,13 @@
   filter: none;
 }
 
-[data-qualite="basse"] .home-energy {
-  box-shadow: none;
+/* Qualite basse : la trainee disparait et l'orbe garde un halo simple. */
+[data-qualite="basse"] .home-orbite::before {
+  display: none;
+}
+
+[data-qualite="basse"] .home-orbite > i {
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--teinte) 60%, transparent);
 }
 
 /* =====================================================================
@@ -2235,4 +2357,232 @@
   .home-compte-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* =====================================================================
+   Le portail — finitions
+   ---------------------------------------------------------------------
+   Le disque central est ce que le joueur voit en premier, à chaque
+   ouverture du jeu. Il mérite d'être reconnaissable.
+   ===================================================================== */
+
+/* Un éclat balaie l'or de temps à autre, comme la lumière sur du métal
+   poli. Il passe rarement : un reflet permanent devient un clignotement,
+   et on cesse de le voir. */
+.home-play {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-play::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    68deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 58%);
+  transform: translateX(-120%);
+  animation: home-reflet 7s ease-in-out 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes home-reflet {
+  0%, 74%  { transform: translateX(-120%); }
+  86%, 100% { transform: translateX(120%); }
+}
+
+/* Le texte reste au-dessus du reflet. */
+.home-play-label {
+  position: relative;
+  z-index: 1;
+}
+
+/* Anneau de runes : deux couronnes de tirets tournant en sens inverse
+   donnent la profondeur qu'un seul cercle ne peut pas rendre. */
+.home-portal-ring--exterieur {
+  filter: drop-shadow(0 0 6px rgba(255, 190, 90, 0.35));
+}
+
+.home-portal-ring--interieur {
+  background:
+    radial-gradient(circle at 50% 58%, rgba(94, 46, 18, 0.6), rgba(12, 8, 6, 0.86) 72%),
+    conic-gradient(from 180deg,
+      rgba(255, 226, 165, 0.22) 0 2deg, transparent 2deg 30deg);
+}
+
+/* Clic : les énergies se ruent vers le centre pendant que le disque
+   s'enfonce. La bascule d'écran arrive juste après. */
+.home-portal:has(.home-play:active) .home-orbite > i {
+  transform: translateY(calc(-1 * var(--rayon) * 0.62)) scale(1.35);
+  transition: transform 0.22s cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+.home-play.is-activating ~ .home-energies .home-orbite > i,
+.home-portal:has(.home-play.is-activating) .home-orbite > i {
+  animation: home-convergence 0.34s cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+@keyframes home-convergence {
+  0%   { transform: translateY(calc(-1 * var(--rayon))); }
+  55%  { transform: translateY(calc(-1 * var(--rayon) * 0.24)) scale(1.6); }
+  100% { transform: translateY(calc(-1 * var(--rayon))); }
+}
+
+/* Le halo prend la couleur de l'énergie qui passe : impossible à
+   nommer, mais c'est ce qui empêche le portail de paraître figé. */
+.home-portal-halo {
+  background:
+    radial-gradient(circle, rgba(255, 190, 90, 0.34), rgba(255, 150, 60, 0.1) 46%, transparent 70%),
+    conic-gradient(
+      from 0deg,
+      rgba(246, 236, 210, 0.09),
+      rgba(87, 182, 240, 0.09),
+      rgba(169, 140, 208, 0.09),
+      rgba(226, 96, 60, 0.09),
+      rgba(111, 194, 103, 0.09),
+      rgba(246, 236, 210, 0.09));
+}
+
+/* Réglages : la traînée et le reflet sont les premiers à tomber. */
+[data-animations="reduites"] .home-play::after,
+[data-animations="aucune"] .home-play::after {
+  animation: none;
+  opacity: 0;
+}
+
+[data-qualite="basse"] .home-play::after {
+  animation: none;
+  opacity: 0;
+}
+
+[data-qualite="basse"] .home-portal-ring--exterieur {
+  filter: none;
+}
+
+/* =====================================================================
+   Reprendre une partie interrompue
+   ---------------------------------------------------------------------
+   Ne s'affiche que si une table sauvegardée attend. Posé sous le portail,
+   il ne dispute jamais la vedette au bouton Jouer : c'est une seconde
+   chance, pas la porte d'entrée.
+   ===================================================================== */
+
+.home-reprendre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 20px 10px 12px;
+  border: 1px solid rgba(126, 220, 130, 0.45);
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(34, 74, 40, 0.9), rgba(12, 20, 13, 0.94));
+  color: var(--encre);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: home-entree-bas 0.5s 0.5s both cubic-bezier(0.2, 0.8, 0.3, 1);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-reprendre[hidden] {
+  display: none;
+}
+
+.home-reprendre-icone {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid rgba(126, 220, 130, 0.5);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.34);
+  color: #a9e8ac;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.home-reprendre-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.home-reprendre-copy strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.home-reprendre-copy small {
+  font-size: 11.5px;
+  color: var(--encre-douce);
+}
+
+.home-reprendre:hover,
+.home-reprendre:focus-visible {
+  transform: translateY(-2px);
+  border-color: #9fe4a3;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 22px rgba(110, 200, 115, 0.32);
+}
+
+.home-reprendre:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  /* Écran bas : la scène est déjà en deux colonnes, le bandeau se glisse
+     sous les tuiles sans repousser le portail. */
+  .home-reprendre {
+    grid-column: 2;
+    min-height: 40px;
+    padding: 6px 14px 6px 8px;
+  }
+
+  .home-reprendre-icone {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+
+  .home-reprendre-copy strong { font-size: 14px; }
+  .home-reprendre-copy small { font-size: 10.5px; }
+}
+
+/* Bloc sauvegarde de l'écran compte. */
+.home-compte-sauvegarde {
+  display: grid;
+  gap: 9px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 216, 133, 0.2);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.home-compte-sauvegarde h3 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  color: var(--or-clair);
+}
+
+.home-compte-sauvegarde-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-compte-sauvegarde-actions .home-button-soft {
+  flex: 1 1 190px;
+  text-align: center;
+}
+
+/* Le même encadré sert aux confirmations et aux refus : seule la couleur
+   change, pour ne pas faire lire un succès comme une erreur. */
+.home-champ-erreur.est-confirmation {
+  border-color: rgba(126, 220, 130, 0.45);
+  background: rgba(30, 74, 36, 0.32);
+  color: #c9edcb;
 }
