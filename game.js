@@ -51,7 +51,7 @@ import {
   getDeckSpec
 } from "./decks.mjs?v=20260822-metamorphose-1";
 import { cardSvg, ZONE_ART, RAYON_CARTE, G as GRILLE_CARTE } from "./carte-gabarit.mjs?v=20260820-couts-1";
-import { DATA_VERSION } from "./version.mjs?v=20260822-accueil-2";
+import { DATA_VERSION } from "./version.mjs?v=20260822-menu-1";
 
 const COLORS = ["Blanc", "Bleu", "Noir", "Rouge", "Vert"];
 const PHASES = {
@@ -697,12 +697,26 @@ function setMobileView(view = "board") {
   hideCardPreview();
 }
 
+// Point de sortie unique d'une partie. Quitter par le menu en jeu, par
+// « Retour à l'accueil » de l'écran de fin ou par le bouton d'arrêt passe
+// toujours par ici : il n'existe qu'une seule séquence de nettoyage à
+// maintenir, et donc une seule à tester.
 function openStartMenu() {
   if (!els.startMenu) return;
   gameplayPaused = true;
   clearGameTimers();
   isAnimating = false;
   clearAttackPreview();
+  // Un glisser en cours, une cinématique et les cartes adverses en vol
+  // survivaient au retour au menu : leurs minuteries se terminaient sur
+  // un plateau qui n'existait plus, et la partie suivante héritait de
+  // leurs classes CSS.
+  if (dragState.pending) resetDrag();
+  clearCinematicEffects();
+  clearEnemyFlights();
+  closeCardDetail();
+  closePileViewer();
+  hideCardPreview();
   // Quitter la table coupe la liaison. Sans cela le sondage continuait, un
   // état distant arrivait, et `applyOnlineState` refermait le menu tout
   // seul : impossible de revenir au lancement pendant une partie en ligne.

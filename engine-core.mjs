@@ -452,9 +452,22 @@ export function makeTurnStartKey(matchId, turn, sideName) {
   return `${String(matchId || "none")}:${Math.max(0, Math.trunc(finiteNumber(turn)))}:${String(sideName || "none")}`;
 }
 
-export function validateGameState(game, { maxBoard = 7 } = {}) {
+// Phases connues du moteur. Une valeur hors de cette liste signifie qu'un
+// code a écrit dans `state.phase` sans passer par les constantes.
+const KNOWN_PHASES = ["main1", "combat", "block", "main2", "over"];
+const KNOWN_SIDES = ["player", "enemy"];
+
+// Contrôle d'intégrité de l'état de partie. Il ne corrige rien : il énumère
+// les situations que les règles rendent impossibles, pour que le mode debug
+// les signale au lieu de les laisser pourrir en silence.
+export function validateGameState(game, { maxBoard = 7, maxLife = 30 } = {}) {
   const errors = [];
   if (!game || typeof game !== "object") return ["Etat de jeu absent."];
+
+  // Avant la première partie, `player` et `enemy` valent `null` : c'est l'état
+  // normal du menu, pas une anomalie. Sans cette sortie, ouvrir le menu faisait
+  // crier le validateur, et ses vraies alertes devenaient indiscernables du bruit.
+  if (!game.player && !game.enemy) return errors;
 
   // Invariant central : un héros à 0 point de vie ou moins ferme la partie.
   // Tant que la phase n'est pas terminale, le jeu accepterait encore une
@@ -465,15 +478,43 @@ export function validateGameState(game, { maxBoard = 7 } = {}) {
       `Un héros est à ${winner === "enemy" ? finiteNumber(game.player?.life) : finiteNumber(game.enemy?.life)} PV mais la partie est en phase "${game.phase}" au lieu de "over".`
     );
   }
+  // Réciproque : une partie déclarée finie doit nommer son vainqueur, sinon
+  // l'écran de fin n'a rien à annoncer.
+  if (game.phase === "over" && !game.winner) {
+    errors.push('Partie en phase "over" sans vainqueur désigné.');
+  }
+  if (game.winner && !["player", "enemy", "draw"].includes(game.winner)) {
+    errors.push(`Vainqueur inconnu: "${game.winner}".`);
+  }
+  if (!KNOWN_PHASES.includes(game.phase)) {
+    errors.push(`Phase inconnue: "${game.phase}".`);
+  }
+  // Un joueur actif qui ne désigne aucun camp existant bloque tout : ni l'IA
+  // ni l'humain ne reprend la main.
+  if (!KNOWN_SIDES.includes(game.currentTurn)) {
+    errors.push(`Joueur actif inexistant: "${game.currentTurn}".`);
+  } else if (!game[game.currentTurn]) {
+    errors.push(`Le camp actif "${game.currentTurn}" n'existe pas dans l'état.`);
+  }
+  if (!Number.isFinite(Number(game.turn)) || Number(game.turn) < 1) {
+    errors.push(`Compteur de tours invalide: ${game.turn}.`);
+  }
 
   const seen = new Set();
-  for (const sideName of ["player", "enemy"]) {
+  for (const sideName of KNOWN_SIDES) {
     const side = game[sideName];
     if (!side) {
       errors.push(`${sideName}: côté absent.`);
       continue;
     }
-    if (!Number.isFinite(Number(side.life))) errors.push(`${sideName}: points de vie invalides.`);
+    const life = Number(side.life);
+    if (!Number.isFinite(life)) errors.push(`${sideName}: points de vie invalides.`);
+    // Les soins sont plafonnés : dépasser le maximum signale un gain de vie
+    // qui a contourné `changeLife`.
+    else if (life > maxLife) errors.push(`${sideName}: ${life} PV dépasse le maximum de ${maxLife}.`);
+    if (typeof side.landPlayed !== "boolean") {
+      errors.push(`${sideName}.landPlayed: ${side.landPlayed} au lieu d'un booléen.`);
+    }
     for (const zone of ["deck", "hand", "board", "lands", "graveyard", "exile"]) {
       if (!Array.isArray(side[zone])) {
         errors.push(`${sideName}.${zone}: zone invalide.`);
@@ -488,6 +529,8 @@ export function validateGameState(game, { maxBoard = 7 } = {}) {
           continue;
         }
         if (card.uid) {
+          // Un même identifiant vu deux fois, c'est une carte présente dans
+          // deux zones à la fois — ou clonée par un effet mal refermé.
           if (seen.has(card.uid)) errors.push(`UID dupliqué: ${card.uid}.`);
           seen.add(card.uid);
         }
@@ -495,9 +538,28 @@ export function validateGameState(game, { maxBoard = 7 } = {}) {
           for (const stat of ["attack", "maxLife", "currentLife"]) {
             if (!Number.isFinite(Number(card[stat]))) errors.push(`${card.id || card.uid}.${stat}: valeur invalide.`);
           }
+          // Une force négative rendrait une attaque soignante.
+          if (Number(card.attack) < 0) errors.push(`${card.id || card.uid}: force négative (${card.attack}).`);
         }
       }
     }
+    // Plus de terrains engagés que possédés signifie qu'un paiement a compté
+    // deux fois la même source de mana.
+    const lands = Array.isArray(side.lands) ? side.lands : [];
+    const tapped = lands.filter((land) => land?.tapped).length;
+    if (tapped > lands.length) {
+      errors.push(`${sideName}: ${tapped} terrains engagés pour ${lands.length} possédés.`);
+    }
   }
+
+  // Référence orpheline : l'attaquant retenu doit encore être sur son plateau,
+  // sinon le prochain clic de ciblage frappe dans le vide.
+  const attackerId = game.selectedAttackerId;
+  if (attackerId) {
+    const current = KNOWN_SIDES.includes(game.currentTurn) ? game[game.currentTurn] : null;
+    const stillThere = Array.isArray(current?.board) && current.board.some((unit) => unit?.uid === attackerId);
+    if (!stillThere) errors.push(`Attaquant sélectionné introuvable sur le plateau actif: ${attackerId}.`);
+  }
+
   return errors;
 }

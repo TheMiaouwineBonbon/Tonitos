@@ -188,6 +188,30 @@ export const SOUND_LIBRARY = {
   } },
   "ui.menuClose": { bus: "sfx", render: (c, d, t) =>
     tone(c, d, t, { freq: 587, type: "triangle", dur: 0.15, gain: 0.06, sweepTo: 294 }) },
+  // Accueil : le clic reste sec et court, le survol est presque subliminal.
+  // Ces deux-la se declenchent des dizaines de fois par minute, ils ne
+  // doivent jamais couvrir la musique ni fatiguer l'oreille.
+  "ui.click": { bus: "sfx", render: (c, d, t) => {
+    noise(c, d, t, { dur: 0.05, gain: 0.1, filter: "bandpass", freq: 2600, q: 1.6 });
+    return tone(c, d, t, { freq: 784, type: "triangle", dur: 0.08, gain: 0.07, sweepTo: 988 });
+  } },
+  "ui.hover": { bus: "sfx", render: (c, d, t) =>
+    tone(c, d, t, { freq: 1175, type: "sine", dur: 0.05, gain: 0.025 }) },
+  // Ouverture d'un panneau : une nappe montante, plus ample que le clic.
+  "ui.panel": { bus: "sfx", render: (c, d, t) => {
+    noise(c, d, t, { dur: 0.26, gain: 0.07, filter: "bandpass", freq: 700, sweepTo: 2800, q: 0.8 });
+    return tone(c, d, t + 0.02, { freq: 392, type: "triangle", dur: 0.24, gain: 0.06, sweepTo: 659 });
+  } },
+  // Lancement d'une partie : le portail s'ouvre, accord ascendant appuye.
+  "ui.launch": { bus: "sfx", render: (c, d, t) => {
+    noise(c, d, t, { dur: 0.6, gain: 0.12, filter: "bandpass", freq: 400, sweepTo: 4000, q: 0.6 });
+    tone(c, d, t, { freq: 110, type: "sine", dur: 0.7, gain: 0.16, sweepTo: 220 });
+    return sequence(c, d, t, [
+      { at: 0.0, freq: 392, type: "triangle", dur: 0.4, gain: 0.09 },
+      { at: 0.1, freq: 523, type: "triangle", dur: 0.4, gain: 0.09 },
+      { at: 0.2, freq: 784, type: "sine", dur: 0.5, gain: 0.08 }
+    ]);
+  } },
   // Refus : timbre mat et bas, sans agressivite.
   "ui.reject": { bus: "sfx", render: (c, d, t) => {
     noise(c, d, t, { dur: 0.1, gain: 0.09, filter: "lowpass", freq: 900, sweepTo: 260 });

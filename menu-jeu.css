@@ -1,0 +1,665 @@
+/* =====================================================================
+   Spellaho — Menu en partie
+   ---------------------------------------------------------------------
+   Même direction artistique que l'écran d'accueil : nuit chaude, or
+   ancien, bordures gravées. Le menu se pose sur la table sans la faire
+   disparaître — la partie reste lisible derrière, assombrie et floutée,
+   pour qu'on sache qu'on y revient.
+
+   Les variables d'or et d'encre viennent de `accueil.css` (portée `.home`)
+   et de `styles.css` (portée `:root`) ; elles sont redéclarées ici pour
+   que le menu reste juste même si l'accueil n'est pas chargé.
+   ===================================================================== */
+
+.game-menu,
+.game-menu-open {
+  --or: var(--gold, #e1ad4b);
+  --or-clair: var(--amber, #ffd47a);
+  --encre: var(--text, #fff2d5);
+  --encre-douce: var(--muted, #ceb891);
+}
+
+/* --- Bouton d'ouverture ---------------------------------------------- */
+
+.game-menu-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  /* 44 px : cible tactile minimale, y compris quand la barre se compacte. */
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 1px solid rgba(255, 216, 133, 0.4);
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(86, 54, 28, 0.9), rgba(22, 15, 10, 0.94));
+  color: var(--encre);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.game-menu-open-icon {
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+  font-variant-emoji: text;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--or-clair);
+}
+
+.game-menu-open:hover,
+.game-menu-open:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--or-clair);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 10px 26px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(255, 180, 70, 0.28);
+}
+
+.game-menu-open:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.5);
+}
+
+/* Sur téléphone la barre du haut disparaît : le bouton se détache en
+   pastille flottante, calée dans le coin sûr au-dessus du tapis adverse
+   et à l'écart des zones de jeu (bibliothèque, cimetière, exil). */
+@media (max-width: 960px) and (max-height: 560px) {
+  .game-menu-open {
+    position: fixed;
+    top: max(6px, env(safe-area-inset-top));
+    right: max(6px, env(safe-area-inset-right));
+    z-index: 180;
+    min-width: 44px;
+    padding: 10px 12px;
+    background: linear-gradient(160deg, rgba(86, 54, 28, 0.96), rgba(14, 9, 6, 0.97));
+  }
+
+  /* Le libellé cède la place : l'icône seule reste lisible et la
+     pastille n'empiète pas sur le tapis. */
+  .game-menu-open-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .game-menu-open-icon {
+    font-size: 19px;
+  }
+}
+
+/* La barre du haut est masquée sur téléphone : on la ramène en flux
+   nul pour que le bouton fixe reste dans le document et accessible. */
+@media (max-width: 960px) and (max-height: 560px) {
+  .topbar {
+    display: block !important;
+    height: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    border: none;
+    background: none;
+  }
+
+  .topbar-brand,
+  .topbar-account {
+    display: none !important;
+  }
+
+  .topbar-actions {
+    display: block;
+    height: 0;
+  }
+}
+
+/* --- Overlay ---------------------------------------------------------- */
+
+.game-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  padding: clamp(10px, 3vh, 32px);
+}
+
+.game-menu[hidden] {
+  display: none;
+}
+
+/* La table reste visible derrière : assombrie et floutée, jamais
+   effacée. Le joueur doit voir qu'il est en pause, pas ailleurs. */
+.game-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(120, 70, 26, 0.32), transparent 64%),
+    rgba(6, 4, 3, 0.78);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  animation: gm-fondu 0.22s ease;
+}
+
+/* --- Panneaux --------------------------------------------------------- */
+
+.game-menu-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: clamp(12px, 2.4vh, 20px);
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Défilement inertiel sur iOS, sans emporter la page derrière. */
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(18px, 3.2vh, 30px) clamp(18px, 3vw, 30px);
+  border: 1px solid rgba(255, 216, 133, 0.38);
+  border-radius: 14px;
+  color: var(--encre);
+  background:
+    linear-gradient(150deg, rgba(74, 46, 24, 0.96), rgba(16, 11, 7, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 30px 80px rgba(0, 0, 0, 0.7),
+    0 0 40px rgba(255, 160, 60, 0.14);
+  animation: gm-entree 0.26s cubic-bezier(0.2, 0.85, 0.3, 1.05);
+}
+
+.game-menu-panel[hidden] {
+  display: none;
+}
+
+.game-menu-panel--large {
+  width: min(620px, 100%);
+}
+
+.game-menu-panel--full {
+  width: min(1100px, 100%);
+  height: 100%;
+}
+
+.game-menu-panel--confirm {
+  width: min(430px, 100%);
+}
+
+.game-menu-head {
+  display: grid;
+  gap: 5px;
+}
+
+.game-menu-head h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(23px, 3.4vh, 32px);
+  line-height: 1.1;
+  color: var(--or-clair);
+  text-shadow: 0 2px 0 rgba(48, 27, 13, 0.9);
+}
+
+.game-menu-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--encre-douce);
+}
+
+.game-menu-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--encre-douce);
+}
+
+.game-menu-head .home-back {
+  justify-self: start;
+  margin-bottom: 2px;
+}
+
+/* --- Entrées du menu -------------------------------------------------- */
+
+.game-menu-actions {
+  display: grid;
+  gap: 9px;
+}
+
+.game-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 12px 18px;
+  border: 1px solid rgba(255, 216, 133, 0.26);
+  border-radius: 11px;
+  background: linear-gradient(160deg, rgba(66, 41, 22, 0.72), rgba(15, 10, 7, 0.9));
+  color: var(--encre);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Voile lumineux au survol, en opacité seule : rien à recomposer. */
+.game-menu-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(255, 186, 82, 0.22), transparent 68%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.game-menu-item:hover::after,
+.game-menu-item:focus-visible::after {
+  opacity: 1;
+}
+
+.game-menu-item:hover,
+.game-menu-item:focus-visible {
+  transform: translateX(4px);
+  border-color: rgba(255, 226, 165, 0.8);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 176, 66, 0.24);
+}
+
+.game-menu-item:active {
+  transform: translateX(1px) scale(0.985);
+  box-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.5);
+}
+
+.game-menu-item-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 216, 133, 0.3);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.34);
+  /* Glyphes monochromes : un emoji couleur ignorerait la teinte dorée. */
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+  font-variant-emoji: text;
+  font-size: 15px;
+  color: var(--or-clair);
+}
+
+.game-menu-item-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.game-menu-item-copy strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+.game-menu-item-copy small {
+  font-size: 12px;
+  color: var(--encre-douce);
+}
+
+/* L'entrée principale porte l'or plein : c'est le geste attendu. */
+.game-menu-item--primary {
+  border-color: rgba(255, 226, 160, 0.6);
+  background: linear-gradient(160deg, rgba(126, 79, 33, 0.9), rgba(30, 19, 11, 0.94));
+}
+
+.game-menu-item--primary .game-menu-item-icon {
+  background: linear-gradient(180deg, #eab24d, #a9691f);
+  border-color: rgba(255, 226, 160, 0.7);
+  color: #2a1607;
+}
+
+/* Quitter reste sobre : rouge sourd, jamais alarmiste. */
+.game-menu-item--danger .game-menu-item-icon {
+  color: #f0a08a;
+  border-color: rgba(226, 96, 60, 0.44);
+}
+
+.game-menu-item--danger:hover,
+.game-menu-item--danger:focus-visible {
+  border-color: rgba(226, 120, 84, 0.8);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5), 0 0 20px rgba(200, 70, 40, 0.28);
+}
+
+.game-menu-item--danger::after {
+  background: linear-gradient(90deg, rgba(226, 96, 60, 0.2), transparent 68%);
+}
+
+/* --- Options ---------------------------------------------------------- */
+
+.game-menu-options {
+  display: grid;
+  gap: clamp(10px, 1.8vh, 16px);
+}
+
+/* Chaque volume tient sur une ligne : curseur puis bouton de coupure. */
+.game-menu-options .home-setting-group {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.game-menu-options .home-slider {
+  grid-column: 1;
+}
+
+.game-menu-options .home-switch,
+.game-menu-options .home-choice,
+.game-menu-options legend {
+  grid-column: 1 / -1;
+}
+
+.game-menu-mute {
+  grid-column: 2;
+  align-self: center;
+  min-width: 76px;
+  min-height: 40px;
+  margin-left: 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 216, 133, 0.3);
+  border-radius: 8px;
+  background: rgba(20, 13, 8, 0.8);
+  color: var(--encre-douce);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.game-menu-mute:hover,
+.game-menu-mute:focus-visible {
+  border-color: var(--or-clair);
+  color: var(--encre);
+}
+
+.game-menu-mute[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(226, 96, 60, 0.85), rgba(140, 48, 26, 0.9));
+  border-color: rgba(240, 160, 138, 0.6);
+  color: #fff2e8;
+}
+
+/* --- Liste des cartes ------------------------------------------------- */
+
+.game-menu-panel--full {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  /* Colonne bornée à zéro : sans elle, la grille impose sa largeur
+     intrinsèque et le panneau déborde sur les petits écrans. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.game-menu-grid {
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px;
+  /* Le doigt fait défiler verticalement ; il ne doit jamais démarrer un
+     glisser de carte comme sur le plateau. */
+  touch-action: pan-y;
+}
+
+/* Le panneau plein ne défile pas lui-même : c'est la grille qui défile,
+   sinon l'en-tête et les filtres partiraient vers le haut. */
+.game-menu-panel--full {
+  overflow: hidden;
+}
+
+/* --- Confirmation ----------------------------------------------------- */
+
+.game-menu-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.game-menu-confirm-actions > * {
+  flex: 1 1 140px;
+}
+
+.game-menu-quit {
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid rgba(240, 160, 138, 0.6);
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(200, 74, 44, 0.95), rgba(122, 38, 20, 0.96));
+  color: #fff2e8;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.18s ease, transform 0.15s ease;
+}
+
+.game-menu-quit:hover,
+.game-menu-quit:focus-visible {
+  filter: brightness(1.12);
+}
+
+.game-menu-quit:active {
+  transform: scale(0.98);
+}
+
+/* --- Aperçu plein écran ----------------------------------------------- */
+
+.game-menu-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: clamp(10px, 2.5vh, 34px);
+}
+
+.game-menu-zoom[hidden] {
+  display: none;
+}
+
+.game-menu-zoom-backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  background: rgba(4, 3, 2, 0.9);
+  cursor: pointer;
+}
+
+.game-menu-zoom-frame {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin: 0;
+  animation: gm-zoom 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.game-menu-zoom-frame img {
+  /* La carte prend presque toute la hauteur disponible sans jamais
+     sortir de l'écran, et garde son rapport 63 × 88. */
+  max-width: min(88vw, 66vh);
+  max-height: 80vh;
+  border-radius: 12px;
+  filter: drop-shadow(0 24px 60px rgba(0, 0, 0, 0.85));
+}
+
+.game-menu-zoom-frame figcaption {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  color: var(--or-clair);
+  text-align: center;
+}
+
+.game-menu-zoom-close {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  /* 44 px de cible : fermer un aperçu au doigt ne doit jamais se rater. */
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 216, 133, 0.5);
+  border-radius: 50%;
+  background: rgba(24, 15, 9, 0.94);
+  color: var(--or-clair);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.game-menu-zoom-close:hover,
+.game-menu-zoom-close:focus-visible {
+  transform: scale(1.08);
+  border-color: var(--or-clair);
+}
+
+/* --- Focus et accessibilité -------------------------------------------- */
+
+.game-menu :focus-visible,
+.game-menu-open:focus-visible {
+  outline: 2px solid var(--or-clair);
+  outline-offset: 2px;
+}
+
+/* Le fond de page ne défile plus derrière le menu ouvert. */
+body.game-menu-open {
+  overflow: hidden;
+}
+
+/* --- Animations -------------------------------------------------------- */
+
+@keyframes gm-fondu {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes gm-entree {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes gm-zoom {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- Réglages du joueur ------------------------------------------------ */
+
+[data-animations="aucune"] .game-menu *,
+[data-animations="aucune"] .game-menu-open {
+  animation: none !important;
+  transition: none !important;
+}
+
+[data-animations="reduites"] .game-menu-backdrop {
+  animation: none;
+}
+
+/* Le flou de fond est le poste le plus cher de tout l'écran : il tombe en
+   premier dès que la qualité basse est demandée. */
+[data-qualite="basse"] .game-menu-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(6, 4, 3, 0.93);
+}
+
+[data-qualite="basse"] .game-menu-zoom-frame img {
+  filter: none;
+}
+
+/* =====================================================================
+   Téléphone
+   ===================================================================== */
+
+/* Paysage bas : le menu doit tenir dans 390 px de hauteur. Les entrées
+   se resserrent, la liste des cartes prend tout l'écran. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game-menu {
+    padding: 8px;
+  }
+
+  .game-menu-panel {
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .game-menu-head h2 {
+    font-size: 20px;
+  }
+
+  .game-menu-eyebrow {
+    display: none;
+  }
+
+  .game-menu-item {
+    min-height: 46px;
+    padding: 8px 14px;
+    gap: 10px;
+  }
+
+  .game-menu-item-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .game-menu-item-copy strong {
+    font-size: 15px;
+  }
+
+  .game-menu-item-copy small {
+    display: none;
+  }
+
+  .game-menu-panel--full,
+  .game-menu-panel--large {
+    width: 100%;
+    height: 100%;
+  }
+
+  .game-menu-options .home-setting-group {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+}
+
+/* Portrait : une colonne, entrées empilées, cibles confortables. */
+@media (max-width: 560px) {
+  .game-menu {
+    padding: 10px;
+  }
+
+  .game-menu-panel {
+    width: 100%;
+  }
+
+  .game-menu-confirm-actions > * {
+    flex: 1 1 100%;
+  }
+
+  .game-menu-options .home-setting-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Le bouton de coupure repasse sous son curseur : côte à côte, ni l'un
+     ni l'autre n'aurait la largeur d'être utilisable. */
+  .game-menu-mute {
+    grid-column: 1;
+    justify-self: start;
+    margin-left: 0;
+  }
+}

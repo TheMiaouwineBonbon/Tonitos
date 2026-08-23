@@ -1,0 +1,1859 @@
+/* =====================================================================
+   Spellaho — Écran d'accueil
+   ---------------------------------------------------------------------
+   Direction artistique : nuit chaude, or ancien et bois brûlé, dans la
+   continuité du tapis de jeu. Les cinq énergies (Blanc, Bleu, Noir,
+   Rouge, Vert) tournent autour d'un portail runique qui porte le bouton
+   principal.
+
+   Règles tenues dans tout ce fichier :
+   - seuls `transform` et `opacity` sont animés en continu ;
+   - tout effet coûteux (blur, filtres, ombres portées animées) est
+     retiré par `[data-qualite="basse"]` ;
+   - `[data-animations]` (piloté par reglages.js, système compris) coupe
+     ou raccourcit les mouvements.
+   ===================================================================== */
+
+.home {
+  --or: var(--gold, #e1ad4b);
+  --or-clair: var(--amber, #ffd47a);
+  --encre: var(--text, #fff2d5);
+  --encre-douce: var(--muted, #ceb891);
+  --nuit: #0b0705;
+  --e-blanc: #f6ecd2;
+  --e-bleu: #57b6f0;
+  --e-noir: #a98cd0;
+  --e-rouge: #e2603c;
+  --e-vert: #6fc267;
+
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  color: var(--encre);
+  font-family: inherit;
+  /* Sur iOS, la barre d'adresse mange 100vh : dvh suit la hauteur réelle. */
+  height: 100dvh;
+}
+
+.home[hidden] {
+  display: none;
+}
+
+/* Le hub s'efface pendant qu'un panneau est ouvert, sans disparaître :
+   la profondeur reste lisible et le retour paraît immédiat. */
+.home[data-section="hub"] .home-panels {
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Décor ---------------------------------------------------------- */
+
+.home-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.home-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 120% 80% at 50% 108%, rgba(226, 150, 60, 0.24), transparent 62%),
+    radial-gradient(ellipse 90% 70% at 50% -10%, rgba(96, 60, 150, 0.28), transparent 60%),
+    linear-gradient(178deg, #150e0a 0%, #0c0806 45%, #070504 100%);
+}
+
+/* Deux nappes colorées qui respirent : c'est ce qui empêche le fond de
+   paraître mort sans coûter le moindre repaint (transform seul). */
+.home-nebula {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  opacity: 0.42;
+  filter: blur(80px);
+  will-change: transform;
+}
+
+.home-nebula--un {
+  top: -24vmax;
+  left: -18vmax;
+  background: radial-gradient(circle, rgba(122, 75, 181, 0.55), transparent 66%);
+  animation: home-derive-a 34s ease-in-out infinite alternate;
+}
+
+.home-nebula--deux {
+  right: -22vmax;
+  bottom: -26vmax;
+  background: radial-gradient(circle, rgba(185, 90, 31, 0.5), transparent 66%);
+  animation: home-derive-b 41s ease-in-out infinite alternate;
+}
+
+@keyframes home-derive-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(6vmax, 4vmax, 0) scale(1.12); }
+}
+
+@keyframes home-derive-b {
+  from { transform: translate3d(0, 0, 0) scale(1.08); }
+  to   { transform: translate3d(-5vmax, -3vmax, 0) scale(1); }
+}
+
+.home-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.home-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 78% 68% at 50% 46%, transparent 42%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+/* --- Barre haute ---------------------------------------------------- */
+
+.home-top,
+.home-stage,
+.home-bottom {
+  position: relative;
+  z-index: 1;
+}
+
+.home-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(10px, 2.2vh, 22px) clamp(14px, 3vw, 34px);
+}
+
+.home-brand {
+  display: grid;
+  gap: 2px;
+  animation: home-entree-haut 0.6s 0.05s both cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.home-logo {
+  height: clamp(38px, 7vh, 72px);
+  width: auto;
+  filter: drop-shadow(0 4px 14px rgba(255, 190, 90, 0.4));
+}
+
+
+.home-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 7px 16px 7px 8px;
+  border: 1px solid rgba(255, 216, 133, 0.3);
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(64, 40, 22, 0.82), rgba(18, 12, 8, 0.9));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  animation: home-entree-haut 0.6s 0.12s both cubic-bezier(0.2, 0.8, 0.3, 1);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-profile:hover,
+.home-profile:focus-visible {
+  border-color: var(--or-clair);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.home-profile-grade {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.home-profile-copy {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+
+.home-profile-copy strong {
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+.home-profile-copy small {
+  font-size: 11px;
+  color: var(--encre-douce);
+}
+
+.home-profile-xp {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.home-profile-xp i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--or), var(--or-clair));
+  transition: width 0.5s ease;
+}
+
+/* --- Scène centrale -------------------------------------------------- */
+
+.home-stage {
+  display: grid;
+  /* Colonne bornée à zéro, comme pour les panneaux : sans ce minimum, la
+     rangée de tuiles impose sa largeur intrinsèque et la scène dépassait
+     de quelques pixels sur un écran de 360 px. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: clamp(18px, 4vh, 46px);
+  padding: clamp(8px, 2vh, 24px) clamp(14px, 4vw, 40px);
+  min-height: 0;
+}
+
+/* --- Le portail ------------------------------------------------------ */
+
+.home-portal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(210px, 34vh, 330px);
+  height: clamp(210px, 34vh, 330px);
+  animation: home-entree-portail 0.75s 0.1s both cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.home-portal-halo {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 190, 90, 0.34), rgba(255, 150, 60, 0.1) 46%, transparent 70%);
+  filter: blur(14px);
+  animation: home-souffle 5.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.home-portal-ring {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.home-portal-ring--exterieur {
+  inset: 0;
+  border: 2px solid rgba(255, 210, 130, 0.5);
+  /* Les tirets font office de runes gravées : aucun asset à charger. */
+  background:
+    conic-gradient(from 0deg,
+      rgba(255, 212, 122, 0.5) 0 4deg, transparent 4deg 18deg) border-box;
+  mask: radial-gradient(circle, transparent 0 calc(50% - 9px), #000 calc(50% - 9px));
+  animation: home-rotation 44s linear infinite;
+}
+
+.home-portal-ring--interieur {
+  inset: 13%;
+  border: 1px solid rgba(255, 226, 165, 0.42);
+  box-shadow:
+    inset 0 0 34px rgba(255, 170, 70, 0.28),
+    0 0 26px rgba(255, 160, 60, 0.2);
+  background: radial-gradient(circle at 50% 58%, rgba(94, 46, 18, 0.6), rgba(12, 8, 6, 0.86) 72%);
+  animation: home-rotation-inverse 62s linear infinite;
+}
+
+/* Cinq énergies en orbite. Chacune est posée par une rotation, puis
+   décalée vers le bord : une seule règle sert les cinq couleurs. */
+.home-energies {
+  position: absolute;
+  inset: 0;
+  animation: home-rotation 26s linear infinite;
+  will-change: transform;
+}
+
+.home-energy {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 50%;
+  background: var(--teinte);
+  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--teinte) 70%, transparent);
+}
+
+.home-energy[data-energy="Blanc"] { --teinte: var(--e-blanc); transform: rotate(0deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
+.home-energy[data-energy="Bleu"]  { --teinte: var(--e-bleu);  transform: rotate(72deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
+.home-energy[data-energy="Noir"]  { --teinte: var(--e-noir);  transform: rotate(144deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
+.home-energy[data-energy="Rouge"] { --teinte: var(--e-rouge); transform: rotate(216deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
+.home-energy[data-energy="Vert"]  { --teinte: var(--e-vert);  transform: rotate(288deg) translateY(calc(-50% - clamp(105px, 17vh, 165px))); }
+
+.home-play {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  gap: 1px;
+  width: clamp(132px, 21vh, 194px);
+  height: clamp(132px, 21vh, 194px);
+  border: 2px solid rgba(255, 226, 160, 0.75);
+  border-radius: 50%;
+  padding: 0;
+  color: #2a1607;
+  font: inherit;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 50% 26%, #ffe9b4, #eab24d 46%, #b8792a 78%, #7d4d17 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -8px 18px rgba(90, 42, 8, 0.5),
+    0 12px 34px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(255, 170, 60, 0.35);
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.4), box-shadow 0.18s ease;
+}
+
+
+.home-play-label {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(25px, 4.4vh, 38px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+
+.home-play:hover,
+.home-play:focus-visible {
+  transform: scale(1.055);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -8px 18px rgba(90, 42, 8, 0.45),
+    0 16px 44px rgba(0, 0, 0, 0.6),
+    0 0 62px rgba(255, 185, 80, 0.55);
+}
+
+.home-play:active {
+  transform: scale(0.975);
+}
+
+/* --- Boutons secondaires --------------------------------------------- */
+
+.home-menu {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.6vw, 16px);
+  width: min(760px, 100%);
+}
+
+.home-tile {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: clamp(10px, 1.8vh, 17px) 10px;
+  border: 1px solid rgba(255, 216, 133, 0.26);
+  border-radius: 10px;
+  color: var(--encre);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  background:
+    linear-gradient(165deg, rgba(72, 45, 24, 0.7), rgba(16, 11, 7, 0.88));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.42);
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2), border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: home-entree-bas 0.55s both cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Apparition en cascade : l'œil suit la rangée de gauche à droite. */
+.home-tile:nth-child(1) { animation-delay: 0.24s; }
+.home-tile:nth-child(2) { animation-delay: 0.31s; }
+.home-tile:nth-child(3) { animation-delay: 0.38s; }
+.home-tile:nth-child(4) { animation-delay: 0.45s; }
+
+.home-tile:hover,
+.home-tile:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(255, 226, 165, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 30px rgba(0, 0, 0, 0.55);
+}
+
+.home-tile:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+.home-tile-icon {
+  font-size: clamp(17px, 2.6vh, 23px);
+  line-height: 1;
+  color: var(--or-clair);
+}
+
+.home-tile-name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(13px, 1.9vh, 17px);
+}
+
+.home-tile-hint {
+  font-size: clamp(9px, 1.3vh, 11px);
+  color: var(--encre-douce);
+}
+
+/* --- Barre basse ----------------------------------------------------- */
+
+.home-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(8px, 1.6vh, 16px) clamp(14px, 3vw, 34px);
+  font-size: 12px;
+  color: var(--encre-douce);
+}
+
+.home-link {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--encre-douce);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.home-link:hover,
+.home-link:focus-visible {
+  color: var(--or-clair);
+  border-color: rgba(255, 216, 133, 0.34);
+}
+
+.home-version {
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+/* --- Panneaux de section --------------------------------------------- */
+
+.home-panels {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.home-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  /* `minmax(0, 1fr)` et non `1fr` : sans le minimum à zéro, la colonne
+     adopte la largeur intrinsèque de son contenu. La grille de la
+     collection réclamait 1016 px dans un panneau de 829 px et sortait de
+     l'écran par la droite sur téléphone. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: clamp(10px, 2vh, 18px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 3vh, 30px) clamp(14px, 4vw, 48px) clamp(20px, 4vh, 44px);
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(120, 70, 26, 0.4), transparent 62%),
+    rgba(8, 5, 4, 0.94);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.home-panel[hidden] {
+  display: none;
+}
+
+/* Ouverture : le panneau monte et se dévoile. La classe est posée puis
+   retirée par accueil.js, pour ne pas rejouer l'animation à chaque
+   re-rendu du contenu. */
+.home-panel.is-entering {
+  animation: home-panneau-entree 0.32s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+
+.home-panel-head {
+  display: grid;
+  gap: 4px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.home-panel-head h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 4.4vh, 40px);
+  line-height: 1.05;
+  color: var(--or-clair);
+  text-shadow: 0 2px 0 rgba(58, 33, 16, 0.9);
+}
+
+.home-panel-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--encre-douce);
+}
+
+.home-back {
+  justify-self: start;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 9px 18px;
+  border: 1px solid rgba(255, 216, 133, 0.34);
+  border-radius: 999px;
+  background: rgba(30, 19, 11, 0.8);
+  color: var(--encre);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.home-back:hover,
+.home-back:focus-visible {
+  background: rgba(78, 48, 24, 0.9);
+  border-color: var(--or-clair);
+  transform: translateX(-3px);
+}
+
+.home-panel-actions {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.home-empty {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px;
+  text-align: center;
+  color: var(--encre-douce);
+}
+
+/* --- Panneau « Mes decks » -------------------------------------------- */
+
+.home-deck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+  gap: clamp(10px, 1.6vw, 18px);
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  align-content: start;
+}
+
+.home-deck {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255, 216, 133, 0.24);
+  border-radius: 12px;
+  background:
+    linear-gradient(150deg, var(--deck-a, #3b2416) 0%, rgba(14, 9, 6, 0.95) 62%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-deck:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 34px rgba(0, 0, 0, 0.55);
+}
+
+.home-deck.is-selected {
+  border-color: var(--or-clair);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(255, 212, 122, 0.5),
+    0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+.home-deck-colors {
+  display: flex;
+  gap: 6px;
+}
+
+.home-deck-color {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 50%;
+  background: var(--teinte);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--teinte) 55%, transparent);
+}
+
+.home-deck h3 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.home-deck-pair {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--or-clair);
+}
+
+.home-deck-theme {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--encre-douce);
+}
+
+.home-deck-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-deck-stats li {
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 216, 133, 0.2);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.32);
+  font-size: 11px;
+  color: var(--encre-douce);
+}
+
+.home-deck-stats strong {
+  color: var(--encre);
+}
+
+.home-deck-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.home-deck-pick {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 226, 160, 0.6);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #eab24d, #a9691f);
+  color: #2a1607;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.15s ease;
+}
+
+.home-deck-pick:hover,
+.home-deck-pick:focus-visible {
+  filter: brightness(1.1);
+}
+
+.home-deck-pick:active {
+  transform: scale(0.98);
+}
+
+.home-deck-pick[disabled] {
+  background: rgba(255, 226, 165, 0.16);
+  border-color: rgba(255, 226, 165, 0.3);
+  color: var(--or-clair);
+  cursor: default;
+  filter: none;
+}
+
+.home-deck-view {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 216, 133, 0.34);
+  border-radius: 8px;
+  background: rgba(24, 16, 10, 0.8);
+  color: var(--encre);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.home-deck-view:hover,
+.home-deck-view:focus-visible {
+  background: rgba(72, 45, 24, 0.9);
+  border-color: var(--or-clair);
+}
+
+.home-deck-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe9b4, #d09b39);
+  color: #2a1607;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* --- Panneau « Collection » ------------------------------------------- */
+
+.home-collection-tools {
+  display: grid;
+  gap: 8px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.home-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 216, 133, 0.3);
+  border-radius: 999px;
+  background: rgba(12, 8, 5, 0.85);
+  color: var(--encre);
+  font: inherit;
+}
+
+.home-search input::placeholder {
+  color: rgba(206, 184, 145, 0.7);
+}
+
+.home-search input:focus-visible {
+  outline: 2px solid var(--or-clair);
+  outline-offset: 1px;
+}
+
+.home-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.home-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 216, 133, 0.26);
+  border-radius: 999px;
+  background: rgba(20, 13, 8, 0.8);
+  color: var(--encre-douce);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.home-chip:hover,
+.home-chip:focus-visible {
+  border-color: var(--or-clair);
+  color: var(--encre);
+}
+
+.home-chip[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(234, 178, 77, 0.9), rgba(169, 105, 31, 0.9));
+  border-color: rgba(255, 226, 160, 0.7);
+  color: #2a1607;
+  font-weight: 600;
+}
+
+.home-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--teinte, #999);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--teinte, #999) 60%, transparent);
+}
+
+.home-collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(112px, 14vw, 168px), 1fr));
+  gap: clamp(8px, 1.2vw, 14px);
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  align-content: start;
+}
+
+.home-card {
+  position: relative;
+  display: grid;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  /* Les cartes font 63 × 88 mm : la case garde exactement ce rapport,
+     sinon la grille saute pendant le chargement paresseux des SVG. */
+  aspect-ratio: 63 / 88;
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2), filter 0.18s ease;
+}
+
+.home-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.34);
+}
+
+.home-card:hover,
+.home-card:focus-visible {
+  transform: translateY(-5px) scale(1.03);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
+  z-index: 1;
+}
+
+.home-card-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 4px 6px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.86), transparent);
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.home-card:hover .home-card-name,
+.home-card:focus-visible .home-card-name {
+  opacity: 1;
+}
+
+/* Aperçu plein écran */
+.home-card-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 340;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vh, 40px);
+}
+
+.home-card-zoom[hidden] {
+  display: none;
+}
+
+.home-card-zoom-backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  background: rgba(4, 3, 2, 0.88);
+  cursor: pointer;
+}
+
+.home-card-zoom-frame {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin: 0;
+  animation: home-zoom-entree 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.home-card-zoom-frame img {
+  max-width: min(84vw, 62vh);
+  max-height: 78vh;
+  border-radius: 12px;
+  filter: drop-shadow(0 24px 60px rgba(0, 0, 0, 0.8));
+}
+
+.home-card-zoom-frame figcaption {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  color: var(--or-clair);
+  text-align: center;
+}
+
+/* --- Panneau « Comment jouer » ---------------------------------------- */
+
+.home-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+  gap: clamp(10px, 1.6vw, 18px);
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  align-content: start;
+}
+
+.home-rule {
+  position: relative;
+  padding: 16px 16px 16px 54px;
+  border: 1px solid rgba(255, 216, 133, 0.2);
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(60, 38, 20, 0.68), rgba(13, 9, 6, 0.92));
+}
+
+.home-rule-num {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 226, 160, 0.5);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.42);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  color: var(--or-clair);
+}
+
+.home-rule h3 {
+  margin: 0 0 5px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  color: var(--or-clair);
+}
+
+.home-rule p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--encre);
+}
+
+.home-keywords {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 216, 133, 0.2);
+  border-radius: 12px;
+  background: rgba(12, 8, 5, 0.7);
+}
+
+.home-keywords h3 {
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  color: var(--or-clair);
+}
+
+.home-keywords ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
+  gap: 5px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--encre-douce);
+}
+
+.home-keywords strong {
+  color: var(--encre);
+}
+
+/* --- Panneau « Paramètres » ------------------------------------------- */
+
+.home-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(292px, 1fr));
+  gap: clamp(10px, 1.6vw, 18px);
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  align-content: start;
+}
+
+.home-setting-group {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid rgba(255, 216, 133, 0.22);
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(60, 38, 20, 0.6), rgba(13, 9, 6, 0.92));
+}
+
+.home-setting-group legend {
+  padding: 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  color: var(--or-clair);
+}
+
+.home-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 13px;
+}
+
+.home-slider > span {
+  grid-column: 1;
+}
+
+.home-slider output {
+  grid-column: 2;
+  min-width: 46px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--or-clair);
+}
+
+.home-slider input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  /* 44 px de haut : c'est la cible tactile minimale recommandée. Un
+     curseur de 26 px se rate une fois sur trois au doigt. */
+  height: 44px;
+  margin: 0;
+  accent-color: var(--or);
+  cursor: pointer;
+}
+
+.home-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.home-switch input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--or);
+  cursor: pointer;
+}
+
+.home-choice {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.home-segment {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(255, 216, 133, 0.22);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.36);
+}
+
+.home-segment button {
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 6px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  color: var(--encre-douce);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.home-segment button:hover {
+  color: var(--encre);
+}
+
+.home-segment button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #eab24d, #a9691f);
+  color: #2a1607;
+  font-weight: 600;
+}
+
+.home-setting-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--encre-douce);
+}
+
+.home-button-soft {
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 216, 133, 0.34);
+  border-radius: 8px;
+  background: rgba(24, 16, 10, 0.8);
+  color: var(--encre);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.home-button-soft:hover,
+.home-button-soft:focus-visible {
+  background: rgba(78, 48, 24, 0.9);
+  border-color: var(--or-clair);
+}
+
+/* --- Panneau « Crédits » ---------------------------------------------- */
+
+.home-credits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+  gap: clamp(10px, 1.6vw, 18px);
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  align-content: start;
+}
+
+.home-credits article {
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 216, 133, 0.2);
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(60, 38, 20, 0.6), rgba(13, 9, 6, 0.92));
+}
+
+.home-credits h3 {
+  margin: 0 0 6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  color: var(--or-clair);
+}
+
+.home-credits p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--encre-douce);
+}
+
+/* --- Rideau de transition --------------------------------------------- */
+
+.home-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 190, 90, 0.28), transparent 46%),
+    #070504;
+}
+
+.home-curtain.is-closing {
+  animation: home-rideau-fermeture var(--rideau-fermeture, 340ms) ease-in forwards;
+  pointer-events: all;
+}
+
+.home-curtain.is-opening {
+  animation: home-rideau-ouverture var(--rideau-ouverture, 420ms) ease-out forwards;
+}
+
+/* --- Focus visible cohérent -------------------------------------------- */
+
+.home :focus-visible {
+  outline: 2px solid var(--or-clair);
+  outline-offset: 2px;
+}
+
+/* --- Animations -------------------------------------------------------- */
+
+@keyframes home-rotation {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes home-rotation-inverse {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes home-souffle {
+  0%, 100% { transform: scale(1); opacity: 0.82; }
+  50%      { transform: scale(1.07); opacity: 1; }
+}
+
+@keyframes home-entree-haut {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes home-entree-bas {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes home-entree-portail {
+  from { opacity: 0; transform: scale(0.82); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes home-panneau-entree {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes home-zoom-entree {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes home-rideau-fermeture {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes home-rideau-ouverture {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* =====================================================================
+   Adaptation : téléphone, tablette, petits écrans
+   ===================================================================== */
+
+/* Écrans bas (téléphone en paysage) : le portail rétrécit et les tuiles
+   passent à côté de lui plutôt qu'en dessous, sinon plus rien ne tient. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .home-stage {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(12px, 3vw, 30px);
+  }
+
+  .home-portal {
+    width: clamp(150px, 40vh, 210px);
+    height: clamp(150px, 40vh, 210px);
+  }
+
+  .home-play {
+    width: clamp(100px, 26vh, 132px);
+    height: clamp(100px, 26vh, 132px);
+  }
+
+  .home-energy {
+    --rayon: clamp(76px, 20vh, 106px);
+  }
+
+  .home-energy[data-energy="Blanc"] { transform: rotate(0deg) translateY(calc(-50% - var(--rayon))); }
+  .home-energy[data-energy="Bleu"]  { transform: rotate(72deg) translateY(calc(-50% - var(--rayon))); }
+  .home-energy[data-energy="Noir"]  { transform: rotate(144deg) translateY(calc(-50% - var(--rayon))); }
+  .home-energy[data-energy="Rouge"] { transform: rotate(216deg) translateY(calc(-50% - var(--rayon))); }
+  .home-energy[data-energy="Vert"]  { transform: rotate(288deg) translateY(calc(-50% - var(--rayon))); }
+
+  .home-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(420px, 100%);
+  }
+
+  .home-logo { height: clamp(30px, 8vh, 44px); }
+  .home-top { padding-block: 6px; }
+  .home-bottom { padding-block: 5px; }
+}
+
+/* Téléphone en portrait : une seule colonne, tout à la verticale. */
+@media (max-width: 560px) {
+  .home-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-profile-copy small,
+  .home-profile-xp {
+    display: none;
+  }
+
+  .home-tile-hint {
+    display: none;
+  }
+
+  .home-panel {
+    padding-inline: 14px;
+  }
+
+  .home-deck-grid,
+  .home-rules,
+  .home-credits,
+  .home-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* =====================================================================
+   Réglages du joueur — animations et qualité
+   `reglages.js` écrit ces attributs sur <html>.
+   ===================================================================== */
+
+/* Animations réduites : les mouvements de décor s'arrêtent, les retours
+   d'interaction (hover, clic, apparition) restent — ce sont eux qui
+   disent au joueur que son geste a été pris en compte. */
+[data-animations="reduites"] .home-nebula,
+[data-animations="reduites"] .home-portal-ring,
+[data-animations="reduites"] .home-energies,
+[data-animations="reduites"] .home-portal-halo {
+  animation: none;
+}
+
+[data-animations="aucune"] .home *,
+[data-animations="aucune"] .home *::before,
+[data-animations="aucune"] .home *::after,
+[data-animations="aucune"] .home-curtain {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Qualité basse : plus aucun flou ni ombre douce animée. Ce sont les
+   deux postes qui font tomber le taux d'images sur téléphone. */
+[data-qualite="basse"] .home-nebula {
+  filter: none;
+  opacity: 0.3;
+}
+
+[data-qualite="basse"] .home-portal-halo {
+  filter: none;
+}
+
+[data-qualite="basse"] .home-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(8, 5, 4, 0.98);
+}
+
+[data-qualite="basse"] .home-card:hover,
+[data-qualite="basse"] .home-card:focus-visible {
+  filter: none;
+}
+
+[data-qualite="basse"] .home-energy {
+  box-shadow: none;
+}
+
+/* =====================================================================
+   Vue « Jouer » — habillage du formulaire de lancement historique
+   ---------------------------------------------------------------------
+   `#start-menu` n'est plus la porte d'entrée du jeu : c'est l'écran de
+   sélection qu'on atteint depuis le hub. Ces règles le raccordent à la
+   direction artistique de l'accueil et corrigent un défaut mesuré : à
+   1280 × 720, le panneau plafonne à 664 px pour 1149 px de contenu, et
+   le bouton de lancement se retrouvait 400 px sous la ligne de
+   flottaison — il fallait deviner qu'il fallait faire défiler pour
+   lancer une partie.
+   ===================================================================== */
+
+/* Le bouton principal reste collé au bas du panneau, toujours visible
+   quel que soit le défilement interne. */
+.start-panel .start-launch {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 4px;
+  /* Le fond opaque empêche les champs de transparaître dessous pendant
+     le défilement. */
+  background-image: linear-gradient(180deg, #eab24d, #a9691f);
+  box-shadow:
+    0 -14px 22px -12px rgba(12, 8, 5, 0.95),
+    0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.start-back-home {
+  justify-self: start;
+  margin-bottom: 2px;
+}
+
+/* Le résumé du deck et le statut réseau restent lisibles au-dessus du
+   bouton collant. */
+.start-panel .menu-deck-summary,
+.start-panel .online-status {
+  position: relative;
+  z-index: 1;
+}
+
+/* Écrans bas : on récupère de la hauteur là où elle ne coûte rien —
+   les marges internes et l'interligne du titre. */
+@media (max-height: 780px) {
+  .start-panel {
+    padding: 18px 20px;
+    gap: 12px;
+  }
+
+  .start-panel h1 {
+    font-size: clamp(34px, 6vw, 56px);
+  }
+
+  .start-tagline {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) {
+  .start-head .eyebrow {
+    display: none;
+  }
+
+  .start-panel {
+    padding: 12px 16px;
+    gap: 9px;
+  }
+}
+
+/* Zones tactiles du formulaire de lancement. Mesurées à 30-31 px de haut
+   sur téléphone en paysage : au doigt, une sélection sur trois se rate.
+   40 px est le plancher tenable sans faire déborder le panneau, qui doit
+   loger huit champs dans 390 px de hauteur. */
+@media (pointer: coarse), (max-width: 960px) {
+  .start-panel select,
+  .start-panel input[type="text"],
+  .start-panel input[type="search"],
+  .start-panel .small-button {
+    min-height: 40px;
+  }
+}
+
+/* =====================================================================
+   Retour de test — épuration du centre et vie des commandes
+   ---------------------------------------------------------------------
+   Le disque central portait des épées et une ligne d'état sous le titre :
+   trois niveaux de lecture pour un seul geste. Il ne reste que le mot,
+   et le mode comme le deck se choisissent à l'écran suivant.
+   ===================================================================== */
+
+.home-play {
+  /* Plus de pile à trois étages : un seul mot, centré. */
+  display: grid;
+  place-items: center;
+}
+
+.home-play-label {
+  font-size: clamp(28px, 5vh, 44px);
+}
+
+/* Le survol allume le disque au lieu de seulement l'agrandir : le halo
+   déborde, l'or s'éclaircit, le geste se sent avant le clic. */
+.home-play:hover:not([disabled]),
+.home-play:focus-visible {
+  transform: scale(1.06);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -8px 18px rgba(90, 42, 8, 0.4),
+    0 18px 48px rgba(0, 0, 0, 0.6),
+    0 0 78px rgba(255, 195, 90, 0.7),
+    0 0 0 8px rgba(255, 186, 82, 0.12);
+}
+
+.home-portal-halo {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Le portail entier réagit au survol du bouton : le halo enfle,
+   l'ensemble se lit comme un seul objet et non deux calques. */
+.home-portal:has(.home-play:hover) .home-portal-halo,
+.home-portal:has(.home-play:focus-visible) .home-portal-halo {
+  transform: scale(1.12);
+  opacity: 1;
+}
+
+.home-play:active:not([disabled]) {
+  transform: scale(0.965);
+  box-shadow:
+    inset 0 3px 10px rgba(90, 42, 8, 0.55),
+    0 6px 16px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(255, 180, 70, 0.45);
+}
+
+.home-play[disabled] {
+  cursor: progress;
+  filter: saturate(0.45) brightness(0.72);
+}
+
+/* Activation : le disque pulse une fois pendant que l'écran bascule. */
+.home-play.is-activating {
+  animation: home-activation 0.34s cubic-bezier(0.25, 0.9, 0.35, 1.1);
+}
+
+@keyframes home-activation {
+  0%   { transform: scale(1.06); }
+  38%  { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+/* --- Profil : un vrai panneau joueur, pas un module posé là ---------- */
+
+.home-profile {
+  padding: 8px 18px 8px 9px;
+  border-color: rgba(255, 216, 133, 0.42);
+  background:
+    linear-gradient(160deg, rgba(86, 54, 28, 0.88), rgba(22, 15, 10, 0.94));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.home-profile-grade {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 2px 6px rgba(255, 190, 90, 0.45));
+}
+
+.home-profile-copy strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
+.home-profile-xp {
+  height: 5px;
+  border: 1px solid rgba(255, 216, 133, 0.22);
+}
+
+.home-profile:hover,
+.home-profile:focus-visible {
+  border-color: var(--or-clair);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 10px 28px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(255, 180, 70, 0.24);
+}
+
+/* --- Tuiles : profondeur, halo au survol, enfoncement au clic -------- */
+
+.home-tile {
+  position: relative;
+  gap: 5px;
+  padding: clamp(12px, 2vh, 19px) 12px;
+  border-color: rgba(255, 216, 133, 0.3);
+  overflow: hidden;
+}
+
+/* Voile lumineux qui monte du bas au survol. En `::after` et en opacité
+   seule : aucune recomposition de la tuile elle-même. */
+.home-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(0deg, rgba(255, 186, 82, 0.24), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.home-tile:hover::after,
+.home-tile:focus-visible::after {
+  opacity: 1;
+}
+
+.home-tile-icon {
+  font-size: clamp(20px, 3vh, 27px);
+  text-shadow: 0 0 14px rgba(255, 180, 70, 0.5);
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3), text-shadow 0.22s ease;
+}
+
+.home-tile:hover .home-tile-icon,
+.home-tile:focus-visible .home-tile-icon {
+  transform: translateY(-2px) scale(1.16);
+  text-shadow: 0 0 22px rgba(255, 200, 110, 0.85);
+}
+
+/* Hiérarchie renforcée : le nom porte, l'indice s'efface jusqu'au survol. */
+.home-tile-name {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.home-tile-hint {
+  opacity: 0.68;
+  transition: opacity 0.22s ease;
+}
+
+.home-tile:hover .home-tile-hint,
+.home-tile:focus-visible .home-tile-hint {
+  opacity: 1;
+}
+
+.home-tile:hover,
+.home-tile:focus-visible {
+  border-color: rgba(255, 226, 165, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 32px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(255, 176, 66, 0.28);
+}
+
+/* Enfoncement franc au clic. */
+.home-tile:active {
+  transform: translateY(1px) scale(0.978);
+  box-shadow:
+    inset 0 3px 9px rgba(0, 0, 0, 0.55),
+    0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* =====================================================================
+   Écran « Nouvelle partie »
+   ===================================================================== */
+
+.home-setup {
+  display: grid;
+  gap: clamp(12px, 2.4vh, 22px);
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+  align-content: start;
+}
+
+.home-setup-block {
+  display: grid;
+  gap: 8px;
+}
+
+.home-setup-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--or-clair);
+  opacity: 0.9;
+}
+
+.home-setup-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--encre-douce);
+}
+
+.home-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(214px, 1fr));
+  gap: 10px;
+}
+
+.home-mode {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-height: 44px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 216, 133, 0.28);
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(66, 41, 22, 0.72), rgba(15, 10, 7, 0.9));
+  color: var(--encre);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-mode-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.home-mode-name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+}
+
+.home-mode-detail {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--encre-douce);
+}
+
+.home-mode:hover,
+.home-mode:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(255, 226, 165, 0.7);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+
+.home-mode:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Le mode retenu se distingue par la lumière, pas seulement par un
+   liseré : la sélection doit se voir d'un coup d'œil. */
+.home-mode.is-selected {
+  border-color: var(--or-clair);
+  background: linear-gradient(155deg, rgba(126, 79, 33, 0.9), rgba(30, 19, 11, 0.94));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px rgba(255, 212, 122, 0.5),
+    0 0 26px rgba(255, 176, 66, 0.24);
+}
+
+.home-setup-deck {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 216, 133, 0.28);
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(66, 41, 22, 0.72), rgba(15, 10, 7, 0.9));
+}
+
+.home-setup-deck-colors {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.home-setup-deck-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.home-setup-deck-copy strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+}
+
+.home-setup-deck-copy span {
+  font-size: 12.5px;
+  color: var(--encre-douce);
+}
+
+.home-room-code {
+  width: 168px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 216, 133, 0.34);
+  border-radius: 10px;
+  background: rgba(10, 7, 5, 0.86);
+  color: var(--encre);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26px;
+  letter-spacing: 0.34em;
+  text-align: center;
+}
+
+.home-setup-status {
+  margin: 0;
+  min-height: 18px;
+  font-size: 13px;
+  color: var(--or-clair);
+}
+
+.home-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Le bouton de lancement est le point d'arrivée de tout l'écran : il
+   emprunte l'or du disque central pour clore le parcours. */
+.home-launch {
+  flex: 1 1 240px;
+  min-height: 56px;
+  padding: 15px 28px;
+  border: 2px solid rgba(255, 226, 160, 0.7);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 0%, #ffe9b4, #eab24d 42%, #a9691f 100%);
+  color: #2a1607;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    0 12px 30px rgba(0, 0, 0, 0.5),
+    0 0 34px rgba(255, 170, 60, 0.28);
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.home-launch:hover:not([disabled]),
+.home-launch:focus-visible {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    0 16px 38px rgba(0, 0, 0, 0.55),
+    0 0 56px rgba(255, 190, 80, 0.5);
+}
+
+.home-launch:active:not([disabled]) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: inset 0 3px 10px rgba(90, 42, 8, 0.5), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.home-launch[disabled] {
+  cursor: progress;
+  filter: saturate(0.4) brightness(0.7);
+}
+
+/* Écrans bas : l'écran de préparation doit tenir sans défilement. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .home-modes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-mode {
+    padding: 9px 11px;
+  }
+
+  .home-mode-detail {
+    display: none;
+  }
+
+  .home-setup {
+    gap: 10px;
+  }
+}
+
+/* Animations coupées : l'activation du disque ne doit pas rester figée
+   à mi-course, elle est simplement supprimée. */
+[data-animations="aucune"] .home-play.is-activating {
+  animation: none;
+}
+
+/* =====================================================================
+   Icônes du menu — un seul rendu pour toute la rangée
+   ---------------------------------------------------------------------
+   Les glyphes sont choisis parmi ceux dont la présentation Unicode par
+   défaut est *texte* : un caractère à présentation emoji (U+1F4DC ❧,
+   U+1F465, U+1F310…) est dessiné par la police couleur du système, garde
+   sa propre palette et ignore `color`. Dans une rangée où toutes les
+   autres icônes sont dorées, la seule icône colorée saute aux yeux.
+
+   Ces deux règles verrouillent le rendu même si une police du système
+   décide autrement : `font-variant-emoji: text` là où c'est reconnu, et
+   une pile de polices de symboles monochromes partout ailleurs.
+   ===================================================================== */
+.home-tile-icon,
+.home-mode-icon {
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+  font-variant-emoji: text;
+  color: var(--or-clair);
+  /* Les glyphes de symboles n'ont pas tous la même chasse : une boîte de
+     hauteur fixe empêche les tuiles de se décaler les unes des autres. */
+  display: grid;
+  place-items: center;
+  height: 1.15em;
+}
+
+.home-mode-icon {
+  height: auto;
+  justify-items: start;
+}

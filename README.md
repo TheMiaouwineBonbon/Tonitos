@@ -8,8 +8,17 @@ petit serveur statique et l'API du salon multijoueur.
 
 ## Contenu
 
-- `index.html` : menu de lancement + plateau jouable.
+- `index.html` : écran d'accueil, sélection de partie et plateau jouable.
 - `styles.css` : direction artistique, tapis de jeu, zones, effets et cartes.
+- `accueil.js` / `accueil.css` : hub d'entrée du jeu (Jouer, Decks, Collection,
+  Comment jouer, Paramètres, Crédits), décor animé et transitions.
+- `menu-jeu.js` / `menu-jeu.css` : menu de pause en partie (Reprendre, Options,
+  Liste des cartes, Quitter).
+- `collection.js` : navigateur de cartes partagé par l'accueil et le menu en
+  partie — grille, filtres, recherche et aperçu plein écran.
+- `reglages.js` : préférences persistées (volumes, animations, qualité, plein
+  écran, deck retenu, dernière section visitée).
+- `version.mjs` : clés de cache partagées et numéro de version affiché.
 - `game.js` : moteur de partie (IA solo, 2 joueurs local, 2 joueurs en ligne).
 - `progression.js` : profils locaux, XP, niveaux, statistiques et grades.
 - `serve.js` : serveur HTTP statique + API du salon en mémoire (code `1234`).
@@ -22,9 +31,84 @@ petit serveur statique et l'API du salon multijoueur.
 - `impression.html` : planches A4 prêtes à imprimer, cartes 63 × 88 mm.
 - `Images/Cartes` : cartes SVG générées à partir des illustrations d'origine.
 
+## Écran d'accueil
+
+Ouvrir Spellaho mène à un hub, pas à un formulaire. Au centre, un portail
+runique autour duquel circulent les cinq énergies porte le bouton **Jouer** ;
+les sections secondaires l'entourent.
+
+Le disque central ne porte qu'un mot. Toute décoration ajoutée autour — glyphe,
+sous-titre d'état — donnait trois niveaux de lecture pour un seul geste : le
+mode et le deck se choisissent à l'écran suivant, où ils ont la place d'être
+lus. Même principe en haut à gauche : le logo seul, la version en bas d'écran.
+
+- **Jouer** : ouvre l'écran **Nouvelle partie**, jamais une partie directement.
+  On y choisit le mode (contre l'IA, deux joueurs en local, deux joueurs en
+  ligne), on y voit le deck retenu avec ses couleurs, et le code de salon
+  n'apparaît que pour le mode en ligne. « Profils, portraits et noms… » ouvre
+  l'ancien formulaire complet pour le reste. Cet écran ne démarre rien
+  lui-même : il renseigne le formulaire et clique son bouton, de sorte que le
+  code de lancement d'une partie reste à un seul endroit.
+- **Mes decks** : les six decks construits, avec leurs couleurs, leur thème et
+  leur composition. Le deck actif porte un badge ; « Voir les cartes » ouvre la
+  collection filtrée sur ses deux couleurs.
+- **Collection** : les 200+ cartes, avec recherche, filtres par énergie et par
+  type, et aperçu plein écran. Les vignettes se chargent paresseusement.
+- **Comment jouer** : les règles en six étapes et la liste des mots-clés.
+- **Paramètres** : volumes (général, musique, effets), sons d'interface,
+  animations, qualité graphique et plein écran. Tout est conservé localement.
+- **Crédits** : origine du jeu et volume de contenu.
+
+`accueil.js` ne connaît pas le moteur : `game.js` annonce ses changements de
+scène par deux événements de document (`spellaho:menu`, `spellaho:partie`) et
+le hub y réagit. Chacun des deux modules reste chargeable seul, ce dont les
+tests dépendent.
+
+Les réglages sont écrits sur `<html>` (`data-animations`, `data-qualite`) et le
+CSS s'y conforme : en qualité basse, plus aucun flou ni ombre douce ; en
+animations réduites, le décor s'immobilise et seuls les retours d'interaction
+subsistent. Le réglage système « réduire les animations » est respecté sans
+réglage manuel. Le décor animé de l'accueil est **arrêté** dès que le hub
+disparaît : il ne consomme rien pendant une partie.
+
+## Menu en partie
+
+Un bouton **☰ Menu** occupe le coin haut droit pendant toute la partie. Il a
+remplacé « Nouvelle partie » et « Cartes SVG » : les deux vivent désormais
+dedans. Sur téléphone, où la barre du haut disparaît, il devient une pastille
+flottante de 44 px calée au-dessus du tapis, mesurée pour ne recouvrir aucune
+zone de jeu (bibliothèque, cimetière, exil, commandant, main, plateau).
+
+Le menu s'ouvre en overlay : la table reste visible derrière, assombrie et
+floutée, pour qu'on sache qu'on y revient. Il propose **Reprendre**,
+**Options**, **Liste des cartes** et **Quitter la partie**.
+
+- **Blocage des interactions** : `.app-shell` devient `inert` tant qu'une vue
+  est ouverte. Aucun clic ne traverse, aucune carte ne part, aucune attaque ne
+  se déclenche, et `Tab` ne va pas se perdre dans la table.
+- **L'IA et les minuteries continuent** de tourner normalement. Les suspendre
+  obligerait à rejouer l'enchaînement au réveil — précisément le genre de
+  reprise qui laisse des tours fantômes derrière elle.
+- **Options** : les trois volumes (général, musique, effets) avec un bouton de
+  coupure qui restitue le niveau précédent, les sons d'interface, les
+  animations, la qualité graphique et le plein écran. Ce sont les mêmes
+  réglages qu'à l'accueil, lus et écrits par `reglages.js` : changer le volume
+  en partie le change partout.
+- **Liste des cartes** : la collection complète, avec recherche et filtres par
+  énergie et par type. Clic sur une carte pour l'agrandir.
+- **Quitter** demande confirmation, puis passe par le bouton d'arrêt de partie
+  du moteur. Il n'existe qu'un seul chemin de sortie de partie dans tout le
+  jeu, donc un seul nettoyage à maintenir et à tester.
+
+**Hiérarchie des overlays** : `menu → options / cartes → aperçu de carte →
+confirmation`. `Échap` et « Retour » dépilent toujours le niveau du dessus,
+un seul cran à la fois ; `Échap` sur la table ouvre le menu, sauf si une
+fiche de carte, une visionneuse de pile, l'écran de fin ou le passage de main
+attend déjà une réponse.
+
 ## Modes de jeu
 
-Depuis le menu de lancement (nom du jeu : **Spellaho**) :
+Depuis la vue **Jouer** de l'accueil (nom du jeu : **Spellaho**) :
 
 - **1 joueur contre IA** : tu joues le côté joueur, l'IA joue l'adversaire.
 - **2 joueurs local** : les deux camps se jouent sur le même écran et la main
@@ -262,3 +346,37 @@ node .\tools\smoke-test.js
 Démarre le serveur sur un port de test et vérifie les fichiers statiques, les couleurs
 des cartes, la répartition des sorts et le cycle complet du salon `1234` (connexion des
 deux joueurs, synchronisation de l'état, rejets des codes invalides et du 3e joueur).
+
+```powershell
+node .\tools\game-tests.mjs
+```
+
+Fait tourner le vrai `game.js` dans le DOM minimal de `tools/dom-stub.mjs` et joue de
+vraies parties par les mêmes chemins que l'interface : règles du tour, mana, combat,
+mots-clés, fatigue, revanche, chemin tactile, fuzz de clics illégaux et absence
+d'erreur console.
+
+```powershell
+node .\tools\stress-test.mjs 1000
+```
+
+Test de charge : joue le nombre de parties demandé (200 par défaut) avec l'horloge
+compressée 250 fois, et signale ce que les scénarios ciblés ne peuvent pas voir — une
+partie qui n'avance plus, un état que les règles rendent impossible, une exception, une
+erreur console ou une dérive mémoire. Ajouter `--expose-gc` rend la mesure mémoire
+fiable. Les simulations ne remplacent pas le test visuel du vrai client : elles ne
+voient ni le rendu, ni le tactile, ni le réseau.
+
+### Contrôle d'intégrité de l'état
+
+`validateGameState()` (dans `engine-core.mjs`) énumère les situations que les règles
+rendent impossibles : héros mort alors que la partie continue, partie finie sans
+vainqueur, phase ou joueur actif inconnus, vie au-dessus du plafond, identifiant de
+carte présent dans deux zones, statistique non numérique, force négative, plus de
+terrains engagés que possédés, attaquant sélectionné absent du plateau.
+
+En mode debug, ces erreurs sont signalées dans la console. Le mode debug s'active avec
+`?debug` dans l'URL ou `SpellahoDebug.enable()` ; `SpellahoDebug.validate()` contrôle
+l'état à tout moment, `SpellahoDebug.events` liste les derniers événements et
+`SpellahoRendu.stats()` mesure l'efficacité du cache de rendu des cartes. En usage
+normal, la console reste vide.
