@@ -14,6 +14,10 @@ petit serveur statique et l'API du salon multijoueur.
   Comment jouer, Paramètres, Crédits), décor animé et transitions.
 - `menu-jeu.js` / `menu-jeu.css` : menu de pause en partie (Reprendre, Options,
   Liste des cartes, Quitter).
+- `plateau-mobile.css` : relief et signaux du plateau sur téléphone — nappes des
+  tapis, camp actif qui respire, ligne de front, orbes teintées, créature prête
+  à frapper. Rien n'y est ajouté au flux : les effets vivent en pseudo-éléments
+  et en ombres, donc aucune cible tactile ne bouge.
 - `collection.js` : navigateur de cartes partagé par l'accueil et le menu en
   partie — grille, filtres, recherche et aperçu plein écran.
 - `reglages.js` : préférences persistées (volumes, animations, qualité, plein

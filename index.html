@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b0705" />
     <!-- Version de cette page. Le script de fin de body la compare à
          `version.json` : c'est ce qui détecte un index.html périmé. -->
-    <meta name="spellaho-build" content="20260823-icone-3" />
+    <meta name="spellaho-build" content="20260823-plateau-4" />
     <!-- GitHub Pages sert tout en `max-age=600`, index.html compris, et
          on ne peut pas y changer les en-têtes. Ces deux lignes demandent
          au navigateur de revalider le document à chaque visite : le HTML
@@ -49,8 +49,9 @@
     <link rel="stylesheet" href="./styles.css?v=20260822-piece-1" />
     <link rel="stylesheet" href="./polish.css?v=20260819-plateau-1" />
     <link rel="stylesheet" href="./carte-modele.css?v=20260818-gabarit-3" />
-    <link rel="stylesheet" href="./accueil.css?v=20260823-icone-3" />
-    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-icone-3" />
+    <link rel="stylesheet" href="./accueil.css?v=20260823-plateau-4" />
+    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-plateau-4" />
+    <link rel="stylesheet" href="./plateau-mobile.css?v=20260823-plateau-4" />
   </head>
   <body data-mobile-view="board">
     <aside id="orientation-gate" class="orientation-gate" aria-labelledby="orientation-title">
@@ -71,7 +72,7 @@
          toute la logique de profils, decks et salons reste intacte.
          accueil.js pilote la navigation, reglages.js les préférences.
          ================================================================= -->
-    <div id="home" class="home" data-section="hub" hidden>
+    <div id="home" class="home" data-section="hub">
       <div class="home-decor" aria-hidden="true">
         <div class="home-sky"></div>
         <div class="home-nebula home-nebula--un"></div>
@@ -112,7 +113,7 @@
           <!-- Un seul mot au centre. Les épées et la ligne d'état sous le
                titre encombraient le disque sans rien apprendre : le nom du
                deck et le mode se choisissent à l'écran suivant. -->
-          <button id="home-play" class="home-play" type="button">
+          <button id="home-play" class="home-play" type="button" disabled>
             <span class="home-play-label">Jouer</span>
           </button>
         </div>
@@ -359,7 +360,12 @@
     <!-- Voile de transition entre l'accueil et la table -->
     <div id="home-curtain" class="home-curtain" aria-hidden="true"></div>
 
-    <div id="start-menu" class="start-menu">
+    <!-- Masqué dès le HTML. Les modules sont chargés en différé : sans cet
+         attribut, le navigateur peignait le formulaire complet pendant les
+         quelques centaines de millisecondes qui précèdent l'exécution de
+         accueil.js. On voyait l'ancien menu clignoter, code du salon
+         compris — celui-ci n'étant masqué qu'au premier updateMenuSummary(). -->
+    <div id="start-menu" class="start-menu" hidden>
       <div class="start-menu-backdrop"></div>
       <section class="start-panel" aria-label="Menu de lancement de Spellaho">
         <header class="start-head">
@@ -460,7 +466,8 @@
             </fieldset>
           </div>
 
-          <label class="menu-field room-code-control">
+          <!-- Masqué au départ : seul le mode « 2 joueurs en ligne » le révèle. -->
+          <label class="menu-field room-code-control" hidden>
             <span class="menu-field-label">Code du salon en ligne</span>
             <input id="room-code-input" type="text" inputmode="numeric" maxlength="4" value="1234" autocomplete="off" />
           </label>

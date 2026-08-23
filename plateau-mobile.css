@@ -1,0 +1,210 @@
+/* =====================================================================
+   Spellaho — Habillage du plateau sur téléphone
+   ---------------------------------------------------------------------
+   Sur un petit écran, le tapis perdait son relief : tout se retrouvait à
+   plat, sans hiérarchie, et rien ne disait où regarder. Ce fichier ajoute
+   la profondeur et les signaux qui manquaient — sans toucher à une seule
+   règle du jeu, ni déplacer un seul élément.
+
+   Tout est cantonné aux media queries « téléphone ». Le bureau, dont la
+   direction artistique est déjà posée, n'est pas concerné.
+
+   Règles tenues ici :
+   - seuls `transform`, `opacity` et `box-shadow` sont animés ; jamais une
+     propriété qui force un recalcul de mise en page ;
+   - rien n'est ajouté au flux : les effets vivent en `::before`/`::after`
+     ou en ombres, donc aucune cible tactile ne bouge d'un pixel ;
+   - `[data-qualite="basse"]` retire les postes coûteux, et
+     `[data-animations]` coupe les mouvements. Les deux sont pilotés par
+     `reglages.js`, le réglage système compris.
+   ===================================================================== */
+
+@media (max-width: 960px) and (max-height: 620px), (max-width: 620px) {
+  /* --- Profondeur des tapis ------------------------------------------
+     Une nappe colorée derrière chaque camp — froide en bas pour le
+     joueur, chaude en haut pour l'adversaire — et un liseré intérieur
+     qui décolle le tapis du fond. */
+
+  .board-stage .mat-side {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .board-stage .mat-side::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 216, 133, 0.14),
+      inset 0 0 34px rgba(0, 0, 0, 0.55);
+  }
+
+  .board-stage .player-mat::before {
+    background: radial-gradient(ellipse 90% 70% at 50% 100%, rgba(66, 142, 214, 0.16), transparent 68%);
+  }
+
+  .board-stage .enemy-mat::before {
+    background: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(198, 74, 74, 0.16), transparent 68%);
+  }
+
+  /* --- À qui de jouer ------------------------------------------------
+     Le camp actif respire. C'est l'information la plus utile de tout
+     l'écran, et elle n'était portée que par une pastille de texte. */
+
+  .board-stage .mat-side:has(.mat-zone--commander.is-active-turn)::before {
+    animation: pm-souffle-tapis 3.6s ease-in-out infinite;
+  }
+
+  .board-stage .player-mat:has(.mat-zone--commander.is-active-turn)::before {
+    box-shadow:
+      inset 0 0 0 1px rgba(124, 198, 255, 0.5),
+      inset 0 0 40px rgba(60, 140, 220, 0.28);
+  }
+
+  .board-stage .enemy-mat:has(.mat-zone--commander.is-active-turn)::before {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 150, 130, 0.45),
+      inset 0 0 40px rgba(200, 70, 60, 0.26);
+  }
+
+  @keyframes pm-souffle-tapis {
+    0%, 100% { opacity: 0.72; }
+    50%      { opacity: 1; }
+  }
+
+  /* --- La ligne de front ---------------------------------------------
+     Un trait de lumière sépare les deux camps : il donne au plateau son
+     axe, et sert de repère quand une attaque traverse. */
+
+  .board-stage .centerline {
+    position: relative;
+  }
+
+  .board-stage .centerline::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 216, 133, 0.06) 12%,
+      rgba(255, 226, 165, 0.34) 50%,
+      rgba(255, 216, 133, 0.06) 88%,
+      transparent);
+    pointer-events: none;
+  }
+
+  /* Changement de tour : un éclat parcourt la ligne. `is-turn-change` est
+     déjà posée par le moteur sur la pastille — on s'y raccroche au lieu
+     d'inventer un signal de plus. */
+  .board-stage .turn-pill.is-turn-change {
+    animation: pm-eclat-tour 0.7s ease-out;
+  }
+
+  @keyframes pm-eclat-tour {
+    0%   { transform: scale(0.94); box-shadow: 0 0 0 0 rgba(255, 210, 130, 0.6); }
+    60%  { transform: scale(1.04); box-shadow: 0 0 18px 6px rgba(255, 210, 130, 0.28); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 210, 130, 0); }
+  }
+
+  /* --- Les orbes de statistiques -------------------------------------
+     Vie, mana et terrains prennent chacun leur teinte. Sur un écran de
+     poche, la couleur se lit avant le chiffre. */
+
+  .board-stage .stat-orb {
+    position: relative;
+    border-radius: 999px;
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+  }
+
+  body.game-running[data-mobile-view="board"] .life-orb   { box-shadow: 0 0 9px -2px rgba(226, 96, 60, 0.8); }
+  body.game-running[data-mobile-view="board"] .energy-orb { box-shadow: 0 0 9px -2px rgba(87, 182, 240, 0.8); }
+  body.game-running[data-mobile-view="board"] .land-orb   { box-shadow: 0 0 9px -2px rgba(111, 194, 103, 0.75); }
+
+  /* --- Zones de pioche, cimetière, exil -------------------------------
+     Une zone qui contient des cartes le montre. `has-cards` est déjà
+     posée par `renderPilePreviews()`. */
+
+  body.game-running[data-mobile-view="board"] .mat-zone--graveyard.has-cards,
+  body.game-running[data-mobile-view="board"] .mat-zone--exile.has-cards {
+    box-shadow: inset 0 0 16px -4px rgba(180, 120, 255, 0.5);
+  }
+
+  body.game-running[data-mobile-view="board"] .mat-zone--library {
+    box-shadow: inset 0 0 16px -6px rgba(255, 216, 133, 0.4);
+  }
+
+  .board-stage .zone-sign {
+    text-shadow: 0 0 8px rgba(255, 210, 130, 0.45);
+  }
+
+  /* --- Cartes du plateau ---------------------------------------------
+     Le relief est deja pose par polish.css ; on n ajoute que le retour au
+     toucher, qui manquait : rien ne disait au doigt que son appui portait. */
+
+  body.game-running[data-mobile-view="board"] .board-row .game-card {
+    transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  body.game-running[data-mobile-view="board"] .board-row .game-card:active {
+    transform: scale(0.96);
+  }
+
+  /* Une créature prête à frapper doit se repérer d'un coup d'œil : c'est
+     la seule chose que le joueur cherche pendant son tour. */
+  body.game-running[data-mobile-view="board"] .board-row.player .game-card.can-attack {
+    animation: pm-pret 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pm-pret {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(126, 220, 130, 0); }
+    50%      { box-shadow: 0 0 9px 1px rgba(126, 220, 130, 0.7); }
+  }
+
+  /* --- La main --------------------------------------------------------
+     Les cartes jouables se détachent du lot ; les autres restent
+     lisibles mais en retrait. */
+
+  .hand-row .game-card.is-playable {
+    filter: drop-shadow(0 0 5px rgba(255, 206, 110, 0.5));
+  }
+
+  .hand-row .game-card:active {
+    transform: translateY(-6px) scale(1.03);
+  }
+
+}
+
+/* =====================================================================
+   Réglages du joueur
+   ===================================================================== */
+
+/* Animations réduites : le décor s'immobilise, les retours au toucher
+   restent — ce sont eux qui disent au joueur que son geste a porté. */
+[data-animations="reduites"] .board-stage .mat-side::before,
+[data-animations="reduites"] body.game-running[data-mobile-view="board"] .board-row.player .game-card.can-attack,
+[data-animations="reduites"] .board-stage .turn-pill.is-turn-change {
+  animation: none;
+}
+
+[data-animations="aucune"] .board-stage *,
+[data-animations="aucune"] .board-stage *::before,
+[data-animations="aucune"] .board-stage *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Qualité basse : les `drop-shadow` empilés sont le poste le plus cher de
+   tout le plateau — un filtre par carte, recalculé à chaque rendu. Ils
+   tombent en premier, les nappes de couleur restent. */
+[data-qualite="basse"] .hand-row .game-card.is-playable {
+  filter: none;
+}
+
+/* Les orbes teintees et les nappes sont des degrades statiques : leur coût
+   est nul une fois peintes, elles restent en qualite basse. */
