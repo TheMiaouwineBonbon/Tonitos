@@ -9,7 +9,7 @@ import {
   setActiveAccountId,
   updateAccount
 } from "./progression.js?v=20260726-1";
-import { sound, music } from "./audio.js?v=20260823-menu-13";
+import { sound, music } from "./audio.js?v=20260823-icone-2";
 import {
   buffUnits,
   canPayCard,
@@ -36,7 +36,7 @@ import {
   unitHasKeyword,
   untappedLandsForCard,
   validateGameState
-} from "./engine-core.mjs?v=20260823-menu-13";
+} from "./engine-core.mjs?v=20260823-icone-2";
 import { debugCheckpoint, debugEvent, installDebugApi } from "./game-debug.mjs?v=20260819-debug-2";
 import {
   DECKS,

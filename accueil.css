@@ -1904,8 +1904,9 @@
    Téléphone — recentrage de la scène d'accueil
    ---------------------------------------------------------------------
    Sur téléphone, le portail et la rangée de tuiles tiraient l'ensemble
-   vers la gauche. On les décale vers la droite : 20 % de la largeur de
-   l'écran pour le bouton principal, 10 % pour les tuiles.
+   vers la gauche. On les décale vers la droite : 13 % de la largeur de
+   l'écran pour le portail — qui porte le bouton Jouer — et 10 % pour les
+   tuiles.
 
    Le décalage passe par `transform`, jamais par une marge : il ne
    participe pas au calcul de mise en page, donc il ne peut pas allonger
@@ -1917,7 +1918,7 @@
 /* Téléphone en paysage — le mode de jeu. */
 @media (max-width: 960px) and (max-height: 560px) {
   .home-portal {
-    transform: translateX(min(20vw, calc((100vw - 100%) / 2 - 8px)));
+    transform: translateX(min(13vw, calc((100vw - 100%) / 2 - 8px)));
   }
 
   .home-menu {
@@ -1928,7 +1929,7 @@
 /* Téléphone en portrait. */
 @media (max-width: 560px) {
   .home-portal {
-    transform: translateX(min(20vw, calc((100vw - 100%) / 2 - 8px)));
+    transform: translateX(min(13vw, calc((100vw - 100%) / 2 - 8px)));
   }
 
   .home-menu {
@@ -1946,11 +1947,11 @@
   @keyframes home-entree-portail-decale {
     from {
       opacity: 0;
-      transform: translateX(min(20vw, calc((100vw - 100%) / 2 - 8px))) scale(0.82);
+      transform: translateX(min(13vw, calc((100vw - 100%) / 2 - 8px))) scale(0.82);
     }
     to {
       opacity: 1;
-      transform: translateX(min(20vw, calc((100vw - 100%) / 2 - 8px)));
+      transform: translateX(min(13vw, calc((100vw - 100%) / 2 - 8px)));
     }
   }
 }

@@ -29,9 +29,10 @@ function crc32(buffer) {
 }
 
 // Chaque ligne PNG porte son type de filtre en tete : on reconstruit les
-// octets d'origine. 4 canaux 8 bits, donc le pixel de gauche est a -4.
-function defiltrer(brut, largeur, hauteur) {
-  const parLigne = largeur * 4;
+// octets d'origine. `canaux` vaut 4 en RGBA et 3 en RGB — c'est aussi la
+// distance jusqu'au pixel de gauche, dont les filtres se servent.
+function defiltrer(brut, largeur, hauteur, canaux = 4) {
+  const parLigne = largeur * canaux;
   const sortie = Buffer.alloc(parLigne * hauteur);
   let source = 0;
   for (let y = 0; y < hauteur; y += 1) {
@@ -41,9 +42,9 @@ function defiltrer(brut, largeur, hauteur) {
     const precedent = debut - parLigne;
     for (let x = 0; x < parLigne; x += 1) {
       const val = brut[source + x];
-      const a = x >= 4 ? sortie[debut + x - 4] : 0;
+      const a = x >= canaux ? sortie[debut + x - canaux] : 0;
       const b = y > 0 ? sortie[precedent + x] : 0;
-      const c = x >= 4 && y > 0 ? sortie[precedent + x - 4] : 0;
+      const c = x >= canaux && y > 0 ? sortie[precedent + x - canaux] : 0;
       let resultat;
       if (filtre === 0) resultat = val;
       else if (filtre === 1) resultat = val + a;
@@ -71,9 +72,14 @@ function lirePng(chemin) {
   const profondeur = buffer[24];
   const couleur = buffer[25];
   const entrelace = buffer[28];
-  if (profondeur !== 8 || couleur !== 6 || entrelace !== 0) {
+  // 6 = RGBA, 2 = RGB. Une image sans canal alpha est justement ce qu'il
+  // faut pour une icone iOS, qui n'accepte pas la transparence : elle la
+  // remplace par du noir. On l'accepte donc, quitte a lui ajouter un alpha
+  // opaque pour que la suite du traitement reste en RGBA.
+  if (profondeur !== 8 || (couleur !== 6 && couleur !== 2) || entrelace !== 0) {
     throw new Error(`format non gere : profondeur ${profondeur}, couleur ${couleur}, entrelace ${entrelace}`);
   }
+  const canaux = couleur === 6 ? 4 : 3;
   const morceaux = [];
   let offset = 8;
   while (offset < buffer.length) {
@@ -83,7 +89,19 @@ function lirePng(chemin) {
     if (type === "IEND") break;
     offset += 12 + taille;
   }
-  return { largeur, hauteur, pixels: defiltrer(zlib.inflateSync(Buffer.concat(morceaux)), largeur, hauteur) };
+  const defiltre = defiltrer(zlib.inflateSync(Buffer.concat(morceaux)), largeur, hauteur, canaux);
+  if (canaux === 4) return { largeur, hauteur, pixels: defiltre };
+
+  // RGB : on ajoute un alpha opaque pour que tout ce qui suit — reduction,
+  // masque, encodage — ne connaisse qu'un seul format.
+  const rgba = Buffer.alloc(largeur * hauteur * 4);
+  for (let i = 0, j = 0; i < defiltre.length; i += 3, j += 4) {
+    rgba[j] = defiltre[i];
+    rgba[j + 1] = defiltre[i + 1];
+    rgba[j + 2] = defiltre[i + 2];
+    rgba[j + 3] = 255;
+  }
+  return { largeur, hauteur, pixels: rgba };
 }
 
 // Moyenne par bloc, sur des couleurs premultipliees : sans cela les pixels

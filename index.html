@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#080b13" />
+    <meta name="theme-color" content="#0b0705" />
     <!-- Version de cette page. Le script de fin de body la compare à
          `version.json` : c'est ce qui détecte un index.html périmé. -->
-    <meta name="spellaho-build" content="20260823-menu-13" />
+    <meta name="spellaho-build" content="20260823-icone-2" />
     <!-- GitHub Pages sert tout en `max-age=600`, index.html compris, et
          on ne peut pas y changer les en-têtes. Ces deux lignes demandent
          au navigateur de revalider le document à chaque visite : le HTML
@@ -20,11 +20,27 @@
       content="Spellaho, jeu de cartes fantasy avec decks bicolores, terrains, créatures, sorts, mana et combat tactique."
     />
     <link rel="icon" type="image/png" href="./Images/Logo%20Jeu/Spellaho.png" />
+
+    <!-- Icône de l'écran d'accueil iOS. Safari ignore `rel="icon"` et ne
+         lit que `apple-touch-icon` ; sans elle il fabrique une vignette de
+         la page, illisible en petit. L'image est volontairement SANS canal
+         transparent utile : iOS remplace la transparence par du noir et
+         applique lui-même le masque arrondi, si bien qu'une icône déjà
+         arrondie et détourée ressort cernée de coins noirs. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="./Images/Logo%20Jeu/Spellaho-icone-180.png" />
+    <!-- Lancé depuis l'écran d'accueil, le jeu s'ouvre sans la barre de
+         Safari : c'est 15 % de hauteur gagnés sur un téléphone, là où le
+         plateau en manque le plus. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Spellaho" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="stylesheet" href="./styles.css?v=20260822-piece-1" />
     <link rel="stylesheet" href="./polish.css?v=20260819-plateau-1" />
     <link rel="stylesheet" href="./carte-modele.css?v=20260818-gabarit-3" />
-    <link rel="stylesheet" href="./accueil.css?v=20260823-parasites-1" />
-    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-menu-13" />
+    <link rel="stylesheet" href="./accueil.css?v=20260823-icone-2" />
+    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-icone-2" />
   </head>
   <body data-mobile-view="board">
     <aside id="orientation-gate" class="orientation-gate" aria-labelledby="orientation-title">

@@ -1,0 +1,26 @@
+{
+  "name": "Spellaho",
+  "short_name": "Spellaho",
+  "description": "Jeu de cartes fantasy : decks bicolores, terrains, créatures, sorts et combat tactique.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b0705",
+  "theme_color": "#0b0705",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./Images/Logo%20Jeu/Spellaho-icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./Images/Logo%20Jeu/Spellaho-icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

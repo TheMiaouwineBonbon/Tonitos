@@ -22,6 +22,9 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  // Servi en `application/manifest+json` : avec un type generique, Chrome
+  // refuse le manifeste et l'icone d'ecran d'accueil n'est jamais reprise.
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",

@@ -96,7 +96,31 @@
     height: 44px;
     padding: 0;
     justify-content: center;
-    background: linear-gradient(160deg, rgba(86, 54, 28, 0.96), rgba(14, 9, 6, 0.97));
+    /* Rose violet : la pastille se pose sur le tapis adverse, dont les
+       teintes sont dans cette famille. L'or du bureau s'y confondait avec
+       le liseré du tapis, et le bouton se lisait mal. */
+    border-color: rgba(240, 170, 255, 0.62);
+    background:
+      radial-gradient(circle at 50% 22%, rgba(255, 210, 255, 0.42), transparent 58%),
+      linear-gradient(160deg, #c363d8 0%, #8a35b0 52%, #4d1a6b 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      0 6px 18px rgba(0, 0, 0, 0.5),
+      0 0 18px rgba(196, 96, 216, 0.5);
+  }
+
+  .game-menu-trigger .game-menu-trigger-icon {
+    color: #ffe8ff;
+    text-shadow: 0 1px 3px rgba(60, 10, 80, 0.7);
+  }
+
+  .game-menu-trigger:hover,
+  .game-menu-trigger:focus-visible {
+    border-color: #f3b8ff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      0 10px 26px rgba(0, 0, 0, 0.55),
+      0 0 26px rgba(216, 120, 240, 0.75);
   }
 
   /* Le libellé cède la place : l'icône seule reste lisible et la

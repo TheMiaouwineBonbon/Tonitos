@@ -14,7 +14,7 @@
 // Sans ce decouplage, le menu et le moteur finiraient par s'appeler l'un
 // l'autre et aucune des deux moities ne serait testable seule.
 // =====================================================================
-import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260823-menu-13";
+import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260823-icone-2";
 import {
   DECKS,
   PLAYABLE_DECKS,
@@ -37,7 +37,7 @@ import {
   setVolume,
   toggleFullscreen,
   VOLUME_BUSES
-} from "./reglages.js?v=20260823-menu-13";
+} from "./reglages.js?v=20260823-icone-2";
 
 const SECTIONS = ["hub", "play", "decks", "collection", "rules", "settings", "credits"];
 
