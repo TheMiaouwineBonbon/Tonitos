@@ -404,6 +404,7 @@ export const MUSIC_TRACKS = [
   { id: "tristesse-d-umi", nom: "Tristesse d'UMI", scenes: ["game"] },
   { id: "khajiit-theme", nom: "Khajiit", scenes: ["game"] },
   { id: "mystery", nom: "Mystery", scenes: ["game"] },
+  { id: "danse-malefique", nom: "Danse Maléfique", scenes: ["game"] },
   { id: "danse-de-la-magicienne", nom: "Danse de la magicienne", scenes: ["game"] },
   { id: "marche-du-robot", nom: "Marche du robot", scenes: ["game"] },
   { id: "le-gardien", nom: "Le Gardien", scenes: ["game"] },

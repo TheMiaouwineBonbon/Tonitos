@@ -54,7 +54,7 @@ section("Chargement de la page d'impression");
 verifier(Boolean(API), "La page expose sa géométrie pour les tests");
 verifier(API?.COLONNES === 3 && API?.LIGNES === 3, "Disposition 3 × 3");
 verifier(API?.PAR_FEUILLE === 9, "9 cartes par feuille A4");
-verifier(API?.cartes === 206, `Les 206 cartes du jeu sont détectées`, String(API?.cartes));
+verifier(API?.cartes === 220, `Les 220 cartes du jeu sont détectées`, String(API?.cartes));
 
 // ======================================================================
 section("Format physique");
@@ -107,15 +107,15 @@ section("Quantités et feuilles");
     totalDecks += somme;
     if (somme !== 60) verifier(false, `${deck.shortName} : 60 exemplaires attendus`, String(somme));
   }
-  verifier(totalDecks === 360, "Les six decks totalisent 360 cartes à imprimer", String(totalDecks));
+  verifier(totalDecks === 420, "Les sept decks totalisent 420 cartes à imprimer", String(totalDecks));
 
   const feuilles = (n) => Math.ceil(n / API.PAR_FEUILLE);
   verifier(feuilles(60) === 7, "Un deck de 60 cartes tient sur 7 feuilles");
-  verifier(feuilles(206) === 23, "Le catalogue complet tient sur 23 feuilles");
+  verifier(feuilles(220) === 25, "Le catalogue complet tient sur 25 feuilles");
   verifier(feuilles(9) === 1 && feuilles(10) === 2, "Le passage de feuille se fait au bon endroit");
   verifier(feuilles(1) === 1, "Une seule carte occupe quand même une feuille");
   verifier(60 % API.PAR_FEUILLE === 6, "La dernière feuille d'un deck porte 6 cartes");
-  verifier(206 % API.PAR_FEUILLE === 8, "La dernière feuille du catalogue porte 8 cartes");
+  verifier(220 % API.PAR_FEUILLE === 4, "La dernière feuille du catalogue porte 4 cartes");
 
   // Un deck contient bien jusqu a 4 exemplaires d une meme carte.
   const exemple = deckPrintList(DECKS[1], catalogue);
@@ -144,7 +144,7 @@ section("Rendu des cartes");
   }
   verifier(sansIllustration === 0, "Chaque carte imprimée porte son illustration");
   verifier(identifiantsPartages === 0, "Deux cartes voisines ne partagent aucun identifiant SVG");
-  verifier(toutes.length === 206, "206 cartes différentes au catalogue", String(toutes.length));
+  verifier(toutes.length === 220, "220 cartes différentes au catalogue", String(toutes.length));
 }
 
 // ======================================================================

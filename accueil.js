@@ -14,13 +14,13 @@
 // Sans ce decouplage, le menu et le moteur finiraient par s'appeler l'un
 // l'autre et aucune des deux moities ne serait testable seule.
 // =====================================================================
-import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260823-compte-1";
+import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260823-ulgod-musique-1";
 import {
   DECKS,
   PLAYABLE_DECKS,
   getDeckComposition,
   isDeckPlayable
-} from "./decks.mjs?v=20260823-compte-1";
+} from "./decks.mjs?v=20260823-ulgod-musique-1";
 import {
   changerAvatar,
   compteConnecte,
@@ -31,7 +31,7 @@ import {
   stockageDisponible
 } from "./comptes.js?v=20260823-compte-1";
 import { getAccount, getActiveAccountId, getGrade, getLevelProgress } from "./progression.js?v=20260726-1";
-import { GAME_VERSION } from "./version.mjs?v=20260823-compte-1";
+import { GAME_VERSION } from "./version.mjs?v=20260823-ulgod-musique-1";
 import {
   applyPrefs,
   effectiveAnimations,
@@ -46,7 +46,7 @@ import {
   setVolume,
   toggleFullscreen,
   VOLUME_BUSES
-} from "./reglages.js?v=20260823-compte-1";
+} from "./reglages.js?v=20260823-ulgod-musique-1";
 
 const SECTIONS = ["hub", "play", "compte", "decks", "collection", "rules", "settings", "credits"];
 

@@ -9,7 +9,7 @@ import {
   setActiveAccountId,
   updateAccount
 } from "./progression.js?v=20260726-1";
-import { sound, music } from "./audio.js?v=20260823-icone-2";
+import { sound, music } from "./audio.js?v=20260823-ulgod-musique-1";
 import {
   buffUnits,
   canPayCard,
@@ -36,7 +36,7 @@ import {
   unitHasKeyword,
   untappedLandsForCard,
   validateGameState
-} from "./engine-core.mjs?v=20260823-icone-2";
+} from "./engine-core.mjs?v=20260823-compte-1";
 import { debugCheckpoint, debugEvent, installDebugApi } from "./game-debug.mjs?v=20260819-debug-2";
 import {
   DECKS,
@@ -50,9 +50,9 @@ import {
   getDeckComposition as composerDeck,
   getPlayableDeckSpec,
   isDeckPlayable
-} from "./decks.mjs?v=20260823-parasites-1";
+} from "./decks.mjs?v=20260823-ulgod-musique-1";
 import { cardSvg, ZONE_ART, RAYON_CARTE, G as GRILLE_CARTE } from "./carte-gabarit.mjs?v=20260820-couts-1";
-import { DATA_VERSION } from "./version.mjs?v=20260823-parasites-1";
+import { DATA_VERSION } from "./version.mjs?v=20260823-ulgod-musique-1";
 
 const COLORS = ["Blanc", "Bleu", "Noir", "Rouge", "Vert"];
 const PHASES = {
@@ -2913,6 +2913,37 @@ function triggerOnPlay(unit, side) {
   if (unit.id === "diablotins") {
     changeLife(opponent, -(1), "diablotins");
     logEvent("Les Diablotins lancent leurs petites flammes et infligent 1 blessure au héros adverse.");
+  }
+
+  if (unit.id === "diablotins-joueurs") {
+    changeLife(opponent, -(1), "diablotins-joueurs");
+    pushVisualEffect("hit", opponent.side, "-1");
+    logEvent("Les Diablotins joueurs truquent la partie et infligent 1 blessure au héros adverse.");
+  }
+
+  if (unit.id === "rael-maitre-fielon") {
+    const demons = side.board.filter(
+      (ally) => ally.uid !== unit.uid && /démon|diablotin/i.test(String(ally.type || ""))
+    );
+    for (const demon of demons) demon.attack += 1;
+    draw(side, 1);
+    if (demons.length > 0) pushVisualEffect("buff", side.side, "Démons +1 force");
+    logEvent(
+      `Rael fait piocher une carte et donne +1 force à ${demons.length} autre(s) Démon(s).`
+    );
+  }
+
+  if (unit.id === "archidiable-nazar") {
+    const target = [...opponent.board].sort(
+      (a, b) => a.currentLife - b.currentLife || a.attack - b.attack
+    )[0];
+    if (target) {
+      target.currentLife = 0;
+      pushVisualEffect("hit", opponent.side, "Décret");
+      logEvent(`Le décret de Nazar détruit ${target.name}.`);
+    } else {
+      logEvent("Nazar arrive, mais aucun ennemi ne se présente devant sa cour.");
+    }
   }
 
   if (unit.id === "magiciens-exiles") {

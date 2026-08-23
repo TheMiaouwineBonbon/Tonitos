@@ -1847,5 +1847,73 @@
       "deep": "#112513"
     },
     "numero": "206/206"
+  },
+  {
+    "id": "carnaval-des-morts",
+    "kind": "land",
+    "name": "Carnaval des morts",
+    "subtitle": "La fête ne s'arrête jamais",
+    "family": "Rouge",
+    "type": "Terrain - Cité infernale",
+    "manaProduction": {
+      "mode": "choice",
+      "colors": [
+        "Rouge"
+      ],
+      "amount": 1
+    },
+    "cost": 0,
+    "keywords": [
+      "Terrain",
+      "Mana rouge"
+    ],
+    "abilityName": "Source rouge",
+    "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana rouge.",
+    "flavor": "Ici, les cloches sonnent chaque fois qu'une âme perd son chemin.",
+    "image": "Images/Carnaval des morts.jpg",
+    "palette": {
+      "primary": "#b34120",
+      "secondary": "#ffb45a",
+      "deep": "#2b0d08"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 46%"
+    },
+    "numero": "219/220"
+  },
+  {
+    "id": "tour-de-nazar",
+    "kind": "land",
+    "name": "Tour de Nazar",
+    "subtitle": "Le sommet surveille les enfers",
+    "family": "Noir",
+    "type": "Terrain - Forteresse",
+    "manaProduction": {
+      "mode": "choice",
+      "colors": [
+        "Noir"
+      ],
+      "amount": 1
+    },
+    "cost": 0,
+    "keywords": [
+      "Terrain",
+      "Mana noir"
+    ],
+    "abilityName": "Source noire",
+    "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
+    "flavor": "Une fenêtre s'allume avant chaque condamnation.",
+    "image": "Images/Tour de Nazar.jpg",
+    "palette": {
+      "primary": "#7f1524",
+      "secondary": "#d54454",
+      "deep": "#12080d"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 44%"
+    },
+    "numero": "220/220"
   }
 ]

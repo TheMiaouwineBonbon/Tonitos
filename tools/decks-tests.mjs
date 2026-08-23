@@ -24,6 +24,7 @@ import {
   MAX_NONLAND_COPIES,
   PLAYABLE_DECKS,
   buildDeck,
+  buildExtraCards,
   cardFitsDeckColors,
   deckPrintList,
   getDeckSpec,
@@ -161,10 +162,33 @@ test("le deck Parasites de Rena respecte sa composition definitive", () => {
   }
 });
 
+test("la Cour d Ulgod respecte sa composition et son invocation divine", () => {
+  const spec = getDeckSpec("rouge-noir-ulgod");
+  const deck = buildDeck(spec, catalogue);
+  const ids = exemplaires(deck);
+  const landIds = new Set(catalogue.lands.map((card) => card.id));
+  const spellIds = new Set(catalogue.spells.map((card) => card.id));
+
+  assert.equal(deck.filter((card) => landIds.has(card.id)).length, 24);
+  assert.equal(deck.filter((card) => spellIds.has(card.id)).length, 14);
+  assert.equal(deck.filter((card) => !landIds.has(card.id) && !spellIds.has(card.id)).length, 22);
+  assert.equal(ids.get("amrin"), 1);
+  assert.equal(ids.get("ragast"), 1);
+  assert.equal(ids.has("ulgod"), false, "Ulgod reste hors des 60 cartes");
+  assert.deepEqual(spec.extraCards, ["ulgod"]);
+  assert.deepEqual(buildExtraCards(spec, catalogue).map((card) => card.id), ["ulgod"]);
+  const ulgod = catalogue.cards.find((card) => card.id === "ulgod");
+  assert.equal(ulgod?.cost, 6, "Ulgod conserve son coût divin");
+  assert.deepEqual(ulgod?.divine?.any?.[0]?.board, ["amrin", "ragast"]);
+  assert.equal(ids.get("largage-ulgod"), 4);
+  assert.equal(ids.get("archidiable-nazar"), 1);
+  assert.equal(ids.get("rael-maitre-fielon"), 1);
+});
+
 test("seuls les decks remanies peuvent etre lances", () => {
   assert.deepEqual(
     PLAYABLE_DECKS.map((deck) => deck.id),
-    ["blanc-vert", "rouge-noir", "bleu-vert", "blanc-bleu"]
+    ["blanc-vert", "rouge-noir", "bleu-vert", "rouge-noir-ulgod", "blanc-bleu"]
   );
   assert.equal(isDeckPlayable("noir-blanc"), false);
   assert.equal(isDeckPlayable("rouge-bleu"), false);

@@ -153,6 +153,46 @@ export const DECKS = [
     }
   },
   {
+    id: "rouge-noir-ulgod",
+    name: "Rouge / Noir - Cour d'Ulgod",
+    shortName: "Cour d'Ulgod",
+    colors: ["Rouge", "Noir"],
+    theme: "démons, pactes et invocation du dieu de l'enfer",
+    deckList: {
+      lands: [
+        { id: "carnaval-des-morts", copies: 4 },
+        { id: "tour-de-nazar", copies: 4 },
+        { id: "lac-ulgod", copies: 4 },
+        { id: "village-demoniaque", copies: 4 },
+        { id: "forge-du-mal", copies: 4 },
+        { id: "gouffre-namor", copies: 4 }
+      ],
+      creatures: [
+        { id: "diablotins-joueurs", copies: 4 },
+        { id: "gardien-nazar", copies: 3 },
+        { id: "demon-defenseur", copies: 4 },
+        { id: "demon-executeur", copies: 3 },
+        { id: "dragon-rouge-ulgod", copies: 2 },
+        { id: "gardien-enflamme", copies: 2 },
+        { id: "rael-maitre-fielon", copies: 1 },
+        { id: "archidiable-nazar", copies: 1 },
+        { id: "amrin", copies: 1 },
+        { id: "ragast", copies: 1 }
+      ],
+      spells: [
+        { id: "largage-ulgod", copies: 4 },
+        { id: "rires-demoniaques", copies: 2 },
+        { id: "amitie-par-dela-mort", copies: 2 },
+        { id: "danse-malefique", copies: 2 },
+        { id: "pacte-succube", copies: 2 },
+        { id: "parchemin-demoniste", copies: 2 }
+      ]
+    },
+    // Ulgod attend hors des 60 cartes. Amrin et Ragast doivent survivre
+    // ensemble pour que l'invocation divine rejoigne la main.
+    extraCards: ["ulgod"]
+  },
+  {
     id: "noir-blanc",
     name: "Noir / Blanc - Jugement des Ombres",
     shortName: "Jugement des Ombres",

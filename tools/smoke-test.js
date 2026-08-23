@@ -916,7 +916,7 @@ async function main() {
 
   res = await fetch(`${base}/data/cards.json`);
   const cards = await res.json();
-  check("cards.json = 92 créatures", Array.isArray(cards) && cards.length === 92);
+  check("cards.json = 99 créatures", Array.isArray(cards) && cards.length === 99);
   const connor = cards.find((c) => c.id === "roi-sorcier-connor");
   check(
     "Roi Sorcier Connor = Blanc 1/2 à croissance",
@@ -1077,7 +1077,7 @@ async function main() {
 
   res = await fetch(`${base}/data/spells.json`);
   const spells = await res.json();
-  check("56 sorts avec illustrations autonomes", spells.length === 56);
+  check("61 sorts avec illustrations autonomes", spells.length === 61);
   check(
     "Aucun sort ne réutilise une image de créature ou de terrain",
     spells.every((spell) => !cards.some((c) => c.image === spell.image))
@@ -1184,7 +1184,7 @@ async function main() {
 
   res = await fetch(`${base}/data/lands.json`);
   const lands = await res.json();
-  check("lands.json = 58 terrains", lands.length === 58);
+  check("lands.json = 60 terrains", lands.length === 60);
   check(
     "Entrée et Nid de la ruche = terrains verts",
     ["entree-ruche", "nid-ruche"].every((id) => lands.find((land) => land.id === id)?.family === "Vert")
@@ -1296,6 +1296,7 @@ async function main() {
   const deckColors = [
     ["Blanc", "Vert"],
     ["Rouge", "Noir"],
+    ["Rouge", "Noir"],
     ["Bleu", "Vert"],
     ["Noir", "Blanc"],
     ["Rouge", "Bleu"],
@@ -1307,7 +1308,7 @@ async function main() {
     // vérifiée ici passerait inaperçue jusqu'à un deck injouable.
     deckColors.length === (decksSource.match(/^\s{4}colors: \[/gm) || []).length
   );
-  check("Les 6 decks restent à 60 cartes avec 4 copies non-terrain maximum", deckColors.every((colors) => {
+  check("Les 7 decks restent à 60 cartes avec 4 copies non-terrain maximum", deckColors.every((colors) => {
     const creaturePool = cards.filter((card) => colors.includes(card.family));
     const spellPool = spells.filter((card) => {
       if (card.family === "Incolore") return true;

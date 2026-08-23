@@ -1742,5 +1742,171 @@
       }
     },
     "numero": "148/206"
+  },
+  {
+    "id": "rires-demoniaques",
+    "kind": "spell",
+    "name": "Rires démoniaques",
+    "subtitle": "La cour applaudit le désastre",
+    "family": "Rouge",
+    "type": "Rituel - Sort offensif",
+    "cost": 3,
+    "manaCost": {
+      "Rouge": 2,
+      "generic": 1
+    },
+    "effect": "dealHero3",
+    "slot": "offense",
+    "keywords": [
+      "Démon",
+      "Feu"
+    ],
+    "abilityName": "Éclat de cruauté",
+    "abilityText": "Inflige 3 blessures au héros adverse.",
+    "flavor": "Le rire commence toujours avant que la victime comprenne.",
+    "image": "Images/Rires démoniaques.jpg",
+    "palette": {
+      "primary": "#b34120",
+      "secondary": "#ffb45a",
+      "deep": "#2b0d08"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 44%"
+    },
+    "numero": "214/220"
+  },
+  {
+    "id": "amitie-par-dela-mort",
+    "kind": "spell",
+    "name": "Amitié par-delà la mort",
+    "subtitle": "Un serment que la tombe refuse",
+    "family": "Noir",
+    "type": "Rituel - Réanimation",
+    "cost": 2,
+    "manaCost": {
+      "Noir": 1,
+      "generic": 1
+    },
+    "effect": "reanimateRandom",
+    "slot": "defense",
+    "keywords": [
+      "Réanimation",
+      "Pacte"
+    ],
+    "abilityName": "Retour du compagnon",
+    "abilityText": "Ramène une créature au hasard de ton cimetière sur le champ de bataille.",
+    "flavor": "Certains amis reviennent parce qu'on les appelle. D'autres parce qu'on leur doit encore quelque chose.",
+    "image": "Images/Amitié par-delà la mort.jpg",
+    "palette": {
+      "primary": "#7f1524",
+      "secondary": "#d54454",
+      "deep": "#12080d"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 45%"
+    },
+    "texteEchelle": 0.93,
+    "numero": "215/220"
+  },
+  {
+    "id": "danse-malefique",
+    "kind": "spell",
+    "name": "Danse Maléfique",
+    "subtitle": "Le rythme des armes levées",
+    "family": "Rouge",
+    "type": "Enchantement - Amélioration",
+    "cost": 2,
+    "manaCost": {
+      "Rouge": 1,
+      "generic": 1
+    },
+    "effect": "buffTeamAttack1",
+    "slot": "upgrade",
+    "keywords": [
+      "Démon",
+      "Horde"
+    ],
+    "abilityName": "Cadence infernale",
+    "abilityText": "Tes créatures gagnent définitivement +1 force.",
+    "flavor": "À la troisième mesure, même les morts frappent du pied.",
+    "image": "Images/Danse Maléfique.jpg",
+    "palette": {
+      "primary": "#b34120",
+      "secondary": "#ffb45a",
+      "deep": "#2b0d08"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 44%"
+    },
+    "numero": "216/220"
+  },
+  {
+    "id": "pacte-succube",
+    "kind": "spell",
+    "name": "Pacte de la succube",
+    "subtitle": "Un baiser contre une victoire",
+    "family": "Noir",
+    "type": "Rituel - Sort de drain",
+    "cost": 2,
+    "manaCost": {
+      "Noir": 2,
+      "generic": 0
+    },
+    "effect": "drainHero2",
+    "slot": "offense",
+    "keywords": [
+      "Drain",
+      "Pacte"
+    ],
+    "abilityName": "Étreinte vorace",
+    "abilityText": "Inflige 2 blessures au héros adverse et te rend 2 points de vie.",
+    "flavor": "Le prix est écrit en tout petits caractères, juste sous le sourire.",
+    "image": "Images/Pacte de la succube.jpg",
+    "palette": {
+      "primary": "#7f1524",
+      "secondary": "#d54454",
+      "deep": "#12080d"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 43%"
+    },
+    "numero": "217/220"
+  },
+  {
+    "id": "parchemin-demoniste",
+    "kind": "spell",
+    "name": "Parchemin du démoniste",
+    "subtitle": "Savoir scellé dans la peau",
+    "family": "Noir",
+    "type": "Rituel - Pioche interdite",
+    "cost": 2,
+    "manaCost": {
+      "Noir": 1,
+      "generic": 1
+    },
+    "effect": "drawTwo",
+    "slot": "draw",
+    "keywords": [
+      "Pioche",
+      "Démon"
+    ],
+    "abilityName": "Lecture interdite",
+    "abilityText": "Pioche deux cartes.",
+    "flavor": "Les marges préviennent de ne pas lire la dernière ligne.",
+    "image": "Images/Parchemin du démoniste.jpg",
+    "palette": {
+      "primary": "#7f1524",
+      "secondary": "#d54454",
+      "deep": "#12080d"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 45%"
+    },
+    "numero": "218/220"
   }
 ]

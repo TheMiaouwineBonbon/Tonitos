@@ -2927,5 +2927,238 @@
       }
     },
     "numero": "092/206"
+  },
+  {
+    "id": "diablotins-joueurs",
+    "name": "Diablotins joueurs",
+    "subtitle": "Les tricheurs de la fournaise",
+    "family": "Rouge",
+    "type": "Créature - Diablotins",
+    "cost": 1,
+    "manaCost": {
+      "Rouge": 1,
+      "generic": 0
+    },
+    "attack": 1,
+    "life": 1,
+    "keywords": [
+      "Célérité",
+      "Démon"
+    ],
+    "abilityName": "Mise truquée",
+    "abilityText": "Quand cette carte arrive sur le champ de bataille, elle inflige 1 blessure au héros adverse.",
+    "flavor": "Ils ne jouent jamais leur âme. Celle des autres suffit.",
+    "image": "Images/Diablotins joueurs.jpg",
+    "palette": {
+      "primary": "#b34120",
+      "secondary": "#ffb45a",
+      "deep": "#2b0d08"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 46%"
+    },
+    "numero": "207/220"
+  },
+  {
+    "id": "gardien-nazar",
+    "name": "Gardien de Nazar",
+    "subtitle": "Sentinelle de la porte noire",
+    "family": "Noir",
+    "type": "Créature - Démon Gardien",
+    "cost": 2,
+    "manaCost": {
+      "Noir": 1,
+      "generic": 1
+    },
+    "attack": 1,
+    "life": 3,
+    "keywords": [
+      "Défenseur",
+      "Démon"
+    ],
+    "abilityName": "Garde infernale",
+    "abilityText": "Défenseur : cette créature protège ton commandant et ne peut pas attaquer.",
+    "flavor": "Nazar ne ferme jamais une porte. Il poste quelqu'un devant.",
+    "image": "Images/Gardien de Nazar.jpg",
+    "palette": {
+      "primary": "#7f1524",
+      "secondary": "#d54454",
+      "deep": "#12080d"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 44%"
+    },
+    "numero": "208/220"
+  },
+  {
+    "id": "demon-defenseur",
+    "name": "Démon Défenseur",
+    "subtitle": "Rempart des profondeurs",
+    "family": "Noir",
+    "type": "Créature - Démon Guerrier",
+    "cost": 2,
+    "manaCost": {
+      "Noir": 1,
+      "generic": 1
+    },
+    "attack": 1,
+    "life": 4,
+    "keywords": [
+      "Défenseur",
+      "Démon"
+    ],
+    "abilityName": "Mur de cornes",
+    "abilityText": "Défenseur : cette créature protège ton commandant et ne peut pas attaquer.",
+    "flavor": "La première ligne de l'enfer ne recule pas.",
+    "image": "Images/Démon Défenseur.jpg",
+    "palette": {
+      "primary": "#7f1524",
+      "secondary": "#d54454",
+      "deep": "#12080d"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 42%"
+    },
+    "numero": "209/220"
+  },
+  {
+    "id": "demon-executeur",
+    "name": "Démon Exécuteur",
+    "subtitle": "Sentence de la cour infernale",
+    "family": "Noir",
+    "type": "Créature - Démon Assassin",
+    "cost": 3,
+    "manaCost": {
+      "Noir": 2,
+      "generic": 1
+    },
+    "attack": 3,
+    "life": 2,
+    "keywords": [
+      "Contact mortel",
+      "Démon"
+    ],
+    "abilityName": "Hache du verdict",
+    "abilityText": "Contact mortel : toute créature blessée par l'Exécuteur est détruite.",
+    "flavor": "Le procès est bref. La sentence l'est davantage.",
+    "image": "Images/Démon Exécuteur.jpg",
+    "palette": {
+      "primary": "#7f1524",
+      "secondary": "#d54454",
+      "deep": "#12080d"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 40%"
+    },
+    "numero": "210/220"
+  },
+  {
+    "id": "dragon-rouge-ulgod",
+    "name": "Dragon Rouge",
+    "subtitle": "Aile de la fournaise",
+    "family": "Rouge",
+    "type": "Créature - Dragon Démon",
+    "cost": 3,
+    "manaCost": {
+      "Rouge": 2,
+      "generic": 1
+    },
+    "attack": 4,
+    "life": 3,
+    "keywords": [
+      "Vol",
+      "Célérité",
+      "Démon"
+    ],
+    "abilityName": "Piqué incandescent",
+    "abilityText": "Vol et Célérité : ce Dragon peut attaquer dès son arrivée et franchit les défenseurs sans Portée.",
+    "flavor": "Une ombre rouge suffit à faire taire les cloches.",
+    "image": "Images/Dragon Rouge.jpg",
+    "palette": {
+      "primary": "#b34120",
+      "secondary": "#ffb45a",
+      "deep": "#2b0d08"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 42%"
+    },
+    "numero": "211/220"
+  },
+  {
+    "id": "rael-maitre-fielon",
+    "name": "Rael, Maître Fiélon",
+    "subtitle": "Intendant des pactes d'Ulgod",
+    "family": "Multicolore",
+    "colors": [
+      "Rouge",
+      "Noir"
+    ],
+    "type": "Créature légendaire - Démon Noble",
+    "cost": 3,
+    "manaCost": {
+      "Rouge": 1,
+      "Noir": 1,
+      "generic": 1
+    },
+    "attack": 3,
+    "life": 4,
+    "deckCopies": 1,
+    "keywords": [
+      "Démon",
+      "Pacte"
+    ],
+    "abilityName": "Maître des marchés",
+    "abilityText": "Quand Rael arrive, pioche une carte et tes autres Démons gagnent +1 force.",
+    "flavor": "Il sait exactement combien vaut une promesse. Surtout la tienne.",
+    "image": "Images/Rael Maître Fiélon.jpg",
+    "palette": {
+      "primary": "#8e2e27",
+      "secondary": "#d88958",
+      "deep": "#18080c"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 42%"
+    },
+    "texteEchelle": 0.95,
+    "numero": "212/220"
+  },
+  {
+    "id": "archidiable-nazar",
+    "name": "Archidiable Nazar",
+    "subtitle": "Seigneur de la Tour noire",
+    "family": "Noir",
+    "type": "Créature légendaire - Archidiable",
+    "cost": 3,
+    "manaCost": {
+      "Noir": 2,
+      "generic": 1
+    },
+    "attack": 4,
+    "life": 4,
+    "deckCopies": 1,
+    "keywords": [
+      "Contact mortel",
+      "Démon"
+    ],
+    "abilityName": "Décret de Nazar",
+    "abilityText": "Quand Nazar arrive, détruis la créature adverse ayant le moins de points de vie.",
+    "flavor": "Dans sa tour, chaque marche mène à une dette.",
+    "image": "Images/Archidiable Nazar.jpg",
+    "palette": {
+      "primary": "#7f1524",
+      "secondary": "#d54454",
+      "deep": "#12080d"
+    },
+    "art": {
+      "fit": "cover",
+      "position": "50% 45%"
+    },
+    "numero": "213/220"
   }
 ]
