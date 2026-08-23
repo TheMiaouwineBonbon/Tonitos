@@ -4,6 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#080b13" />
+    <!-- Version de cette page. Le script de fin de body la compare à
+         `version.json` : c'est ce qui détecte un index.html périmé. -->
+    <meta name="spellaho-build" content="20260823-menu-4" />
+    <!-- GitHub Pages sert tout en `max-age=600`, index.html compris, et
+         on ne peut pas y changer les en-têtes. Ces deux lignes demandent
+         au navigateur de revalider le document à chaque visite : le HTML
+         pèse 40 Ko, les 500 Ko de modules et de données restent, eux,
+         cachés longtemps grâce à leur clé de version. -->
+    <meta http-equiv="Cache-Control" content="no-cache" />
+    <meta http-equiv="Pragma" content="no-cache" />
     <title>Spellaho - Jeu de cartes fantasy</title>
     <meta
       name="description"
@@ -13,8 +23,8 @@
     <link rel="stylesheet" href="./styles.css?v=20260822-piece-1" />
     <link rel="stylesheet" href="./polish.css?v=20260819-plateau-1" />
     <link rel="stylesheet" href="./carte-modele.css?v=20260818-gabarit-3" />
-    <link rel="stylesheet" href="./accueil.css?v=20260822-menu-1" />
-    <link rel="stylesheet" href="./menu-jeu.css?v=20260822-menu-1" />
+    <link rel="stylesheet" href="./accueil.css?v=20260823-parasites-1" />
+    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-menu-4" />
   </head>
   <body data-mobile-view="board">
     <aside id="orientation-gate" class="orientation-gate" aria-labelledby="orientation-title">
@@ -462,9 +472,9 @@
           <!-- « Nouvelle partie » et « Cartes SVG » ont fusionné dans le
                menu en partie : quitter et consulter la collection s'y
                trouvent, sans quitter la table ni ouvrir un onglet. -->
-          <button id="game-menu-open" class="game-menu-open" type="button" aria-label="Ouvrir le menu de la partie" aria-haspopup="dialog">
-            <span class="game-menu-open-icon" aria-hidden="true">☰</span>
-            <span class="game-menu-open-label">Menu</span>
+          <button id="game-menu-open" class="game-menu-trigger" type="button" aria-label="Ouvrir le menu de la partie" aria-haspopup="dialog">
+            <span class="game-menu-trigger-icon" aria-hidden="true">☰</span>
+            <span class="game-menu-trigger-label">Menu</span>
           </button>
         </div>
       </header>
@@ -827,9 +837,60 @@
          navigateur de garder en cache les 300 Ko de modules du jeu.
          Elles se bump à la main, une seule fois par livraison. -->
     <script type="module">
-      import("./accueil.js?v=20260822-menu-1");
-      import("./game.js?v=20260822-menu-1");
-      import("./menu-jeu.js?v=20260822-menu-1");
+      import("./accueil.js?v=20260823-parasites-1");
+      import("./game.js?v=20260823-parasites-1");
+      import("./menu-jeu.js?v=20260823-menu-4");
+    </script>
+
+    <!-- =================================================================
+         Garde anti-version périmée
+         -----------------------------------------------------------------
+         Depuis que les clés de cache sont fixes, `index.html` est le
+         maillon critique : un HTML gardé en cache charge tous les modules
+         à l'ancienne clé, et le joueur reste sur la version précédente
+         sans aucun moyen de s'en apercevoir. Avant, `?v=${Date.now()}`
+         masquait le problème en retéléchargeant tout à chaque visite —
+         au prix de 500 Ko par chargement, y compris en 4G.
+
+         On compare donc la version de cette page à celle réellement
+         publiée, et on recharge si elles diffèrent. `version.json` pèse
+         40 octets et part en `no-store` : il ne peut pas être servi
+         depuis le cache qu'on cherche justement à contourner.
+
+         Le rechargement est marqué en `sessionStorage` et ne peut avoir
+         lieu qu'une fois par onglet : si les deux versions restaient
+         durablement différentes (déploiement à moitié propagé, fichier
+         absent), la page se rechargerait sans fin.
+         ================================================================= -->
+    <script>
+      (function () {
+        var CLE = "spellaho-rechargement-version";
+        var attendue = document.querySelector('meta[name="spellaho-build"]');
+        attendue = attendue && attendue.content;
+        if (!attendue || !window.fetch) return;
+        try {
+          if (sessionStorage.getItem(CLE) === attendue) return;
+        } catch (e) {
+          return; // Navigation privée verrouillée : on ne tente rien.
+        }
+        fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (reponse) { return reponse.ok ? reponse.json() : null; })
+          .then(function (publiee) {
+            if (!publiee || !publiee.build || publiee.build === attendue) return;
+            try { sessionStorage.setItem(CLE, attendue); } catch (e) { return; }
+            console.info("Spellaho : version " + attendue + " périmée, chargement de " + publiee.build + ".");
+            // `location.reload()` peut se contenter de revalider, et
+            // resservir le même document périmé. Une adresse que le
+            // navigateur n'a jamais vue ne peut pas venir du cache.
+            var url = new URL(location.href);
+            url.searchParams.set("build", publiee.build);
+            location.replace(url.toString());
+          })
+          .catch(function () {
+            // Hors ligne ou fichier absent : on garde la page en place,
+            // jouer une version un peu ancienne vaut mieux que rien.
+          });
+      })();
     </script>
   </body>
 </html>

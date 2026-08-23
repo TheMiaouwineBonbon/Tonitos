@@ -57,12 +57,21 @@ const json = (body) => ({
 function verifierClesDeCache() {
   const { execSync } = require("child_process");
   const racine = path.join(__dirname, "..");
+  // Tout fichier qui importe un module doit figurer ici. `reglages.js`
+  // manquait à l'appel, et sa clé pour `audio.js` avait divergé de celle
+  // de `game.js` : le navigateur chargeait deux copies du module audio,
+  // donc deux SoundManager. Régler le volume dans les options ne touchait
+  // pas les sons de la partie.
   const fichiers = [
     "game.js",
     "cartes.js",
     "impression.js",
     "carte-gabarit.mjs",
     "decks.mjs",
+    "accueil.js",
+    "menu-jeu.js",
+    "collection.js",
+    "reglages.js",
     "index.html",
     "cartes.html",
     "impression.html"
@@ -106,8 +115,101 @@ function verifierClesDeCache() {
   }
 }
 
+// Les classes posées sur `<body>` sont des ÉTATS ; les classes de CSS sont
+// des COMPOSANTS. Quand les deux portent le même nom, le body hérite du
+// style du composant. C'est arrivé avec `game-menu-open`, à la fois état du
+// body et classe du bouton d'ouverture : le body prenait `display:
+// inline-flex`, cessait de faire la largeur de l'écran et découvrait une
+// bande vide sur la droite. Rien dans le rendu ne signale une telle
+// collision — ni erreur, ni débordement — d'où cette vérification.
+function verifierClassesDuBody() {
+  const racine = path.join(__dirname, "..");
+  const sources = fs.readdirSync(racine).filter((f) => /\.(m?js)$/.test(f));
+  const feuilles = fs.readdirSync(racine).filter((f) => /\.css$/.test(f));
+
+  // Classes que le JS ajoute au body, quelle que soit la forme d'appel.
+  const classesEtat = new Set();
+  const motifs = [
+    /document\.body\.classList\.(?:add|toggle|remove)\(\s*["'`]([\w-]+)["'`]/g,
+    /body\.classList\.(?:add|toggle|remove)\(\s*["'`]([\w-]+)["'`]/g
+  ];
+  for (const fichier of sources) {
+    const source = fs.readFileSync(path.join(racine, fichier), "utf8");
+    for (const motif of motifs) {
+      for (const [, classe] of source.matchAll(motif)) classesEtat.add(classe);
+    }
+  }
+
+  for (const classe of classesEtat) {
+    const coupables = [];
+    for (const feuille of feuilles) {
+      const css = fs.readFileSync(path.join(racine, feuille), "utf8");
+      // Un sélecteur `.classe` en tête de règle, sans `body` devant :
+      // il vise un composant, et le body le récupère au passage.
+      const motif = new RegExp(`(^|[,{}]\\s*)\\.${classe}(?![\\w-])[^{,]*\\{`, "gm");
+      for (const trouve of css.matchAll(motif)) {
+        const avant = css.slice(Math.max(0, trouve.index - 6), trouve.index);
+        if (/body\s*$/.test(avant)) continue;
+        coupables.push(`${feuille} : ${trouve[0].trim().slice(0, 40)}`);
+      }
+    }
+    check(
+      `la classe d'état "${classe}" du body ne stylise aucun composant`,
+      coupables.length === 0,
+      coupables.length ? `${coupables[0]} — le body hérite de ce style, renomme l'un des deux` : ""
+    );
+  }
+}
+
+// Le garde anti-version périmée d'`index.html` compare le `meta` de la page
+// à `version.json`. Si les deux divergent, il déclenche un rechargement à
+// chaque visite — exactement la boucle qu'il est censé éviter. Les deux
+// valeurs doivent donc bouger ensemble, et suivre les clés des modules.
+function verifierVersionPubliee() {
+  const racine = path.join(__dirname, "..");
+  const html = fs.readFileSync(path.join(racine, "index.html"), "utf8");
+  const cheminJson = path.join(racine, "version.json");
+
+  const meta = html.match(/<meta\s+name="spellaho-build"\s+content="([^"]+)"/);
+  check("index.html déclare sa version (meta spellaho-build)", Boolean(meta));
+  check("version.json existe", fs.existsSync(cheminJson));
+  if (!meta || !fs.existsSync(cheminJson)) return;
+
+  let publiee = null;
+  try {
+    publiee = JSON.parse(fs.readFileSync(cheminJson, "utf8")).build;
+  } catch (erreur) {
+    check("version.json est un JSON valide", false, erreur.message);
+    return;
+  }
+
+  check(
+    "version.json annonce la même version qu'index.html",
+    publiee === meta[1],
+    `version.json = ${publiee}, index.html = ${meta[1]} — le garde rechargerait la page en boucle`
+  );
+
+  // Chaque module garde la clé de sa propre dernière modification — c'est
+  // la convention du projet, et deux sessions peuvent les bumper
+  // séparément. Ce qui doit tenir, c'est que la version publiée bouge dès
+  // qu'`index.html` bouge : sinon un navigateur qui garde l'ancienne page
+  // en cache ne serait jamais détecté par le garde.
+  const { execSync } = require("child_process");
+  const modifie = execSync("git log -1 --format=%cd --date=format:%Y%m%d -- index.html", { cwd: racine })
+    .toString()
+    .trim();
+  const dateVersion = (meta[1].match(/^(\d{8})/) || [])[1];
+  check(
+    "la version publiée couvre la dernière modification d'index.html",
+    Boolean(dateVersion) && (!modifie || dateVersion >= modifie),
+    `version ${meta[1]}, index.html modifié le ${modifie} — incrémente le meta spellaho-build et version.json`
+  );
+}
+
 async function main() {
   verifierClesDeCache();
+  verifierVersionPubliee();
+  verifierClassesDuBody();
   await waitForServer();
 
   let res = await fetch(`${base}/`);
@@ -1165,6 +1267,17 @@ async function main() {
       allCards.every((card) => generatedSvgFiles.includes(svgFileName(card.name)))
   );
   check("Toutes les illustrations existent", allCards.every((card) => fs.existsSync(path.join(__dirname, "..", card.image))));
+  check(
+    "Les six cartes Parasite utilisent leurs nouvelles illustrations",
+    [
+      [cards, "gardien-parasite", "Images/Gardien parasite.jpg"],
+      [cards, "reine-parasite", "Images/Reine Parasite.jpg"],
+      [cards, "zombie-parasite", "Images/Zombie parasité.jpg"],
+      [cards, "parasite-renard", "Images/Parasite Renard.jpg"],
+      [cards, "orc-contamine", "Images/Orc contaminé.jpg"],
+      [lands, "nid-ruche", "Images/Nid de la ruche.jpg"]
+    ].every(([pool, id, image]) => pool.find((card) => card.id === id)?.image === image)
+  );
   check(
     "Toutes les vidéos de carte existent en MP4",
     cards.filter((card) => card.video).every(

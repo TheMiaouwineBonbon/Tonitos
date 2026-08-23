@@ -17,7 +17,7 @@
 //     c'est exactement le genre de reprise qui laisse des tours
 //     fantomes derriere elle.
 // =====================================================================
-import { monterCollection, urlSvg } from "./collection.js?v=20260822-menu-1";
+import { monterCollection, urlSvg } from "./collection.js?v=20260823-menu-4";
 import {
   fullscreenAvailable,
   getPref,
@@ -28,7 +28,7 @@ import {
   setVolume,
   toggleFullscreen,
   VOLUME_BUSES
-} from "./reglages.js?v=20260822-menu-1";
+} from "./reglages.js?v=20260823-menu-4";
 
 // Niveaux empiles du menu. L'ordre compte : `Echap` et « Retour »
 // depilent toujours le dernier entre.

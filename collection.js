@@ -13,7 +13,7 @@
 // vie y sont deja dessines. Les redessiner au vol pour 200 cartes serait
 // plus lent, et surtout ferait diverger la collection du jeu.
 // =====================================================================
-import { DATA_VERSION, SVG_VERSION } from "./version.mjs?v=20260822-menu-1";
+import { DATA_VERSION, SVG_VERSION } from "./version.mjs?v=20260823-parasites-1";
 
 export const FAMILLES = ["Blanc", "Bleu", "Noir", "Rouge", "Vert", "Incolore", "Multicolore"];
 
