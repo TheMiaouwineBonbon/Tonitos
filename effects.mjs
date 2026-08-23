@@ -384,12 +384,38 @@ export function createEffectDirector(options = {}) {
     }, duration);
   }
 
-  function announce(text, { kind = "turn", element = "light" } = {}) {
+  function announce(text, {
+    kind = "turn",
+    element = "light",
+    image = "",
+    x = 50,
+    y = 42,
+    scale = 1
+  } = {}) {
     if (!text || !globalThis.document || !ensureLayer()) return;
     const theme = ELEMENT_THEMES[normalizeElementFamily(element)] || ELEMENT_THEMES.light;
     const node = document.createElement("strong");
     node.className = `fx-announcement is-${kind}`;
-    node.textContent = String(text);
+    if (image && kind === "turn") {
+      node.classList.add("has-artwork");
+      const artwork = document.createElement("span");
+      artwork.className = "fx-announcement-art";
+      artwork.setAttribute("aria-hidden", "true");
+      artwork.style.setProperty(
+        "--announcement-art",
+        `url("${encodeURI(String(image).replaceAll('"', '').replaceAll('\\', '/'))}")`
+      );
+      artwork.style.setProperty("--announcement-art-x", `${x}%`);
+      artwork.style.setProperty("--announcement-art-y", `${y}%`);
+      artwork.style.setProperty("--announcement-art-scale", String(scale));
+      node.append(artwork);
+      const label = document.createElement("span");
+      label.className = "fx-announcement-label";
+      label.textContent = String(text);
+      node.append(label);
+    } else {
+      node.textContent = String(text);
+    }
     node.style.setProperty("--fx-primary", theme.primary);
     node.style.setProperty("--fx-secondary", theme.secondary);
     addNode(node);
@@ -404,7 +430,14 @@ export function createEffectDirector(options = {}) {
     const text = options.text;
 
     if (name === "turn") {
-      announce(text || "VOTRE TOUR", { kind: "turn", element });
+      announce(text || "VOTRE TOUR", {
+        kind: "turn",
+        element,
+        image: options.image,
+        x: options.x,
+        y: options.y,
+        scale: options.scale
+      });
       return;
     }
     if (name === "victory" || name === "defeat") {

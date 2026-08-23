@@ -57,7 +57,7 @@ import {
 } from "./decks.mjs?v=20260823-ulgod-musique-1";
 import { cardSvg, ZONE_ART, RAYON_CARTE, G as GRILLE_CARTE } from "./carte-gabarit.mjs?v=20260820-couts-1";
 import { DATA_VERSION } from "./version.mjs?v=20260823-ulgod-musique-1";
-import { createEffectDirector, effectProfileForCard } from "./effects.mjs?v=20260823-fx-1";
+import { createEffectDirector, effectProfileForCard } from "./effects.mjs?v=20260823-battlefield-framing-1";
 
 const COLORS = ["Blanc", "Bleu", "Noir", "Rouge", "Vert"];
 const PHASES = {
@@ -1924,7 +1924,8 @@ function beginTurn(side, firstTurn = false) {
     sound.play("turn.start");
     effects.play("turn", {
       text: side.side === "player" ? "VOTRE TOUR" : `TOUR DE ${sideDisplayName(side.side).toUpperCase()}`,
-      element: side.side === "player" ? "light" : "dark"
+      element: side.side === "player" ? "light" : "dark",
+      ...turnAnnouncementArtwork(side)
     });
   }
   debugCheckpoint(state, "beginTurn");
@@ -3986,7 +3987,9 @@ function showTurnHandoff(nextSide) {
   els.turnHandoff.hidden = false;
   els.turnHandoffTitle.textContent = `À ${sideDisplayName(nextSide.side)}`;
   els.turnHandoffText.textContent = `Passe l'écran à ${sideDisplayName(nextSide.side)}, puis commence le tour quand la main est cachée.`;
-  els.turnHandoffAvatar.style.backgroundImage = cssUrl(nextSide.profile?.avatar);
+  const artwork = turnAnnouncementArtwork(nextSide);
+  els.turnHandoffAvatar.style.setProperty("--handoff-art", cssUrl(artwork.image));
+  applyArtworkFraming(els.turnHandoffAvatar, "handoff", artwork);
   setTimeout(() => els.turnHandoffConfirm?.focus(), 0);
 }
 
@@ -3996,7 +3999,11 @@ function confirmTurnHandoff() {
   if (els.turnHandoff) els.turnHandoff.hidden = true;
   render();
   sound.play("turn.start");
-  effects.play("turn", { text: "VOTRE TOUR", element: state.currentTurn === "player" ? "light" : "dark" });
+  effects.play("turn", {
+    text: "VOTRE TOUR",
+    element: state.currentTurn === "player" ? "light" : "dark",
+    ...turnAnnouncementArtwork(getCurrentSide())
+  });
 }
 
 function enemyTurn() {
@@ -5092,6 +5099,104 @@ function renderBoard(container, board, sideName) {
   animateBoardReflow(container, previousRects);
 }
 
+const DEFAULT_ART_FRAMING = Object.freeze({
+  battlefield: Object.freeze({ x: 50, y: 40, scale: 1 }),
+  turn: Object.freeze({ x: 50, y: 42, scale: 1 })
+});
+
+// Les illustrations sources restent communes à la main, à la fiche détaillée
+// et au terrain. Seules les surfaces compactes lisent ces exceptions : le
+// cadrage complet historique n'est donc jamais altéré. Les valeurs x/y sont
+// des positions en pourcentage et scale conserve toujours le ratio de l'art.
+const CARD_ART_FRAMING = Object.freeze({
+  familliers: Object.freeze({
+    battlefield: Object.freeze({ x: 5, y: 100, scale: 1.45 }),
+    turn: Object.freeze({ x: 5, y: 100, scale: 1.45 })
+  }),
+  johanna: Object.freeze({
+    battlefield: Object.freeze({ x: 35, y: 40, scale: 1 }),
+    turn: Object.freeze({ x: 35, y: 40, scale: 1 })
+  }),
+  "chevalier-froussard": Object.freeze({
+    battlefield: Object.freeze({ x: 14, y: 46, scale: 1 }),
+    turn: Object.freeze({ x: 14, y: 46, scale: 1 })
+  }),
+  "apocalypse-umi": Object.freeze({
+    battlefield: Object.freeze({ x: 18, y: 44, scale: 1 }),
+    turn: Object.freeze({ x: 18, y: 44, scale: 1 })
+  }),
+  "reine-parasite": Object.freeze({
+    battlefield: Object.freeze({ x: 50, y: 78, scale: 1.16 }),
+    turn: Object.freeze({ x: 50, y: 68, scale: 1.08 })
+  }),
+  "robot-antique-petit-compagnon": Object.freeze({
+    battlefield: Object.freeze({ x: 10, y: 50, scale: 1 }),
+    turn: Object.freeze({ x: 10, y: 50, scale: 1 })
+  }),
+  "robot-antique-argonien": Object.freeze({
+    battlefield: Object.freeze({ x: 0, y: 52, scale: 1 }),
+    turn: Object.freeze({ x: 0, y: 52, scale: 1 })
+  }),
+  "robot-antique-khajiit": Object.freeze({
+    battlefield: Object.freeze({ x: 18, y: 52, scale: 0.96 }),
+    turn: Object.freeze({ x: 18, y: 52, scale: 1 })
+  }),
+  "comte-thaelion": Object.freeze({
+    battlefield: Object.freeze({ x: 0, y: 43, scale: 1 }),
+    turn: Object.freeze({ x: 0, y: 43, scale: 1 })
+  }),
+  "mage-supreme-claudia": Object.freeze({
+    battlefield: Object.freeze({ x: 25, y: 40, scale: 1 }),
+    turn: Object.freeze({ x: 25, y: 40, scale: 1 })
+  }),
+  "diplomate-aethran": Object.freeze({
+    battlefield: Object.freeze({ x: 75, y: 40, scale: 1 }),
+    turn: Object.freeze({ x: 75, y: 40, scale: 1 })
+  }),
+  sirenes: Object.freeze({ battlefield: Object.freeze({ x: 50, y: 48, scale: 0.9 }) }),
+  "robot-antique-drone": Object.freeze({
+    battlefield: Object.freeze({ x: 2, y: 48, scale: 1 }),
+    turn: Object.freeze({ x: 2, y: 48, scale: 1 })
+  }),
+  "ninja-toits": Object.freeze({
+    battlefield: Object.freeze({ x: 10, y: 55, scale: 0.96 }),
+    turn: Object.freeze({ x: 10, y: 55, scale: 1 })
+  }),
+  "animal-bhaal": Object.freeze({
+    battlefield: Object.freeze({ x: 50, y: 48, scale: 0.76 }),
+    turn: Object.freeze({ x: 50, y: 48, scale: 0.92 })
+  }),
+  "dragon-rouge-ulgod": Object.freeze({
+    battlefield: Object.freeze({ x: 12, y: 48, scale: 0.9 }),
+    turn: Object.freeze({ x: 12, y: 48, scale: 0.96 })
+  }),
+  "petit-elementaire-obscur": Object.freeze({
+    battlefield: Object.freeze({ x: 0, y: 40, scale: 1 }),
+    turn: Object.freeze({ x: 0, y: 40, scale: 1 })
+  }),
+  "gardien-enflamme": Object.freeze({
+    battlefield: Object.freeze({ x: 35, y: 40, scale: 1 }),
+    turn: Object.freeze({ x: 35, y: 40, scale: 1 })
+  })
+});
+
+function artworkFraming(cardId, surface) {
+  return CARD_ART_FRAMING[cardId]?.[surface] || DEFAULT_ART_FRAMING[surface];
+}
+
+function applyArtworkFraming(node, prefix, framing) {
+  if (!node || !framing) return;
+  node.style.setProperty(`--${prefix}-art-x`, `${framing.x}%`);
+  node.style.setProperty(`--${prefix}-art-y`, `${framing.y}%`);
+  node.style.setProperty(`--${prefix}-art-scale`, String(framing.scale));
+}
+
+function turnAnnouncementArtwork(side) {
+  const image = side?.profile?.avatar || DEFAULT_PROFILES.player.avatar;
+  const cardId = state.cards.find((card) => card.image === image)?.id;
+  return { image, ...artworkFraming(cardId, "turn") };
+}
+
 const BATTLEFIELD_KEYWORD_ICONS = Object.freeze([
   Object.freeze({ keyword: "Défenseur", glyph: "◆", label: "Défenseur — doit être ciblé en premier" }),
   Object.freeze({ keyword: "Vigilance", glyph: "◉", label: "Vigilance — attaque sans s'engager" }),
@@ -5130,6 +5235,7 @@ function decorateBattlefieldUnit(article, unit, { summoningSick = false } = {}) 
   const portrait = document.createElement("div");
   portrait.className = "unit-portrait";
   if (unit.image) portrait.style.setProperty("--unit-art", cssUrl(unit.image));
+  applyArtworkFraming(portrait, "unit", artworkFraming(unit.id, "battlefield"));
   presence.append(portrait);
 
   const name = document.createElement("strong");

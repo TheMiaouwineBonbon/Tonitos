@@ -454,6 +454,11 @@ section("Champ de bataille plein");
   for (let i = 0; i < 6; i += 1) etatJeu.player.lands.push({ ...terrain, uid: `terrain-plein-${i}`, tapped: false });
   rendre();
 
+  const presences = [...els.playerBoard.querySelectorAll(".game-card")];
+  verifier(presences.length === 7, "Les 7 présences sont rendues sur le plateau plein", String(presences.length));
+  verifier(els.playerBoard.dataset.density === "crowded", "Le plateau plein active sa densité visuelle compacte");
+  verifier(presences.every((noeud) => Boolean(noeud.querySelector(".card-content"))), "Chaque présence conserve sa zone interactive au plateau plein");
+
   const tentative = jouerParFiche("test-plateau-plein");
   verifier(tentative.active === false, "Une invocation est refusée quand les 7 places sont prises");
   verifier(jeu().player.board.length === 7, "Le champ de bataille ne dépasse jamais 7 créatures", String(jeu().player.board.length));
@@ -543,6 +548,7 @@ section("Grosse main et rendu");
   verifier(recouvrementsSurs, "Le centre de chaque carte reste hors de la hitbox de ses voisines");
 
   const dyklanne = etatJeu.cards.find((carte) => carte.id === "dyklanne");
+  etatJeu.player.board.length = 0;
   etatJeu.player.board.push({
     ...dyklanne,
     uid: "dyklanne-presence",
@@ -562,6 +568,45 @@ section("Grosse main et rendu");
   verifier(presence?.querySelector(".unit-stat--life")?.textContent === "3", "Sa vie blessée est lisible dans un médaillon externe");
   verifier(presence?.classList.contains("is-wounded"), "La réaction visuelle blessée suit la vie courante");
   verifier(presence?.querySelector(".card-content")?.getAttribute("aria-label")?.includes("3 attaque, 3 vie"), "La version plateau conserve un libellé accessible complet");
+
+  const cadragesCibles = new Map([
+    ["familliers", ["5%", "100%", "1.45"]],
+    ["johanna", ["35%", "40%", "1"]],
+    ["chevalier-froussard", ["14%", "46%", "1"]],
+    ["apocalypse-umi", ["18%", "44%", "1"]],
+    ["robot-antique-petit-compagnon", ["10%", "50%", "1"]],
+    ["robot-antique-argonien", ["0%", "52%", "1"]],
+    ["robot-antique-drone", ["2%", "48%", "1"]],
+    ["comte-thaelion", ["0%", "43%", "1"]],
+    ["mage-supreme-claudia", ["25%", "40%", "1"]],
+    ["diplomate-aethran", ["75%", "40%", "1"]],
+    ["petit-elementaire-obscur", ["0%", "40%", "1"]],
+    ["gardien-enflamme", ["35%", "40%", "1"]]
+  ]);
+  let cadragesAppliques = true;
+  for (const [id, attendu] of cadragesCibles) {
+    const carte = etatJeu.cards.find((candidate) => candidate.id === id);
+    etatJeu.player.board = [{
+      ...carte,
+      uid: `cadrage-${id}`,
+      owner: "player",
+      maxLife: carte.life,
+      currentLife: carte.life,
+      tapped: false,
+      stunTurns: 0,
+      createdTurn: etatJeu.turn,
+      survivedTurns: 0,
+      hasAttacked: false
+    }];
+    rendre();
+    const portrait = noeudPlateau(`cadrage-${id}`)?.querySelector(".unit-portrait");
+    cadragesAppliques &&= Boolean(portrait) && [
+      portrait.style.getPropertyValue("--unit-art-x"),
+      portrait.style.getPropertyValue("--unit-art-y"),
+      portrait.style.getPropertyValue("--unit-art-scale")
+    ].every((valeur, index) => valeur === attendu[index]);
+  }
+  verifier(cadragesAppliques, "Les cadrages terrain prioritaires restent appliqués carte par carte");
   verifier(debug.validate().length === 0, "Une main de 30+ cartes ne casse pas l'état");
 }
 

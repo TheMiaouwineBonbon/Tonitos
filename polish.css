@@ -1630,8 +1630,11 @@ body.game-running .land-permanent {
 }
 
 .mat-zone--field .board-row .game-card {
+  --battlefield-card-scale: 0.95;
   position: relative;
   z-index: 1;
+  height: calc(100% * var(--battlefield-card-scale));
+  max-height: calc(100% * var(--battlefield-card-scale));
   isolation: isolate;
   cursor: pointer;
   filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.7));
@@ -1688,6 +1691,9 @@ body.game-running .land-permanent {
 }
 
 .mat-zone--field .board-row .unit-portrait {
+  --unit-art-x: 50%;
+  --unit-art-y: 40%;
+  --unit-art-scale: 1;
   position: absolute;
   z-index: 2;
   inset: 4% 8% 18%;
@@ -1695,12 +1701,47 @@ body.game-running .land-permanent {
   border: 2px solid color-mix(in srgb, var(--tone-2) 82%, #f7db94);
   clip-path: polygon(50% 0, 88% 9%, 100% 33%, 95% 79%, 76% 100%, 24% 100%, 5% 79%, 0 33%, 12% 9%);
   background:
-    linear-gradient(180deg, transparent 48%, rgba(7, 6, 10, 0.82) 100%),
-    var(--unit-art, none) center 30% / cover no-repeat,
+    linear-gradient(rgba(7, 6, 10, 0.34), rgba(7, 6, 10, 0.46)),
+    var(--unit-art, none) var(--unit-art-x) var(--unit-art-y) / cover no-repeat,
     linear-gradient(145deg, var(--tone), var(--tone-deep));
-  box-shadow: inset 0 -18px 22px rgba(0, 0, 0, 0.56);
   filter: brightness(1.12) saturate(1.08);
   transition: filter 160ms ease, transform 160ms cubic-bezier(0.2, 0.72, 0.24, 1);
+}
+
+.mat-zone--field .board-row .unit-portrait::before,
+.mat-zone--field .board-row .unit-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mat-zone--field .board-row .unit-portrait::before {
+  z-index: 0;
+  background: var(--unit-art, none) var(--unit-art-x) var(--unit-art-y) / cover no-repeat;
+  transform: scale(var(--unit-art-scale));
+  transform-origin: var(--unit-art-x) var(--unit-art-y);
+}
+
+.mat-zone--field .board-row .unit-portrait::after {
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 48%, rgba(7, 6, 10, 0.82) 100%);
+  box-shadow: inset 0 -18px 22px rgba(0, 0, 0, 0.56);
+}
+
+@media (max-width: 960px) and (max-height: 620px), (max-width: 620px) {
+  body.game-running[data-mobile-view="board"] .mat-zone--field .board-row .game-card {
+    flex-basis: calc(var(--phone-board-card-width) * var(--battlefield-card-scale));
+    width: calc(var(--phone-board-card-width) * var(--battlefield-card-scale));
+    max-width: calc(var(--phone-board-card-width) * var(--battlefield-card-scale));
+    height: calc(var(--phone-board-card-height) * var(--battlefield-card-scale));
+    max-height: calc(100% * var(--battlefield-card-scale));
+  }
+
+  body.game-running[data-mobile-view="board"] .mat-zone--field .board-row .game-card .card-content {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .mat-zone--field .board-row .unit-name {
@@ -2139,6 +2180,68 @@ body.game-running .land-permanent {
   text-shadow: 0 3px 3px #000, 0 0 18px var(--fx-primary);
   transform: translate(-50%, -50%);
   animation: spellaho-announcement 0.98s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.fx-announcement.has-artwork {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 22px);
+}
+
+.fx-announcement-art {
+  --announcement-art-x: 50%;
+  --announcement-art-y: 42%;
+  --announcement-art-scale: 1;
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+  width: clamp(64px, 9vw, 112px);
+  aspect-ratio: 1;
+  border: 2px solid color-mix(in srgb, var(--fx-secondary) 78%, #d9af5e);
+  border-radius: 50%;
+  background:
+    linear-gradient(rgba(5, 5, 10, 0.28), rgba(5, 5, 10, 0.42)),
+    var(--announcement-art, none) var(--announcement-art-x) var(--announcement-art-y) / cover no-repeat,
+    color-mix(in srgb, var(--fx-primary) 30%, #090a10);
+  box-shadow: 0 0 0 2px rgba(8, 7, 12, 0.78), 0 0 24px color-mix(in srgb, var(--fx-primary) 52%, transparent);
+}
+
+.fx-announcement-art::before,
+.fx-announcement-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fx-announcement-art::before {
+  background: var(--announcement-art, none) var(--announcement-art-x) var(--announcement-art-y) / cover no-repeat;
+  transform: scale(var(--announcement-art-scale));
+  transform-origin: var(--announcement-art-x) var(--announcement-art-y);
+}
+
+.fx-announcement-art::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 48%, rgba(3, 3, 8, 0.42));
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.5);
+}
+
+.fx-announcement-label {
+  min-width: 0;
+}
+
+@media (max-width: 720px), (max-height: 460px) {
+  .fx-announcement.has-artwork {
+    width: min(96vw, 640px);
+    gap: clamp(8px, 2vw, 14px);
+    padding: 10px 14px;
+    font-size: clamp(20px, 5.4vw, 38px);
+    letter-spacing: 0.075em;
+  }
+
+  .fx-announcement-art {
+    width: clamp(54px, min(12vw, 19vh), 80px);
+  }
 }
 
 .fx-announcement::before,

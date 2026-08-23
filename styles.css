@@ -5115,7 +5115,7 @@ body.is-dragging {
 .turn-handoff-panel {
   position: relative;
   width: min(430px, 100%);
-  padding: 26px;
+  padding: clamp(16px, 3vw, 26px);
   text-align: center;
   border: 1px solid rgba(227, 194, 116, 0.75);
   border-radius: 8px;
@@ -5125,13 +5125,55 @@ body.is-dragging {
 }
 
 .turn-handoff-avatar {
-  width: 112px;
+  --handoff-art-x: 50%;
+  --handoff-art-y: 42%;
+  --handoff-art-scale: 1;
+  position: relative;
+  overflow: hidden;
+  width: clamp(72px, min(11vw, 24vh), 112px);
   aspect-ratio: 1;
   margin: 0 auto 12px;
   border: 2px solid #dfbd6a;
   border-radius: 50%;
-  background: var(--hero-avatar) center / cover no-repeat;
+  background:
+    linear-gradient(rgba(5, 5, 10, 0.26), rgba(5, 5, 10, 0.4)),
+    var(--handoff-art, var(--hero-avatar)) var(--handoff-art-x) var(--handoff-art-y) / cover no-repeat,
+    linear-gradient(145deg, #263c5b, #170d18);
   box-shadow: 0 0 24px rgba(86, 150, 255, 0.28);
+}
+
+.turn-handoff-avatar::before,
+.turn-handoff-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.turn-handoff-avatar::before {
+  background: var(--handoff-art, var(--hero-avatar)) var(--handoff-art-x) var(--handoff-art-y) / cover no-repeat;
+  transform: scale(var(--handoff-art-scale));
+  transform-origin: var(--handoff-art-x) var(--handoff-art-y);
+}
+
+.turn-handoff-avatar::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 48%, rgba(3, 3, 8, 0.45));
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.52);
+}
+
+@media (max-width: 720px), (max-height: 460px) {
+  .turn-handoff {
+    padding: 10px;
+  }
+
+  .turn-handoff-panel {
+    width: min(390px, 100%);
+  }
+
+  .turn-handoff-avatar {
+    width: clamp(64px, min(12vw, 20vh), 88px);
+    margin-bottom: 8px;
+  }
 }
 
 .turn-handoff-panel h2 {
