@@ -1,0 +1,15 @@
+{
+  "name": "spellaho",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node --test tools/gameplay-test.mjs tools/decks-tests.mjs tools/mana-tests.mjs tools/impression-tests.mjs tools/effects-tests.mjs",
+    "test:game": "node --test tools/game-tests.mjs",
+    "test:smoke": "node tools/smoke-test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -54,6 +54,7 @@ const els = {
   enemyDeck: document.querySelector("#enemy-deck-select"),
   endTurn: document.querySelector("#end-turn"),
   newGame: document.querySelector("#new-game"),
+  resumeGame: document.querySelector("#resume-game"),
   hand: document.querySelector("#player-hand"),
   playerBoard: document.querySelector("#player-board"),
   enemyBoard: document.querySelector("#enemy-board"),
@@ -511,9 +512,17 @@ section("Revanche et nouvelle partie");
   clic(els.newGame);
   await attendre(100);
   verifier(els.startMenu.hidden === false, "Le retour au menu affiche l'écran de lancement");
+  verifier(els.resumeGame.hidden === false, "Une partie active propose de reprendre");
   const vieGelee = jeu().enemy.life;
   await attendre(1500);
   verifier(jeu().enemy.life === vieGelee, "Aucune action ne se poursuit pendant que le menu est ouvert");
+  const tourGele = jeu().turn;
+  clic(els.resumeGame);
+  await attendre(100);
+  verifier(els.startMenu.hidden === true, "Reprendre referme le menu sans relancer la partie");
+  verifier(jeu().turn === tourGele && jeu().enemy.life === vieGelee, "La reprise conserve exactement l'état en pause");
+  clic(els.newGame);
+  await attendre(100);
 }
 
 // ======================================================================
@@ -522,9 +531,37 @@ section("Grosse main et rendu");
   await lancerPartie("pve");
   const etatJeu = jeu();
   for (let i = 0; i < 25; i += 1) etatJeu.player.hand.push({ ...etatJeu.lands[0], uid: `main-large-${i}` });
-  clic(els.endTurn); await attendre(900);
+  rendre();
+  await attendre(80);
   const cartesRendues = els.hand.querySelectorAll(".game-card").length;
   verifier(cartesRendues === jeu().player.hand.length, "Toutes les cartes d'une grosse main sont rendues", `${cartesRendues}/${jeu().player.hand.length}`);
+  const recouvrementsSurs = [...els.hand.querySelectorAll(".game-card")].every((noeud) => {
+    const largeur = Number.parseFloat(noeud.style.getPropertyValue("--hand-card-width"));
+    const recouvrement = Math.abs(Number.parseFloat(noeud.style.getPropertyValue("--hand-overlap")));
+    return Number.isFinite(largeur) && Number.isFinite(recouvrement) && recouvrement <= largeur * 0.45 + 0.01;
+  });
+  verifier(recouvrementsSurs, "Le centre de chaque carte reste hors de la hitbox de ses voisines");
+
+  const dyklanne = etatJeu.cards.find((carte) => carte.id === "dyklanne");
+  etatJeu.player.board.push({
+    ...dyklanne,
+    uid: "dyklanne-presence",
+    owner: "player",
+    maxLife: dyklanne.life,
+    currentLife: dyklanne.life - 1,
+    tapped: false,
+    stunTurns: 0,
+    createdTurn: etatJeu.turn,
+    survivedTurns: 0,
+    hasAttacked: false
+  });
+  rendre();
+  const presence = noeudPlateau("dyklanne-presence");
+  verifier(Boolean(presence?.querySelector(".unit-presence")), "Dyklanne reçoit une présence de créature dédiée au plateau");
+  verifier(presence?.querySelector(".unit-stat--attack")?.textContent === "3", "Son attaque est lisible dans un médaillon externe");
+  verifier(presence?.querySelector(".unit-stat--life")?.textContent === "3", "Sa vie blessée est lisible dans un médaillon externe");
+  verifier(presence?.classList.contains("is-wounded"), "La réaction visuelle blessée suit la vie courante");
+  verifier(presence?.querySelector(".card-content")?.getAttribute("aria-label")?.includes("3 attaque, 3 vie"), "La version plateau conserve un libellé accessible complet");
   verifier(debug.validate().length === 0, "Une main de 30+ cartes ne casse pas l'état");
 }
 
@@ -622,16 +659,25 @@ section("Chemin tactile (téléphone)");
     maxLife: 9, currentLife: 9, tapped: false, stunTurns: 0, createdTurn: 0, survivedTurns: 0, hasAttacked: false, keywords: []
   });
   rendre();
-  // Sur tactile, un simple appui sélectionne l'attaquant sans passer par la fiche.
+  // Sur tactile, un simple appui inspecte toujours la carte, même prête.
   clic(noeudPlateau("tactile", "player").querySelector(".card-content"));
-  verifier(jeu().selectedAttackerId === "tactile", "Un appui sélectionne directement l'attaquant sur mobile");
+  verifier(els.cardModal.hidden === false, "Un tap ouvre la fiche d'une créature prête sur mobile");
+  verifier(jeu().selectedAttackerId === null, "L'inspection ne sélectionne pas accidentellement l'attaquant");
+  clic(els.cardModalAction);
+  verifier(jeu().selectedAttackerId === "tactile", "L'action explicite de la fiche sélectionne l'attaquant");
+
+  // Retaper l'attaquant sélectionné reste une inspection et conserve le
+  // ciblage ; le bouton de la fiche permettrait, lui, de l'annuler.
+  clic(noeudPlateau("tactile", "player").querySelector(".card-content"));
+  verifier(els.cardModal.hidden === false, "L'attaquant sélectionné reste agrandissable");
+  verifier(jeu().selectedAttackerId === "tactile", "Ouvrir la fiche conserve la sélection d'attaque");
+  clic(els.cardModalClose);
   clic(noeudPlateau("tactile-cible", "enemy").querySelector(".card-content"));
   await attendre(150);
   verifier(jeu().enemy.board[0].currentLife === 6, "Un second appui résout l'attaque sur mobile", String(jeu().enemy.board[0]?.currentLife));
   verifier(jeu().selectedAttackerId === null, "Le ciblage se purge après l'attaque");
 
-  // Une créature prête à attaquer se sélectionne d'un appui ; l'appui long
-  // reste alors le seul chemin vers sa fiche agrandie.
+  // L'appui long ouvre également la fiche sans déclencher de sélection.
   const pointe = (noeud, type, options = {}) =>
     noeud.dispatchEvent({ type, pointerType: "touch", pointerId: 5, button: 0, buttons: type === "pointerup" ? 0 : 1, clientX: 10, clientY: 10, ...options });
   const controleTactile = noeudPlateau("tactile", "player")?.querySelector(".card-content");
@@ -646,8 +692,8 @@ section("Chemin tactile (téléphone)");
     clic(els.cardModalClose);
     await attendre(80);
 
-    // Un appui bref garde son rôle : choisir l'attaquant. La créature a déjà
-    // frappé plus haut dans ce scénario, on la redégage d'abord.
+    // Un appui bref garde son rôle d'inspection. La créature a déjà frappé
+    // plus haut dans ce scénario, on la redégage d'abord.
     const prete = jeu().player.board.find((unit) => unit.uid === "tactile");
     prete.hasAttacked = false;
     prete.tapped = false;
@@ -660,7 +706,24 @@ section("Chemin tactile (téléphone)");
     await attendre(500 * horloge.timeScale * 0.4);
     pointe(controleFrais, "pointerup");
     clic(controleFrais);
-    verifier(jeu().selectedAttackerId === "tactile", "Un appui bref sélectionne toujours l'attaquant");
+    verifier(els.cardModal.hidden === false, "Un appui bref ouvre toujours la fiche");
+    verifier(jeu().selectedAttackerId === null, "Un appui bref ne déclenche pas deux intentions");
+    clic(els.cardModalClose);
+
+    // Le seuil de 8 px absorbe le tremblement naturel du doigt sans lancer
+    // de drag. Au-delà, le geste passe bien en mode attaque puis s'annule
+    // proprement lorsqu'il est relâché dans le vide.
+    const carteFraiche = noeudPlateau("tactile", "player");
+    pointe(carteFraiche, "pointerdown", { pointerId: 9, clientX: 20, clientY: 20 });
+    window.dispatchEvent({ type: "pointermove", pointerType: "touch", pointerId: 9, buttons: 1, clientX: 25, clientY: 23 });
+    verifier(!document.body.classList.contains("is-dragging"), "Un déplacement inférieur à 8 px reste un tap potentiel");
+    window.dispatchEvent({ type: "pointerup", pointerType: "touch", pointerId: 9, buttons: 0, clientX: 25, clientY: 23 });
+
+    pointe(carteFraiche, "pointerdown", { pointerId: 10, clientX: 20, clientY: 20 });
+    window.dispatchEvent({ type: "pointermove", pointerType: "touch", pointerId: 10, buttons: 1, clientX: 40, clientY: 30 });
+    verifier(document.body.classList.contains("is-dragging"), "Un déplacement supérieur à 8 px active le drag d'attaque");
+    window.dispatchEvent({ type: "pointerup", pointerType: "touch", pointerId: 10, buttons: 0, clientX: 40, clientY: 30 });
+    verifier(!document.body.classList.contains("is-dragging"), "Relâcher dans le vide nettoie immédiatement le drag");
   }
 
   // Vues mobiles : chaque bouton doit mener à une vue existante.
@@ -916,36 +979,79 @@ section("Sorts de résilience");
   verifier(debug.validate().length === 0, "L'état reste valide après un sort de réanimation sans cible", debug.validate().join(" / "));
 
   // --- Arsenal des Robots antiques -----------------------------------
-  await lancerPartie("pve", { playerDeckId: "blanc-bleu" });
-  approvisionner();
-  jeu().player.board.length = 0;
-  jeu().enemy.board.length = 0;
   const compagnon = jeu().cards.find((carte) => carte.id === "robot-antique-petit-compagnon");
   const cible = jeu().cards.find((carte) => carte.id === "robot-antique-gardien");
-  jeu().player.board.push({
-    ...compagnon,
-    uid: "robot-tireur",
-    owner: "player",
-    maxLife: compagnon.life,
-    currentLife: compagnon.life,
-    tapped: false
-  });
-  jeu().enemy.board.push({
-    ...cible,
-    uid: "cible-tir-antique",
-    owner: "enemy",
-    maxLife: 8,
-    currentLife: 8,
-    attack: 6,
-    tapped: false
-  });
-  const vieAdverseAvantTir = jeu().enemy.life;
-  rendre();
-  const tir = jouerParFiche(mettreEnMain("tir-robot"));
-  const cibleApresTir = jeu().enemy.board.find((unite) => unite.uid === "cible-tir-antique");
-  verifier(tir.active, "Tir de robot est jouable avec un Robot antique en réseau");
-  verifier(cibleApresTir?.currentLife === 5, "Tir de robot inflige 3 blessures à la créature la plus puissante", `${cibleApresTir?.currentLife}/8`);
-  verifier(jeu().enemy.life === vieAdverseAvantTir - 1, "Tir de robot inflige aussi 1 blessure au héros adverse");
+
+  async function preparerCanon({ robot = true, ennemis = [] } = {}) {
+    await lancerPartie("pve", { playerDeckId: "blanc-bleu" });
+    approvisionner();
+    jeu().player.board.length = 0;
+    jeu().enemy.board.length = 0;
+    jeu().enemy.graveyard.length = 0;
+    if (robot) {
+      jeu().player.board.push({
+        ...compagnon,
+        uid: "robot-tireur",
+        owner: "player",
+        maxLife: compagnon.life,
+        currentLife: compagnon.life,
+        tapped: false
+      });
+    }
+    for (const [index, stats] of ennemis.entries()) {
+      jeu().enemy.board.push({
+        ...cible,
+        uid: stats.uid || `cible-canon-${index}`,
+        owner: "enemy",
+        maxLife: stats.life,
+        currentLife: stats.life,
+        attack: stats.attack,
+        tapped: false
+      });
+    }
+    const heroBefore = jeu().enemy.life;
+    rendre();
+    const played = jouerParFiche(mettreEnMain("tir-robot"));
+    return { played, heroBefore };
+  }
+
+  // A — cible 5/5 : elle survit à 2 PV et le héros perd 1.
+  let scenario = await preparerCanon({ ennemis: [{ uid: "canon-a", attack: 5, life: 5 }] });
+  verifier(scenario.played.active, "Canon A — le sort est jouable avec un Robot antique");
+  verifier(jeu().enemy.board.find((u) => u.uid === "canon-a")?.currentLife === 2, "Canon A — une 5/5 reçoit exactement 3 dégâts");
+  verifier(jeu().enemy.life === scenario.heroBefore - 1, "Canon A — le héros reçoit aussi 1 dégât");
+
+  // B — dégâts exactement létaux.
+  scenario = await preparerCanon({ ennemis: [{ uid: "canon-b", attack: 3, life: 3 }] });
+  verifier(!jeu().enemy.board.some((u) => u.uid === "canon-b"), "Canon B — une créature à 3 PV meurt sur 3 dégâts");
+  verifier(jeu().enemy.graveyard.some((u) => u.id === cible.id), "Canon B — la créature rejoint le cimetière");
+  verifier(jeu().enemy.life === scenario.heroBefore - 1, "Canon B — le héros reçoit 1 dégât malgré la mort de la cible");
+
+  // C — sur-dégâts : -2 PV, jamais une immunité.
+  scenario = await preparerCanon({ ennemis: [{ uid: "canon-c", attack: 1, life: 1 }] });
+  verifier(!jeu().enemy.board.some((u) => u.uid === "canon-c"), "Canon C — une créature à 1 PV meurt sur 3 dégâts");
+  verifier(!jeu().log.some((line) => /immunis/i.test(String(line))), "Canon C — aucun feedback Immunisé erroné");
+  verifier(jeu().enemy.life === scenario.heroBefore - 1, "Canon C — le héros reçoit toujours 1 dégât");
+
+  // D — sans Robot antique, aucune instruction ne part.
+  scenario = await preparerCanon({ robot: false, ennemis: [{ uid: "canon-d", attack: 4, life: 5 }] });
+  verifier(jeu().enemy.board.find((u) => u.uid === "canon-d")?.currentLife === 5, "Canon D — sans Robot, la créature ne reçoit aucun dégât");
+  verifier(jeu().enemy.life === scenario.heroBefore, "Canon D — sans Robot, le héros ne reçoit aucun dégât");
+
+  // E — l'instruction héros se résout même sans créature adverse.
+  scenario = await preparerCanon({ ennemis: [] });
+  verifier(jeu().enemy.life === scenario.heroBefore - 1, "Canon E — sans créature, le héros reçoit quand même 1 dégât");
+
+  // F — 2 / 8 / 5 ATQ : la cible de force 8 est déterministe.
+  scenario = await preparerCanon({ ennemis: [
+    { uid: "canon-f-2", attack: 2, life: 6 },
+    { uid: "canon-f-8", attack: 8, life: 6 },
+    { uid: "canon-f-5", attack: 5, life: 6 }
+  ] });
+  verifier(jeu().enemy.board.find((u) => u.uid === "canon-f-8")?.currentLife === 3, "Canon F — les 3 dégâts touchent la créature à 8 ATQ");
+  verifier(jeu().enemy.board.find((u) => u.uid === "canon-f-2")?.currentLife === 6, "Canon F — la créature à 2 ATQ reste intacte");
+  verifier(jeu().enemy.board.find((u) => u.uid === "canon-f-5")?.currentLife === 6, "Canon F — la créature à 5 ATQ reste intacte");
+  verifier(jeu().enemy.life === scenario.heroBefore - 1, "Canon F — le héros reçoit également 1 dégât");
 
   await lancerPartie("pve", { playerDeckId: "blanc-bleu" });
   approvisionner();

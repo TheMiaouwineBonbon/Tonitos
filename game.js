@@ -8,9 +8,10 @@ import {
   loadAccounts,
   setActiveAccountId,
   updateAccount
-} from "./progression.js?v=20260726-1";
+} from "./progression.js?v=20260823-visual-1";
 import { sound, music } from "./audio.js?v=20260823-ulgod-musique-1";
 import {
+  applyDamage,
   buffUnits,
   canPayCard,
   canTakeMainAction,
@@ -20,7 +21,10 @@ import {
   describePaymentPlan,
   determineWinner,
   drawFromDeck,
+  findStrongestCreature,
   finiteNumber,
+  controlledUnitsWithSubtype,
+  hasControlledSubtype,
   keywordKey as normalizeKeyword,
   landEnergy,
   landFamilies,
@@ -37,7 +41,7 @@ import {
   untappedLandsForCard,
   validateGameState
 } from "./engine-core.mjs?v=20260823-sauvegarde-2";
-import { debugCheckpoint, debugEvent, installDebugApi } from "./game-debug.mjs?v=20260819-debug-2";
+import { debugCheckpoint, debugEvent, installDebugApi } from "./game-debug.mjs?v=20260823-visual-1";
 import {
   DECKS,
   DECK_LANDS,
@@ -53,6 +57,7 @@ import {
 } from "./decks.mjs?v=20260823-ulgod-musique-1";
 import { cardSvg, ZONE_ART, RAYON_CARTE, G as GRILLE_CARTE } from "./carte-gabarit.mjs?v=20260820-couts-1";
 import { DATA_VERSION } from "./version.mjs?v=20260823-ulgod-musique-1";
+import { createEffectDirector, effectProfileForCard } from "./effects.mjs?v=20260823-fx-1";
 
 const COLORS = ["Blanc", "Bleu", "Noir", "Rouge", "Vert"];
 const PHASES = {
@@ -137,6 +142,14 @@ globalThis.SpellahoRendu = {
 const pendingGameTimers = new Set();
 let lastTurnStartKey = "";
 let gameplayPaused = true;
+const effects = createEffectDirector();
+
+// Diagnostic léger pour vérifier qu'une quatrième partie n'accumule ni
+// particules ni minuteries visuelles.
+globalThis.SpellahoEffects = Object.freeze({
+  stats: effects.stats,
+  clear: effects.clear
+});
 
 function scheduleGameTask(callback, delay, matchId = state.matchId) {
   const timer = window.setTimeout(() => {
@@ -209,7 +222,12 @@ const els = {
   cardModalFlavor: document.querySelector("#card-modal-flavor"),
   startMenu: document.querySelector("#start-menu"),
   startGame: document.querySelector("#start-game"),
+  resumeGame: document.querySelector("#resume-game"),
   modeSelect: document.querySelector("#mode-select"),
+  effectQuality: document.querySelector("#effect-quality"),
+  reducedEffects: document.querySelector("#reduced-effects"),
+  sfxVolume: document.querySelector("#sfx-volume"),
+  musicVolume: document.querySelector("#music-volume"),
   playerNameInput: document.querySelector("#player-name-input"),
   enemyNameInput: document.querySelector("#enemy-name-input"),
   playerAvatarSelect: document.querySelector("#player-avatar-select"),
@@ -318,6 +336,7 @@ async function init() {
   initializeAccounts();
   renderGallery();
   renderDeckAudit();
+  syncSettingsControls();
   bindEvents();
   els.startGame.disabled = false;
   els.startGame.removeAttribute("aria-busy");
@@ -354,6 +373,11 @@ function bindEvents() {
   els.orientationLock?.addEventListener("click", requestLandscapeMode);
   els.newGame?.addEventListener("click", openStartMenu);
   els.startGame?.addEventListener("click", startGameFromMenu);
+  els.resumeGame?.addEventListener("click", closeStartMenu);
+  els.effectQuality?.addEventListener("change", applyVisualSettings);
+  els.reducedEffects?.addEventListener("change", applyVisualSettings);
+  els.sfxVolume?.addEventListener("input", applyAudioSettings);
+  els.musicVolume?.addEventListener("input", applyAudioSettings);
   els.modeSelect?.addEventListener("change", updateMenuSummary);
   els.playerDeckSelect?.addEventListener("change", updateMenuSummary);
   els.enemyDeckSelect?.addEventListener("change", updateMenuSummary);
@@ -425,6 +449,10 @@ function bindEvents() {
     if (event.key !== "Escape") return;
     if (els.cardModal && !els.cardModal.hidden) closeCardDetail();
     else if (els.pileModal && !els.pileModal.hidden) closePileViewer();
+    else if (state.started && state.phase !== PHASES.OVER) {
+      if (els.startMenu?.hidden) openStartMenu();
+      else closeStartMenu();
+    }
   });
   window.addEventListener("resize", () => {
     hideCardPreview();
@@ -452,20 +480,53 @@ function bindEvents() {
   screen.orientation?.addEventListener?.("change", handleOrientationChange);
   window.addEventListener("scroll", hideCardPreview, true);
   window.addEventListener("pointermove", onDragPointerMove, { passive: false });
-  // iOS peut produire un clic synthétique juste après pointerup. La flèche est
-  // donc masquée en phase de capture, avant toute résolution ou tout clic.
+  // Une seule famille d'événements pilote souris, tactile et stylet. La flèche
+  // est masquée en capture avant toute résolution ou tout clic synthétique.
   window.addEventListener("pointerup", hideAttackArrowVisual, { capture: true });
   window.addEventListener("pointercancel", hideAttackArrowVisual, { capture: true });
-  window.addEventListener("touchend", hideAttackArrowVisual, { capture: true, passive: true });
-  window.addEventListener("touchcancel", hideAttackArrowVisual, { capture: true, passive: true });
   window.addEventListener("pointerup", onDragPointerUp);
   window.addEventListener("pointercancel", onDragPointerCancel);
+  for (const root of [els.boardStage, els.playerHand, els.enemyHand, els.cardModal]) {
+    root?.addEventListener("dragstart", blockNativeCardGesture);
+    root?.addEventListener("contextmenu", blockNativeCardGesture);
+    root?.addEventListener("selectstart", blockNativeCardGesture);
+  }
+  // Un aperçu de plateau peut encore être visible quand le pointeur entre
+  // dans la main (notamment après un focus clavier). On le retire avant le
+  // hit-test du geste : aucune grande carte décorative ne doit masquer la
+  // carte que le joueur cherche à consulter ou à jouer.
+  els.playerHand?.addEventListener("pointerdown", hideCardPreview, { capture: true });
   // Perte de focus / passage en arrière-plan : le pointerup n'arrive pas
   // toujours sur mobile, donc on purge le ciblage nous-mêmes.
   window.addEventListener("blur", () => resetAttackState());
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) resetAttackState();
   });
+}
+
+function blockNativeCardGesture(event) {
+  const target = event.target;
+  if (!target?.closest?.(".game-card, .land-permanent, .card-modal-card, .card-preview")) return;
+  event.preventDefault();
+}
+
+function syncSettingsControls() {
+  if (els.effectQuality) els.effectQuality.value = effects.quality;
+  if (els.reducedEffects) els.reducedEffects.checked = effects.reduced;
+  if (els.sfxVolume) els.sfxVolume.value = String(Math.round(sound.getVolume("sfx") * 100));
+  if (els.musicVolume) els.musicVolume.value = String(Math.round(sound.getVolume("music") * 100));
+}
+
+function applyVisualSettings() {
+  effects.setQuality(els.effectQuality?.value || "normal");
+  effects.setReduced(Boolean(els.reducedEffects?.checked));
+  syncSettingsControls();
+}
+
+function applyAudioSettings() {
+  sound.setVolume("sfx", Number(els.sfxVolume?.value || 0) / 100);
+  sound.setVolume("music", Number(els.musicVolume?.value || 0) / 100);
+  music.refreshVolume();
 }
 
 function isPhoneViewport() {
@@ -720,6 +781,7 @@ function openStartMenu() {
   if (!els.startMenu) return;
   gameplayPaused = true;
   clearGameTimers();
+  effects.clear();
   isAnimating = false;
   clearAttackPreview();
   // Un glisser en cours, une cinématique et les cartes adverses en vol
@@ -743,8 +805,12 @@ function openStartMenu() {
   state.handoffPending = false;
   document.body.classList.remove("handoff-open");
   if (els.turnHandoff) els.turnHandoff.hidden = true;
+  if (els.resumeGame) {
+    els.resumeGame.hidden = !(state.started && state.phase !== PHASES.OVER && state.mode !== "online");
+  }
   refreshAccountMenus();
   renderAccountSummary();
+  syncSettingsControls();
   updateMenuSummary();
   // Ambiance du menu : un thème calme, tiré au hasard.
   music.play("menu");
@@ -753,6 +819,8 @@ function openStartMenu() {
 
 function closeStartMenu() {
   if (!els.startMenu) return;
+  if (!state.started) return;
+  if (state.mode === "online" && !state.network.enabled) return;
   els.startMenu.hidden = true;
   document.body.classList.remove("menu-open");
   document.body.classList.toggle("game-running", state.started);
@@ -760,6 +828,8 @@ function closeStartMenu() {
     gameplayPaused = false;
     // La partie commence : on bascule sur le lot de thèmes de duel.
     music.play("game");
+    annoncer("spellaho:partie", { mode: state.mode, matchId: state.matchId });
+    els.endTurn?.focus({ preventScroll: true });
     annoncer("spellaho:partie", { mode: state.mode, matchId: state.matchId });
   }
 }
@@ -856,6 +926,7 @@ function normalizeClientProfile(sideName, profile = {}) {
 
 function newGame(config = {}) {
   clearGameTimers();
+  effects.clear();
   isAnimating = false;
   // Tous les identifiants d'instance changent : les SVG mis en cache pour la
   // partie précédente ne resserviront jamais.
@@ -1849,6 +1920,13 @@ function beginTurn(side, firstTurn = false) {
   if (state.phase === PHASES.OVER) return false;
 
   logEvent(`${sideDisplayName(side.side)} commence son tour. Phase principale : pose un terrain ou lance une carte.`);
+  if (state.mode !== "pvp" && isHumanSide(side.side)) {
+    sound.play("turn.start");
+    effects.play("turn", {
+      text: side.side === "player" ? "VOTRE TOUR" : `TOUR DE ${sideDisplayName(side.side).toUpperCase()}`,
+      element: side.side === "player" ? "light" : "dark"
+    });
+  }
   debugCheckpoint(state, "beginTurn");
   return true;
 }
@@ -1938,8 +2016,6 @@ function playCardFromHand(side, uid) {
   if (cardIndex < 0) return;
 
   const card = side.hand[cardIndex];
-  // Timbre distinct selon la nature de la carte posee.
-  sound.play(isLand(card) ? "card.place" : isSpell(card) ? "spell.cast" : "creature.summon");
   if (isLand(card)) {
     playLand(side, cardIndex);
     return;
@@ -1957,7 +2033,6 @@ function playLand(side, cardIndex) {
   if (isAnimating || !canActInMain(side)) return false;
   const land = side.hand[cardIndex];
   if (!land || !isLand(land)) return false;
-  if (side.side === "enemy") animateEnemyPlay(els.enemyLands, land);
   if (side.landPlayed) {
     logEvent(`${sideDisplayName(side.side)} a déjà joué un terrain ce tour-ci.`);
     render();
@@ -1965,6 +2040,8 @@ function playLand(side, cardIndex) {
   }
 
   markOnlineDirty();
+  sound.play("card.place");
+  if (side.side === "enemy") animateEnemyPlay(els.enemyLands, land);
   side.hand.splice(cardIndex, 1);
   side.lands.push({
     ...land,
@@ -1983,6 +2060,13 @@ function playLand(side, cardIndex) {
   debugEvent("CARD_PLAYED", { side: side.side, cardId: land.id, uid: land.uid, kind: "land" });
   debugCheckpoint(state, "playLand");
   render();
+  const landNode = (side.side === "player" ? els.playerLands : els.enemyLands)
+    ?.querySelector(`.land-permanent[data-uid="${cssAttr(land.uid)}"]`);
+  effects.play("land", {
+    target: landNode,
+    element: land.family,
+    text: land.entersTapped ? "En sommeil" : `+${landEnergy(land)} mana`
+  });
   return true;
 }
 
@@ -1990,8 +2074,6 @@ function playCreature(side, cardIndex) {
   if (isAnimating || !canActInMain(side)) return false;
   const card = side.hand[cardIndex];
   if (!card || !isCreature(card)) return false;
-  if (side.side === "enemy") animateEnemyPlay(els.enemyBoard, card);
-
   if (!isDivineUnlocked(side, card)) {
     logEvent(`${card.name} reste verrouillé : sa condition d'invocation divine n'est pas remplie.`);
     render();
@@ -2012,11 +2094,12 @@ function playCreature(side, cardIndex) {
 
   markOnlineDirty();
   if (!payMana(side, card)) return false;
+  sound.play("creature.summon");
+  if (side.side === "enemy") animateEnemyPlay(els.enemyBoard, card);
   side.hand.splice(cardIndex, 1);
   sacrificeInvocationMaterials(side, card);
   const unit = createUnit(card, side.side);
   side.board.push(unit);
-  pushVisualEffect("summon", side.side, "Invocation");
   logEvent(`${sideDisplayName(side.side)} lance ${unit.name}.`);
   debugEvent("CARD_PLAYED", { side: side.side, cardId: card.id, uid: unit.uid, kind: "creature" });
   triggerOnPlay(unit, side);
@@ -2067,8 +2150,6 @@ function playSpell(side, cardIndex) {
   if (isAnimating || !canActInMain(side)) return false;
   const card = side.hand[cardIndex];
   if (!card || !isSpell(card)) return false;
-  if (side.side === "enemy") animateEnemyPlay(els.enemyBoard, card);
-
   if (!canPay(side, card)) {
     rejectCardAction(card.uid, manaPaymentError(side, card, ` pour lancer ${card.name}`));
     render();
@@ -2077,16 +2158,19 @@ function playSpell(side, cardIndex) {
 
   markOnlineDirty();
   if (!payMana(side, card)) return false;
+  sound.play("spell.cast");
+  if (side.side === "enemy") animateEnemyPlay(els.enemyBoard, card);
+  const visualBefore = captureBoardVisualState();
   side.hand.splice(cardIndex, 1);
   side.graveyard.push({ ...card, uid: `${side.side}-grave-${card.id}-${crypto.randomUUID()}` });
   animateGraveyardArrival(side.side, card, 180);
-  pushVisualEffect("spell", side.side, "Sort");
   logEvent(`${sideDisplayName(side.side)} lance ${card.name}.`);
   debugEvent("CARD_PLAYED", { side: side.side, cardId: card.id, uid: card.uid, kind: "spell" });
   applySpellEffect(card, side);
   cleanupBoards();
   checkVictory();
   render();
+  animateSpellResolution(card, side, visualBefore);
   debugCheckpoint(state, "playSpell");
   return true;
 }
@@ -2108,7 +2192,23 @@ function canPay(side, card) {
 }
 
 function payMana(side, card) {
-  return payCardCost(side, card);
+  const untappedBefore = new Set(side.lands.filter((land) => !land.tapped).map((land) => land.uid));
+  const paid = payCardCost(side, card);
+  if (!paid) return false;
+  const spent = side.lands.filter((land) => untappedBefore.has(land.uid) && land.tapped).map((land) => land.uid);
+  scheduleGameTask(() => {
+    const row = side.side === "player" ? els.playerLands : els.enemyLands;
+    for (const uid of spent.slice(0, 6)) {
+      const node = row?.querySelector(`.land-permanent[data-uid="${cssAttr(uid)}"]`);
+      effects.play("mana-spend", { target: node, element: card.family });
+    }
+    effects.play("mana-spend", {
+      target: commanderNode(side.side)?.querySelector(".energy-orb"),
+      element: card.family,
+      text: spent.length ? `-${spent.length}` : "Mana"
+    });
+  }, 0);
+  return true;
 }
 
 // Ce qui manque pour payer. Depuis le plafond de mana coloré, une carte peut
@@ -2437,6 +2537,105 @@ function createParasiteLarva(owner) {
   };
 }
 
+function captureBoardVisualState() {
+  const snapshot = new Map();
+  for (const side of [state.player, state.enemy]) {
+    for (const unit of side?.board || []) {
+      snapshot.set(unit.uid, {
+        side: side.side,
+        attack: finiteNumber(unit.attack),
+        life: finiteNumber(unit.currentLife),
+        maxLife: finiteNumber(unit.maxLife),
+        stunTurns: finiteNumber(unit.stunTurns),
+        family: unit.family
+      });
+    }
+  }
+  return snapshot;
+}
+
+// Traduit les mutations réelles du moteur en feedback visuel. Cette passe
+// compare l'état avant/après : un nouveau sort profite donc automatiquement
+// des dégâts, soins, buffs, gels et invocations sans ajouter un bloc
+// d'animation spécifique dans sa règle.
+function animateSpellResolution(card, side, before = new Map()) {
+  const profile = effectProfileForCard(card);
+  const opponent = getOpponent(side);
+  const changedTargets = [];
+
+  for (const currentSide of [state.player, state.enemy]) {
+    for (const unit of currentSide.board) {
+      const previous = before.get(unit.uid);
+      const node = boardCardNode(unit.uid, currentSide.side);
+      if (!previous) {
+        effects.play(profile.kind === "resurrect" ? "resurrect" : "summon", {
+          target: node,
+          element: unit.family,
+          text: profile.kind === "resurrect" ? "Réanimation" : "Invocation"
+        });
+        changedTargets.push(node);
+        continue;
+      }
+
+      const attackDelta = finiteNumber(unit.attack) - previous.attack;
+      const maxLifeDelta = finiteNumber(unit.maxLife) - previous.maxLife;
+      const lifeDelta = finiteNumber(unit.currentLife) - previous.life;
+      if (attackDelta !== 0 || maxLifeDelta !== 0) {
+        const signAttack = attackDelta > 0 ? `+${attackDelta}` : String(attackDelta);
+        const signLife = maxLifeDelta > 0 ? `+${maxLifeDelta}` : String(maxLifeDelta);
+        const label = attackDelta !== 0 && maxLifeDelta !== 0
+          ? `${signAttack}/${signLife}`
+          : attackDelta !== 0
+            ? `${signAttack} ATQ`
+            : `${signLife} VIE`;
+        effects.play(attackDelta < 0 || maxLifeDelta < 0 ? "debuff" : "buff", {
+          target: node,
+          element: card.family,
+          text: label
+        });
+        changedTargets.push(node);
+      } else if (lifeDelta < 0) {
+        const damage = Math.abs(lifeDelta);
+        effects.play("damage", {
+          target: node,
+          element: card.family,
+          text: String(lifeDelta),
+          important: damage >= 6,
+          intensity: Math.min(1.8, 0.65 + damage / 10)
+        });
+        changedTargets.push(node);
+      } else if (lifeDelta > 0) {
+        effects.play("heal", { target: node, element: unit.family, text: `+${lifeDelta}` });
+        changedTargets.push(node);
+      }
+      if (finiteNumber(unit.stunTurns) > previous.stunTurns) {
+        effects.play("freeze", { target: node, element: "water", text: "Gel" });
+        changedTargets.push(node);
+      }
+    }
+  }
+
+  const alliedBoard = side.side === "player" ? els.playerBoard : els.enemyBoard;
+  const enemyBoard = opponent.side === "player" ? els.playerBoard : els.enemyBoard;
+  const target = changedTargets.find(Boolean)
+    || (profile.target === "ally" ? alliedBoard : profile.target === "enemy" ? enemyBoard : els.boardStage);
+  const source = commanderNode(side.side)?.querySelector(".energy-orb") || commanderNode(side.side);
+  const important = finiteNumber(card.cost) >= 7 || /divin|apocalypse|damnation|desolation/i.test(`${card.type} ${card.name}`);
+
+  if (profile.kind === "draw") {
+    effects.play("spell", {
+      source,
+      target: matZone(side.side, "library") || target,
+      element: profile.element,
+      important
+    });
+  } else if (profile.kind === "projectile" || profile.kind === "spell") {
+    effects.play(profile.kind, { source, target, element: profile.element, important });
+  } else if (changedTargets.length === 0) {
+    effects.play(profile.kind, { target, element: profile.element, important });
+  }
+}
+
 function applySpellEffect(card, side) {
   const opponent = getOpponent(side);
   debugEvent("EFFECT_TRIGGERED", { source: card.id, effect: card.effect, controller: side.side });
@@ -2447,12 +2646,12 @@ function applySpellEffect(card, side) {
   }
 
   if (card.effect === "dealAllEnemies2") {
-    for (const target of opponent.board) target.currentLife -= 2;
+    for (const target of opponent.board) damageCreature(target, 2, card.id);
     logEvent(`${card.name} inflige 2 blessures à toutes les créatures adverses.`);
   }
 
   if (card.effect === "dealAllEnemies3") {
-    for (const target of opponent.board) target.currentLife -= 3;
+    for (const target of opponent.board) damageCreature(target, 3, card.id);
     logEvent(`${card.name} inflige 3 blessures à toutes les créatures adverses.`);
   }
 
@@ -2482,7 +2681,7 @@ function applySpellEffect(card, side) {
   }
 
   if (card.effect === "tridentUmi") {
-    for (const target of opponent.board) target.currentLife -= 3;
+    for (const target of opponent.board) damageCreature(target, 3, card.id);
     changeLife(opponent, -(2), "tridentUmi");
     pushVisualEffect("hit", opponent.side, "-2");
     logEvent(`${card.name} inflige 3 blessures à toutes les créatures adverses et 2 au commandant adverse.`);
@@ -2694,12 +2893,13 @@ function applySpellEffect(card, side) {
   }
 
   if (card.effect === "ancientRobotShot") {
-    const robots = ancientRobotAllies(side);
-    if (robots.length === 0) {
+    if (!hasControlledSubtype(side, "Robot antique")) {
       logEvent(`${card.name} ne trouve aucun Robot antique pour synchroniser le tir.`);
     } else {
       const target = strongestCreature(opponent.board);
-      if (target) target.currentLife -= 3;
+      if (target) damageCreature(target, 3, card.id);
+      // Les deux instructions sont indépendantes : l'absence de créature ne
+      // doit jamais annuler le point de dégât destiné au commandant.
       changeLife(opponent, -(1), "ancientRobotShot");
       pushVisualEffect("hit", opponent.side, target ? "Tir antique" : "-1");
       logEvent(
@@ -2906,7 +3106,7 @@ function applySpellEffect(card, side) {
   }
 
   if (card.effect === "vengefulSpirits") {
-    for (const target of opponent.board) target.currentLife -= 2;
+    for (const target of opponent.board) damageCreature(target, 2, card.id);
     changeLife(opponent, -(2), "vengefulSpirits");
     changeLife(side, 2, "vengefulSpirits");
     pushVisualEffect("hit", opponent.side, "-2");
@@ -2917,7 +3117,7 @@ function applySpellEffect(card, side) {
   if (card.effect === "vengeanceUldrid") {
     for (const ally of side.board) ally.attack += 1;
     const target = strongestCreature(opponent.board);
-    if (target) target.currentLife -= 3;
+    if (target) damageCreature(target, 3, card.id);
     pushVisualEffect("buff", side.side, "+1 force");
     if (target) pushVisualEffect("hit", opponent.side, "-3");
     logEvent(
@@ -3100,7 +3300,7 @@ function triggerOnPlay(unit, side) {
   if (unit.id === "ragast") {
     const targets = opponent.board.filter((enemy) => enemy.currentLife < enemy.maxLife);
     for (const target of targets) {
-      target.currentLife -= 2;
+      damageCreature(target, 2, unit.id);
     }
     if (targets.length > 0) {
       logEvent(`Ragast ravive les plaies et inflige 2 blessures à ${targets.length} créature(s) blessée(s).`);
@@ -3175,7 +3375,7 @@ function triggerOnPlay(unit, side) {
   if (unit.id === "noxis") {
     const before = opponent.board.length;
     for (const enemy of opponent.board) {
-      enemy.currentLife -= 2;
+      damageCreature(enemy, 2, unit.id);
     }
     cleanupBoards();
     const deaths = before - opponent.board.length;
@@ -3242,7 +3442,7 @@ function triggerOnPlay(unit, side) {
   }
 
   if (unit.id === "tigre-zombie") {
-    for (const enemy of opponent.board) enemy.currentLife -= 1;
+    for (const enemy of opponent.board) damageCreature(enemy, 1, unit.id);
     if (opponent.board.length > 0) {
       pushVisualEffect("hit", opponent.side, "-1");
       logEvent(`Le Tigre Zombie griffe ${opponent.board.length} créature(s) adverse(s).`);
@@ -3252,7 +3452,7 @@ function triggerOnPlay(unit, side) {
   if (unit.id === "homme-flammes") {
     const target = [...opponent.board].sort((a, b) => a.currentLife - b.currentLife || a.attack - b.attack)[0];
     if (target) {
-      target.currentLife -= 2;
+      damageCreature(target, 2, unit.id);
       pushVisualEffect("hit", opponent.side, "-2");
       logEvent(`L'Homme des flammes brûle ${target.name} pour 2 blessures.`);
     }
@@ -3303,7 +3503,7 @@ function triggerOnPlay(unit, side) {
   if (unit.id === "orc-contamine") {
     const target = [...opponent.board].sort((a, b) => a.currentLife - b.currentLife || a.attack - b.attack)[0];
     if (target) {
-      target.currentLife -= 1;
+      damageCreature(target, 1, unit.id);
       pushVisualEffect("hit", opponent.side, "-1");
       logEvent(`L'Orc contaminé percute ${target.name} pour 1 blessure.`);
     }
@@ -3322,7 +3522,7 @@ function triggerOnPlay(unit, side) {
   }
 
   if (unit.id === "terreur-rena") {
-    for (const enemy of opponent.board) enemy.currentLife -= 3;
+    for (const enemy of opponent.board) damageCreature(enemy, 3, unit.id);
     if (opponent.board.length > 0) {
       pushVisualEffect("hit", opponent.side, "-3");
       logEvent(`La Terreur de Rena inflige 3 blessures à ${opponent.board.length} créature(s) adverse(s).`);
@@ -3364,7 +3564,7 @@ function triggerOnPlay(unit, side) {
   }
 
   if (unit.id === "robot-antique-fleau-flammes") {
-    for (const enemy of opponent.board) enemy.currentLife -= 2;
+    for (const enemy of opponent.board) damageCreature(enemy, 2, unit.id);
     if (opponent.board.length > 0) {
       pushVisualEffect("hit", opponent.side, "-2");
       logEvent(`${unit.name} inflige 2 blessures à ${opponent.board.length} créature(s) adverse(s).`);
@@ -3464,7 +3664,7 @@ function triggerOnPlay(unit, side) {
 }
 
 function ancientRobotAllies(side, excludedUid = null) {
-  return side.board.filter((unit) => unit.uid !== excludedUid && hasKeyword(unit, "Robot antique"));
+  return controlledUnitsWithSubtype(side, "Robot antique", excludedUid);
 }
 
 function pullLandFromDeck(side, preferredFamily) {
@@ -3564,7 +3764,6 @@ function attackUnit(targetUid) {
   // attendre la fin de l'animation de charge.
   clearAttackPreview();
   playLunge(attackerNode, targetRect, () => {
-    flashImpact(defendingSide.side);
     resolveSingleAttack(attacker, target, attackingSide, defendingSide);
   });
 }
@@ -3600,7 +3799,6 @@ function attackHero() {
   const targetRect = commanderNode(defendingSide.side)?.getBoundingClientRect();
   clearAttackPreview();
   playLunge(attackerNode, targetRect, () => {
-    flashImpact(defendingSide.side);
     resolveSingleAttack(attacker, null, attackingSide, defendingSide);
   });
 }
@@ -3642,14 +3840,15 @@ function playLunge(attackerNode, targetRect, done) {
   scheduleGameTask(finish, 380, matchId);
 }
 
-function flashImpact(sideName) {
+function flashImpact(target, element = "neutral", important = false) {
   sound.play("attack.impact");
-  const mat = document.querySelector(`.${positionDe(sideName)}-mat`);
+  effects.play("impact", { target, element, important });
+  const mat = target?.closest?.(".mat-side");
   if (!mat) return;
   mat.classList.remove("is-hit-shake");
   void mat.offsetWidth;
   mat.classList.add("is-hit-shake");
-  setTimeout(() => mat.classList.remove("is-hit-shake"), 360);
+  scheduleGameTask(() => mat.classList.remove("is-hit-shake"), 360, state.matchId);
 }
 
 // Résolution immédiate d'une attaque : l'attaquant frappe, la cible riposte.
@@ -3672,21 +3871,45 @@ function resolveSingleAttack(attacker, target, attackingSide, defendingSide) {
   // Attaque résolue : le ciblage disparaît avant même l'application des dégâts.
   clearAttackPreview();
   state.selectedAttackerId = null;
+  let combatFeedback = null;
 
   if (!target) {
     const damage = Math.max(0, finiteNumber(attacker.attack));
+    const commander = commanderNode(defendingSide.side);
     changeLife(defendingSide, -(damage), "resolveSingleAttack");
     gainLifeFromDamage(attacker, attackingSide, damage);
-    pushVisualEffect("attack", attackingSide.side, "Assaut");
-    pushVisualEffect("hit", defendingSide.side, `-${damage}`);
+    flashImpact(commander, attacker.family, damage >= 6);
     logEvent(`${attacker.name} frappe ${sideDisplayName(defendingSide.side)} pour ${damage} blessure(s).`);
     debugEvent("DAMAGE", { source: attacker.uid, target: defendingSide.side, amount: damage });
   } else {
     const combat = resolveCreatureCombat(attacker, target);
+    combatFeedback = {
+      targetUid: target.uid,
+      targetDamage: combat.attackDamage,
+      attackerUid: attacker.uid,
+      attackerDamage: combat.retaliationDamage
+    };
     gainLifeFromDamage(attacker, attackingSide, combat.attackDamage);
     gainLifeFromDamage(target, defendingSide, combat.retaliationDamage);
-    pushVisualEffect("hit", defendingSide.side, `-${combat.attackDamage}`);
-    if (combat.retaliationDamage > 0) pushVisualEffect("hit", attackingSide.side, `-${combat.retaliationDamage}`);
+    const targetNode = boardCardNode(target.uid, defendingSide.side);
+    const attackerNode = boardCardNode(attacker.uid, attackingSide.side);
+    flashImpact(targetNode, attacker.family, combat.attackDamage >= 6);
+    effects.play("damage", {
+      target: targetNode,
+      element: attacker.family,
+      text: `-${combat.attackDamage}`,
+      important: combat.attackDamage >= 6,
+      intensity: Math.min(1.8, 0.65 + combat.attackDamage / 10)
+    });
+    if (combat.retaliationDamage > 0) {
+      effects.play("damage", {
+        target: attackerNode,
+        element: target.family,
+        text: `-${combat.retaliationDamage}`,
+        important: combat.retaliationDamage >= 6,
+        intensity: Math.min(1.8, 0.65 + combat.retaliationDamage / 10)
+      });
+    }
     logEvent(`${attacker.name} attaque ${target.name} : ${combat.attackDamage} contre ${combat.retaliationDamage}.`);
     debugEvent("DAMAGE", { source: attacker.uid, target: target.uid, amount: combat.attackDamage });
     debugEvent("DAMAGE", { source: target.uid, target: attacker.uid, amount: combat.retaliationDamage });
@@ -3698,6 +3921,25 @@ function resolveSingleAttack(attacker, target, attackingSide, defendingSide) {
   cleanupBoards();
   checkVictory();
   render();
+  // Le changement de points de vie recrée le SVG de la carte. On rejoue la
+  // réaction physique sur le nouveau nœud, sinon la secousse disparaîtrait
+  // avec l'ancien DOM au moment précis où la nouvelle statistique s'affiche.
+  if (combatFeedback) {
+    if (target.currentLife > 0) {
+      effects.pulse(
+        boardCardNode(combatFeedback.targetUid, defendingSide.side),
+        "impact",
+        combatFeedback.targetDamage >= 6
+      );
+    }
+    if (attacker.currentLife > 0 && combatFeedback.attackerDamage > 0) {
+      effects.pulse(
+        boardCardNode(combatFeedback.attackerUid, attackingSide.side),
+        "impact",
+        combatFeedback.attackerDamage >= 6
+      );
+    }
+  }
   debugCheckpoint(state, "resolveSingleAttack");
   return true;
 }
@@ -3707,7 +3949,7 @@ function triggerParasiteVengeance(attacker, defendingSide) {
   const damage = parasiteVengeanceDamage(defendingSide.board);
   if (damage <= 0) return;
 
-  attacker.currentLife -= damage;
+  damageCreature(attacker, damage, "parasite");
   pushVisualEffect("hit", attacker.owner, `-${damage}`);
   logEvent(`La vengeance de Rena frappe ${attacker.name} pour ${damage} blessures.`);
   debugEvent("EFFECT_TRIGGERED", { source: "parasite", target: attacker.uid, damage });
@@ -3753,6 +3995,8 @@ function confirmTurnHandoff() {
   document.body.classList.remove("handoff-open");
   if (els.turnHandoff) els.turnHandoff.hidden = true;
   render();
+  sound.play("turn.start");
+  effects.play("turn", { text: "VOTRE TOUR", element: state.currentTurn === "player" ? "light" : "dark" });
 }
 
 function enemyTurn() {
@@ -3806,7 +4050,6 @@ function enemyAttackStep() {
   const attackerNode = boardCardNode(attacker.uid, "enemy");
   const targetRect = (target ? boardCardNode(target.uid, "player") : commanderNode("player"))?.getBoundingClientRect();
   playLunge(attackerNode, targetRect, () => {
-    flashImpact("player");
     const resolved = resolveSingleAttack(attacker, target, me, foe);
     if (state.phase === PHASES.OVER) return;
     // Une attaque devenue caduque pendant la charge (attaquant retiré du
@@ -4004,7 +4247,18 @@ function isDefendingSideHuman() {
 }
 
 function strongestCreature(board) {
-  return [...board].sort((a, b) => b.attack - a.attack || b.currentLife - a.currentLife)[0] || null;
+  return findStrongestCreature(board);
+}
+
+function damageCreature(target, amount, source = "effet") {
+  const result = applyDamage(target, amount, { source });
+  if (result.status === "applied") {
+    debugEvent("DAMAGE", { source, target: target.uid || target.id, amount: result.applied, lethal: result.lethal });
+  } else if (result.status === "immune") {
+    logEvent(`${target.name} est immunisé aux dégâts de ${source}.`);
+    debugEvent("DAMAGE_PREVENTED", { source, target: target.uid || target.id, reason: "immune" });
+  }
+  return result;
 }
 
 // Cible des soins : celle qui a perdu le plus de points de vie. À blessure
@@ -4044,6 +4298,11 @@ function cleanupBoards() {
     side.board = living;
     for (const unit of dead) {
       const destination = unit.exiled ? side.exile : side.graveyard;
+      effects.play("death", {
+        target: boardCardNode(unit.uid, side.side),
+        element: unit.family,
+        important: finiteNumber(unit.cost) >= 7
+      });
       if (!unit.invocationSacrifice) {
         animateCardDeparture(unit, side.side, unit.exiled ? "exile" : "death");
       }
@@ -4266,9 +4525,18 @@ function changeLife(side, delta, source = "inconnu") {
   const apres = delta > 0 ? Math.min(MAX_LIFE, vise) : vise;
   if (apres === avant) return 0;
   side.life = apres;
-  debugEvent("LIFE", { side: side.side, from: avant, to: apres, delta: apres - avant, source });
+  const applied = apres - avant;
+  debugEvent("LIFE", { side: side.side, from: avant, to: apres, delta: applied, source });
+  if (state.started) {
+    effects.play(applied > 0 ? "heal" : "damage", {
+      target: commanderNode(side.side),
+      element: applied > 0 ? "light" : "fire",
+      text: `${applied > 0 ? "+" : ""}${applied}`,
+      important: Math.abs(applied) >= 6
+    });
+  }
   checkVictory();
-  return apres - avant;
+  return applied;
 }
 
 // Idempotente : une fois le vainqueur désigné, tout appel suivant sort
@@ -4298,6 +4566,12 @@ function checkVictory() {
   debugEvent("GAME_OVER", { winner: state.winner, turn: state.turn });
   debugCheckpoint(state, "checkVictory");
   awardMatchProgress();
+  const localSide = state.mode === "online" ? state.network.slot : state.mode === "pve" ? "player" : state.winner;
+  const outcome = state.winner === "draw" ? "defeat" : state.winner === localSide ? "victory" : "defeat";
+  effects.play(outcome, {
+    target: state.winner === "draw" ? els.boardStage : commanderNode(state.winner),
+    text: state.winner === "draw" ? "ÉGALITÉ" : outcome === "victory" ? "VICTOIRE" : "DÉFAITE"
+  });
 }
 
 function awardMatchProgress() {
@@ -4541,16 +4815,19 @@ function renderHand() {
   const handWidth = mobileLandscape
     ? Math.max(220, measuredHandWidth)
     : Math.max(320, measuredHandWidth);
-  // Cartes de main agrandies de 7 %, puis de 10 % : les trois bornes
-  // suivent le même facteur pour que le gain soit constant à toutes les
-  // hauteurs d'écran (62 -> 68, 73 -> 80, 0.166 -> 0.183).
+  // Cette largeur doit rester strictement alignée avec la largeur CSS réelle.
+  // L'ancienne valeur fixe de 176 px calculait un chevauchement beaucoup trop
+  // fort alors que les cartes mesuraient 117–138 px : le centre d'une carte
+  // pouvait alors appartenir à la hitbox de sa voisine et ouvrir la mauvaise
+  // fiche. Les mains très fournies défilent plutôt que de rendre leurs cartes
+  // impossibles à sélectionner.
   const cardWidth = mobileLandscape
     ? Math.max(68, Math.min(80, window.innerHeight * 0.183))
-    : 176;
+    : Math.max(117, Math.min(138, window.innerWidth * 0.0902));
   const maximumSpan = mobileLandscape ? handWidth * 0.92 : handWidth - 48;
   const naturalSpan = cardWidth * side.hand.length;
   const overlap = side.hand.length > 1
-    ? Math.max(-cardWidth * (mobileLandscape ? 0.72 : 0.55), Math.min(0, (maximumSpan - naturalSpan) / (side.hand.length - 1)))
+    ? Math.max(-cardWidth * 0.45, Math.min(0, (maximumSpan - naturalSpan) / (side.hand.length - 1)))
     : 0;
   const maximumRotation = mobileLandscape
     ? Math.min(3, 1.2 + side.hand.length * 0.25)
@@ -4744,7 +5021,19 @@ function renderBoard(container, board, sideName) {
   ].join("|");
   if (zoneInchangee(container, empreinte)) return;
 
+  // Les nœuds sont volontairement recréés pour que leur SVG reflète les
+  // statistiques courantes. On conserve néanmoins leur position précédente :
+  // une petite animation FLIP rend les invocations, morts et réordonnancements
+  // lisibles sans ajouter une seconde représentation du plateau.
+  const previousRects = new Map(
+    [...container.querySelectorAll(".game-card[data-uid]")].map((node) => [
+      node.dataset.uid,
+      node.getBoundingClientRect()
+    ])
+  );
   container.innerHTML = "";
+  container.dataset.unitCount = String(board.length);
+  container.dataset.density = board.length >= 6 ? "crowded" : board.length >= 4 ? "compact" : "open";
   if (board.length === 0) {
     container.append(emptySlot(sideName === "player" ? "Ton champ de bataille" : "Champ adverse"));
     return;
@@ -4789,16 +5078,122 @@ function renderBoard(container, board, sideName) {
       !hasTaunt(unit);
     if (summoningSick) node.classList.add("is-summoning-sick");
     if (hasTaunt(unit)) node.classList.add("is-defender");
+    decorateBattlefieldUnit(node, unit, { summoningSick });
 
     const control = node.querySelector(".card-content");
     control.addEventListener("click", () => handleBoardCardClick(unit, sideName));
-    // Sur tactile, l'appui long reste le seul chemin vers la fiche d'une
-    // créature prête, dont l'appui simple sert à la choisir comme attaquante.
+    // Tap/clic et appui long restent des consultations. Un vrai déplacement
+    // au-delà du seuil est le seul geste qui bascule vers le drag d'attaque.
     attachLongPressPreview(control, unit, { zone: "board", side: sideName });
     if (monTour && canAttack(unit)) attachAttackDrag(node, unit);
     fragment.append(node);
   }
   container.append(fragment);
+  animateBoardReflow(container, previousRects);
+}
+
+const BATTLEFIELD_KEYWORD_ICONS = Object.freeze([
+  Object.freeze({ keyword: "Défenseur", glyph: "◆", label: "Défenseur — doit être ciblé en premier" }),
+  Object.freeze({ keyword: "Vigilance", glyph: "◉", label: "Vigilance — attaque sans s'engager" }),
+  Object.freeze({ keyword: "Vol", glyph: "✦", label: "Vol" }),
+  Object.freeze({ keyword: "Contact mortel", glyph: "☠", label: "Contact mortel" }),
+  Object.freeze({ keyword: "Lien de vie", glyph: "♥", label: "Lien de vie" }),
+  Object.freeze({ keyword: "Célérité", glyph: "➤", label: "Célérité" }),
+  Object.freeze({ keyword: "Immortel", glyph: "∞", label: "Immortel" })
+]);
+
+// Sur le champ de bataille la carte devient une unité : portrait dominant,
+// nom court et statistiques externes, bien plus lisibles que le petit texte
+// du SVG. Le bouton et son aria-label restent l'unique hitbox interactive.
+function decorateBattlefieldUnit(article, unit, { summoningSick = false } = {}) {
+  const life = finiteNumber(unit.currentLife ?? unit.life);
+  const maxLife = Math.max(1, finiteNumber(unit.maxLife ?? unit.life));
+  const attack = finiteNumber(unit.attack);
+  const lifeRatio = life / maxLife;
+
+  article.classList.toggle("is-wounded", life < maxLife);
+  article.classList.toggle("is-critical", life > 0 && lifeRatio <= 0.34);
+  article.classList.toggle("is-legendary", /l[ée]gendaire/i.test(unit.type || ""));
+  article.classList.toggle("has-lifelink", hasKeyword(unit, "Lien de vie"));
+  article.classList.toggle("is-airborne", hasKeyword(unit, "Vol"));
+
+  const control = article.querySelector(".card-content");
+  control?.setAttribute(
+    "aria-label",
+    `${unit.name}, ${attack} attaque, ${life} vie${summoningSick ? ", en attente d'invocation" : ""}`
+  );
+
+  const presence = document.createElement("div");
+  presence.className = "unit-presence";
+  presence.setAttribute("aria-hidden", "true");
+
+  const portrait = document.createElement("div");
+  portrait.className = "unit-portrait";
+  if (unit.image) portrait.style.setProperty("--unit-art", cssUrl(unit.image));
+  presence.append(portrait);
+
+  const name = document.createElement("strong");
+  name.className = "unit-name";
+  name.textContent = unit.name;
+  presence.append(name);
+
+  const attackOrb = document.createElement("span");
+  attackOrb.className = "unit-stat unit-stat--attack";
+  attackOrb.textContent = String(attack);
+  attackOrb.title = "Attaque";
+  presence.append(attackOrb);
+
+  const lifeOrb = document.createElement("span");
+  lifeOrb.className = "unit-stat unit-stat--life";
+  lifeOrb.textContent = String(life);
+  lifeOrb.title = `Vie : ${life}/${maxLife}`;
+  presence.append(lifeOrb);
+
+  const statuses = document.createElement("span");
+  statuses.className = "unit-statuses";
+  for (const status of BATTLEFIELD_KEYWORD_ICONS) {
+    if (!hasKeyword(unit, status.keyword)) continue;
+    const icon = document.createElement("i");
+    icon.className = `unit-status unit-status--${keywordKey(status.keyword).replace(/\s+/g, "-")}`;
+    icon.textContent = status.glyph;
+    icon.title = status.label;
+    statuses.append(icon);
+  }
+  if (finiteNumber(unit.stunTurns) > 0) {
+    const frozen = document.createElement("i");
+    frozen.className = "unit-status unit-status--gel";
+    frozen.textContent = "❄";
+    frozen.title = "Gelée";
+    statuses.append(frozen);
+  } else if (summoningSick) {
+    const waiting = document.createElement("i");
+    waiting.className = "unit-status unit-status--invocation";
+    waiting.textContent = "◷";
+    waiting.title = "Mal d'invocation";
+    statuses.append(waiting);
+  }
+  if (statuses.children.length > 0) presence.append(statuses);
+  article.append(presence);
+}
+
+function animateBoardReflow(container, previousRects) {
+  if (previousRects.size === 0 || prefersReducedEffects() || !globalThis.requestAnimationFrame) return;
+  requestAnimationFrame(() => {
+    for (const node of container.querySelectorAll(".game-card[data-uid]")) {
+      const previous = previousRects.get(node.dataset.uid);
+      if (!previous) continue;
+      const next = node.getBoundingClientRect();
+      const dx = previous.left - next.left;
+      const dy = previous.top - next.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      node.style.setProperty("--flip-x", `${dx}px`);
+      node.style.setProperty("--flip-y", `${dy}px`);
+      node.classList.add("is-repositioning");
+      const cleanup = () => node.classList.remove("is-repositioning");
+      node.addEventListener("animationend", cleanup, { once: true });
+      scheduleGameTask(cleanup, 360, state.matchId);
+    }
+  });
 }
 
 function survivalGoalForUnit(unit) {
@@ -4813,15 +5208,12 @@ function survivalGoalForUnit(unit) {
   return goal;
 }
 
-// Clic sur une créature du plateau (style Hearthstone) :
-// - une de tes créatures prêtes => on la sélectionne comme attaquante ;
-// - une créature adverse, quand un attaquant est sélectionné => attaque immédiate ;
-// - sinon => fiche détaillée de la carte.
-// Appui long tactile : sur téléphone, toucher une de tes créatures prêtes la
-// sélectionne pour attaquer, ce qui ne laissait aucun moyen de l'ouvrir en
-// grand. Maintenir le doigt sans bouger ouvre sa fiche, sans gêner ni le tap
-// d'attaque ni le glisser, tous deux plus courts ou accompagnés d'un geste.
+// Intention de plateau : un clic/tap sans déplacement inspecte toujours une
+// carte alliée, y compris l'attaquant sélectionné. Sur tactile uniquement, une
+// cible adverse légale peut encore être frappée d'un tap après sélection ; sur
+// PC, l'attaque reste un drag ou une action explicite dans la fiche.
 const APPUI_LONG_MS = 500;
+const DRAG_THRESHOLD_PX = 8;
 // Un appui long est suivi d'un clic synthétique : ce drapeau le neutralise,
 // une seule fois, pour que la consultation ne se transforme pas en action.
 let apercuAppuiLong = false;
@@ -4850,7 +5242,7 @@ function attachLongPressPreview(node, card, context) {
   });
   node.addEventListener("pointermove", (event) => {
     if (!depart || !timer) return;
-    if (Math.hypot(event.clientX - depart.x, event.clientY - depart.y) > 8) annuler();
+    if (Math.hypot(event.clientX - depart.x, event.clientY - depart.y) > DRAG_THRESHOLD_PX) annuler();
   });
   for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
     node.addEventListener(type, annuler);
@@ -4865,26 +5257,9 @@ function handleBoardCardClick(unit, sideName) {
     return;
   }
   const myTurn = isCurrentSideHuman() && state.phase !== PHASES.OVER;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  // Sur PC, un clic simple sert toujours à inspecter la carte. L'attaque se
-  // fait par glisser-déposer ou depuis le bouton d'action de la fiche.
-  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    if (myTurn && sideName !== state.currentTurn && state.selectedAttackerId) {
-      attackUnit(unit.uid);
-      return;
-    }
-    openCardDetail(unit, { zone: "board", side: sideName });
-    return;
-  }
-
-  if (myTurn && sideName === state.currentTurn) {
-    if (canAttack(unit) || unit.uid === state.selectedAttackerId) {
-      selectAttacker(unit.uid);
-      return;
-    }
-  }
-
-  if (myTurn && sideName !== state.currentTurn && state.selectedAttackerId) {
+  if (!finePointer && myTurn && sideName !== state.currentTurn && state.selectedAttackerId) {
     attackUnit(unit.uid);
     return;
   }
@@ -4936,7 +5311,6 @@ function attachPlayDrag(node, card, side) {
       // Une carte injouable ne doit pas rester muette. Le refus n'apparaît
       // qu'au premier vrai geste de jeu : un simple tap continue d'ouvrir
       // la fiche sans déclencher d'alerte.
-      const seuil = event.pointerType === "touch" ? 5 : 9;
       const startX = event.clientX;
       const startY = event.clientY;
       const cleanup = () => {
@@ -4945,7 +5319,7 @@ function attachPlayDrag(node, card, side) {
         window.removeEventListener("pointercancel", cleanup);
       };
       const onMove = (move) => {
-        if (Math.hypot(move.clientX - startX, move.clientY - startY) < seuil) return;
+        if (Math.hypot(move.clientX - startX, move.clientY - startY) < DRAG_THRESHOLD_PX) return;
         cleanup();
         rejectCardAction(node, unplayableReason(side, card));
       };
@@ -4961,12 +5335,14 @@ function attachPlayDrag(node, card, side) {
 function attachAttackDrag(node, unit) {
   node.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
+    if (els.cardModal && !els.cardModal.hidden) return;
     if (!(isCurrentSideHuman() && state.phase !== PHASES.OVER && canAttack(unit))) return;
     beginDragCandidate(event, { mode: "attack", node, uid: unit.uid });
   });
 }
 
 function beginDragCandidate(event, spec) {
+  if (els.cardModal && !els.cardModal.hidden) return;
   if (dragState.pending) resetDrag();
   dragState.pending = true;
   dragState.active = false;
@@ -5002,8 +5378,7 @@ function onDragPointerMove(event) {
   if (event.cancelable) event.preventDefault();
   if (!dragState.active) {
     const moved = Math.hypot(event.clientX - dragState.startX, event.clientY - dragState.startY);
-    const threshold = dragState.pointerType === "touch" ? 5 : 9;
-    if (moved < threshold) return;
+    if (moved < DRAG_THRESHOLD_PX) return;
     activateDrag(event);
   }
   updateDrag(event);
@@ -5029,7 +5404,7 @@ function activateDrag(event) {
     navigator.vibrate?.(12);
   } else {
     setDragArrowVisible(true);
-    dragState.node.classList.add("is-attacking");
+    dragState.node.classList.add("is-drag-attacking");
   }
 }
 
@@ -5101,7 +5476,7 @@ function resetDrag() {
     } catch {}
   }
   if (dragState.ghost) dragState.ghost.remove();
-  dragState.node?.classList.remove("is-drag-source", "is-attacking");
+  dragState.node?.classList.remove("is-drag-source", "is-drag-attacking");
   document.body.classList.remove("is-dragging");
   els.playerBoard?.closest(".mat-zone--field")?.classList.remove("is-drop-target");
   els.playerBoard?.closest(".mat-zone--field")?.classList.remove("is-drop-ready");
@@ -5208,6 +5583,7 @@ function attackTargetAt(x, y) {
 function highlightAttackTarget(x, y) {
   clearAttackTargetHighlight();
   const target = attackTargetAt(x, y);
+  dragArrowEl?.classList.toggle("is-valid-target", Boolean(target));
   if (!target) return;
   if (target.type === "hero") {
     commanderNode(getDefendingSide().side)?.classList.add("is-drop-target");
@@ -5219,6 +5595,7 @@ function highlightAttackTarget(x, y) {
 }
 
 function clearAttackTargetHighlight() {
+  dragArrowEl?.classList.remove("is-valid-target");
   commanderNode("player")?.classList.remove("is-drop-target");
   commanderNode("enemy")?.classList.remove("is-drop-target");
   for (const n of document.querySelectorAll(".game-card.is-drop-hit")) n.classList.remove("is-drop-hit");
@@ -5236,7 +5613,12 @@ function setDragArrowVisible(visible) {
   if (!dragArrowEl) return;
   dragArrowEl.hidden = !visible;
   dragArrowEl.classList.toggle("is-visible", visible);
-  if (!visible) dragArrowEl.querySelector(".drag-arrow-line")?.removeAttribute("d");
+  if (!visible) {
+    dragArrowEl.classList.remove("is-valid-target");
+    for (const path of dragArrowEl.querySelectorAll(".drag-arrow-line, .drag-arrow-glow")) {
+      path.removeAttribute("d");
+    }
+  }
 }
 
 function hideAttackArrowVisual() {
@@ -5262,6 +5644,7 @@ function ensureDragLayer() {
         <path d="M0,0 L6,3 L0,6 Z" fill="#ff5a4d" />
       </marker>
     </defs>
+    <path class="drag-arrow-glow" />
     <path class="drag-arrow-line" marker-end="url(#aim-head)" />`;
   dragLayerEl.append(dragArrowEl);
   document.body.append(dragLayerEl);
@@ -5269,10 +5652,12 @@ function ensureDragLayer() {
 
 function drawAimArrow(x1, y1, x2, y2) {
   if (!dragArrowEl) return;
-  const path = dragArrowEl.querySelector(".drag-arrow-line");
   const midX = (x1 + x2) / 2;
   const midY = Math.min(y1, y2) - Math.abs(x2 - x1) * 0.12 - 30;
-  path.setAttribute("d", `M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}`);
+  const route = `M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}`;
+  for (const path of dragArrowEl.querySelectorAll(".drag-arrow-line, .drag-arrow-glow")) {
+    path.setAttribute("d", route);
+  }
 }
 
 // La galerie complète est passée dans cartes.html : on ne rend plus ici
@@ -5447,6 +5832,7 @@ function renderCard(card, options = {}) {
   if (card.uid) article.dataset.uid = card.uid;
   article.dataset.cardKind = card.kind;
   article.dataset.cardFamily = card.family;
+  article.setAttribute("draggable", "false");
   // Le CSS s'en sert pour remplir le cadre par defaut, et ne contenir
   // l'illustration que sur les cartes qui le demandent.
   article.dataset.artFit = card.art?.fit || card.art?.svgFit || "cover";
@@ -5473,6 +5859,7 @@ function renderCard(card, options = {}) {
     wrapper.setAttribute("aria-label", `Voir ${card.name}`);
   }
   wrapper.className = "card-content";
+  wrapper.setAttribute("draggable", "false");
 
   const topBadge = isLand(card) ? "1" : card.cost;
   const lifeText = card.currentLife === undefined ? card.life : card.currentLife;
@@ -5546,6 +5933,7 @@ function renderLandPermanent(land) {
   const node = document.createElement("button");
   node.type = "button";
   node.className = "land-permanent";
+  node.dataset.uid = land.uid || land.id;
   node.setAttribute("aria-label", `Voir ${land.name}`);
   node.style.setProperty("--tone", land.palette.primary);
   node.style.setProperty("--tone-2", land.palette.secondary);
@@ -5602,6 +5990,9 @@ function renderDivinePanel(card, context) {
 
 function openCardDetail(card, context) {
   if (!els.cardModal) return;
+  // Une inspection annule uniquement le geste en cours (flèche/capture), pas
+  // l'attaquant déjà sélectionné : fermer la fiche reprend donc le ciblage.
+  clearAttackPreview();
   sound.play("ui.menuOpen");
   hideCardPreview();
   state.detailContext = { card, context };
@@ -5629,8 +6020,10 @@ function openCardDetail(card, context) {
   els.cardModalAction.disabled = !action.enabled;
 
   els.cardModal.hidden = false;
+  els.cardModal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
   scheduleCardDetailFit();
+  setTimeout(() => els.cardModalClose?.focus(), 0);
 }
 
 let cardDetailFitFrame = 0;
@@ -5716,6 +6109,7 @@ function playCardDetailVideo(card, detailCard) {
   video.volume = 1;
   video.disablePictureInPicture = true;
   video.disableRemotePlayback = true;
+  video.draggable = false;
   video.tabIndex = -1;
   video.setAttribute("playsinline", "");
   video.setAttribute("webkit-playsinline", "");
@@ -5747,6 +6141,7 @@ function closeCardDetail() {
   cardDetailFitFrame = 0;
   if (!els.cardModal.hidden) sound.play("ui.menuClose");
   els.cardModal.hidden = true;
+  els.cardModal.setAttribute("aria-hidden", "true");
   els.cardModalCard.innerHTML = "";
   if (!els.pileModal || els.pileModal.hidden) document.body.classList.remove("modal-open");
 }
@@ -5953,16 +6348,27 @@ function logEvent(message) {
 }
 
 function pushVisualEffect(type, sideName, text) {
-  if (!els.effectLayer) return;
-  const node = document.createElement("div");
-  node.className = `effect-pop ${type} ${sideName}`;
-  node.textContent = text;
-  els.effectLayer.append(node);
-  window.setTimeout(() => node.remove(), 950);
+  const side = getSide(sideName);
+  const target = type === "summon" || type === "buff"
+    ? (sideName === "player" ? els.playerBoard : els.enemyBoard)
+    : commanderNode(sideName) || document.querySelector(`.${sideName}-mat`);
+  const mapped = type === "hit" ? "damage"
+    : type === "freeze" ? "freeze"
+      : type === "summon" ? "summon"
+        : type === "buff" ? "buff"
+          : type === "death" || type === "exile" ? "death"
+            : "spell";
+  effects.play(mapped, {
+    target,
+    source: commanderNode(sideName)?.querySelector(".energy-orb"),
+    element: side?.deckSpec?.colors?.join("/") || "neutral",
+    text,
+    textKind: type === "hit" ? "damage" : type
+  });
 }
 
 function prefersReducedEffects() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return effects.isReduced();
 }
 
 function ensureCinematicFxLayer() {
@@ -6003,6 +6409,7 @@ function animerPieceStellaire(faces, lancers) {
 }
 
 function clearCinematicEffects() {
+  effects.clear();
   document.querySelector("#cinematic-fx-layer")?.replaceChildren();
   for (const zone of document.querySelectorAll(".is-drawing-card, .is-graveyard-active")) {
     zone.classList.remove("is-drawing-card", "is-graveyard-active");
@@ -6110,7 +6517,9 @@ function animateCardDeparture(unit, sideName, mode) {
 
 function spawnCardParticles(rect, mode, color) {
   const layer = ensureCinematicFxLayer();
-  const count = mode === "decompose" ? 22 : 14;
+  const quality = document.body.dataset.effectQuality || "normal";
+  const baseCount = quality === "low" ? 6 : quality === "high" ? 18 : 11;
+  const count = mode === "decompose" ? Math.round(baseCount * 1.45) : baseCount;
   const tone = color || (mode === "death" ? "#a697c4" : "#f2d17a");
 
   for (let i = 0; i < count; i += 1) {
@@ -6160,6 +6569,12 @@ function animateSummonArrival(unit, isInvocation) {
     const node = boardCardNode(unit.uid, unit.owner);
     if (!node) return;
     node.classList.add(isInvocation ? "is-divine-arrival" : "is-summon-arrival");
+    effects.play("summon", {
+      target: node,
+      element: unit.family,
+      important: isInvocation || finiteNumber(unit.cost) >= 7,
+      text: isInvocation ? "INVOCATION DIVINE" : "Invocation"
+    });
     window.setTimeout(
       () => node.classList.remove("is-divine-arrival", "is-summon-arrival"),
       isInvocation ? 1250 : 750

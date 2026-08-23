@@ -1,6 +1,12 @@
 // Vérification automatisée basique : démarre le serveur, teste les fichiers
 // statiques, les données et les endpoints du salon multijoueur (code 1234).
 // Usage : node tools/smoke-test.js
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import pathModule from "node:path";
+
+const require = createRequire(import.meta.url);
+const __dirname = pathModule.dirname(fileURLToPath(import.meta.url));
 const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -294,6 +300,14 @@ async function main() {
     html.includes('id="account-select"') && html.includes('id="game-over-xp"') && html.includes('id="turn-handoff"')
   );
   check(
+    "Le menu pause propose reprise, qualité visuelle et volumes",
+    html.includes('id="resume-game"') &&
+      html.includes('id="effect-quality"') &&
+      html.includes('id="reduced-effects"') &&
+      html.includes('id="sfx-volume"') &&
+      html.includes('id="music-volume"')
+  );
+  check(
     "Le téléphone portrait affiche l'écran de rotation",
     html.includes('id="orientation-gate"') &&
       html.includes('id="orientation-lock"') &&
@@ -305,6 +319,16 @@ async function main() {
   res = await fetch(`${base}/engine-core.mjs`);
   const engineSource = await res.text();
   check("GET /engine-core.mjs -> 200", res.status === 200);
+  res = await fetch(`${base}/effects.mjs`);
+  const effectsSource = await res.text();
+  check("GET /effects.mjs -> 200", res.status === 200);
+  check(
+    "Régie d'effets bornée avec qualité et identités élémentaires",
+    effectsSource.includes("EFFECT_QUALITY") &&
+      effectsSource.includes("maxParticles") &&
+      effectsSource.includes("normalizeElementFamily") &&
+      effectsSource.includes("effectProfileForCard")
+  );
   res = await fetch(`${base}/decks.mjs`);
   const decksSource = await res.text();
   check("GET /decks.mjs -> 200", res.status === 200);
@@ -513,6 +537,10 @@ async function main() {
   const phoneLandscapeMedia =
     "@media (max-width: 960px) and (max-height: 540px) and (orientation: landscape)";
   const phoneLandscapeMediaCount = styles.split(phoneLandscapeMedia).length - 1;
+  check(
+    "Les éléments hidden restent réellement masqués malgré les styles de composant",
+    polishStyles.includes("[hidden]") && polishStyles.includes("display: none !important;")
+  );
   check(
     "Seuil téléphone paysage cohérent entre JavaScript et CSS",
     gameSource.includes("const PHONE_LANDSCAPE_MAX_WIDTH = 960;") &&
@@ -807,16 +835,38 @@ async function main() {
     "La flèche mobile est détruite après l'attaque",
     gameSource.includes("function setDragArrowVisible(visible)") &&
       gameSource.includes("function discardDragLayer()") &&
-      gameSource.includes('window.addEventListener("touchend", hideAttackArrowVisual') &&
-      gameSource.includes('classList.remove("is-drag-source", "is-attacking")') &&
+      gameSource.includes('window.addEventListener("pointerup", hideAttackArrowVisual') &&
+      !gameSource.includes('window.addEventListener("touchend", hideAttackArrowVisual') &&
+      gameSource.includes('classList.remove("is-drag-source", "is-drag-attacking")') &&
       gameSource.includes('removeAttribute("d")') &&
       (attackSource.match(/clearAttackPreview\(\);\s*playLunge/g) || []).length === 2 &&
       cardTitleStyles.includes(".drag-arrow.is-visible:not([hidden])")
   );
   check(
-    "Le clic PC ouvre la fiche d'une créature prête",
+    "Le tap/clic ouvre la fiche d'une créature prête",
     gameSource.includes('window.matchMedia("(hover: hover) and (pointer: fine)").matches') &&
-      gameSource.includes('openCardDetail(unit, { zone: "board", side: sideName });')
+      gameSource.includes('openCardDetail(unit, { zone: "board", side: sideName });') &&
+      gameSource.includes("const DRAG_THRESHOLD_PX = 8;") &&
+      gameSource.includes("function blockNativeCardGesture(event)")
+  );
+  check(
+    "Les cartes de jeu neutralisent sélection, menu contextuel et drag natif",
+    polishStyles.includes("-webkit-touch-callout: none;") &&
+      polishStyles.includes("-webkit-user-drag: none;") &&
+      polishStyles.includes("user-select: none;") &&
+      polishStyles.includes("touch-action: none;") &&
+      gameSource.includes('root?.addEventListener("dragstart", blockNativeCardGesture)') &&
+      gameSource.includes('root?.addEventListener("contextmenu", blockNativeCardGesture)') &&
+      gameSource.includes('root?.addEventListener("selectstart", blockNativeCardGesture)')
+  );
+  check(
+    "Pipeline de dégâts central et Canon synchronisé partiellement résoluble",
+    engineSource.includes("export function applyDamage(") &&
+      engineSource.includes('status: "immune"') &&
+      engineSource.includes("export function findStrongestCreature(") &&
+      engineSource.includes("export function hasControlledSubtype(") &&
+      gameSource.includes('damageCreature(target, 3, card.id)') &&
+      gameSource.includes('changeLife(opponent, -(1), "ancientRobotShot")')
   );
   check(
     "Les actions de carte sont refusées par le moteur hors tour",

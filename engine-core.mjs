@@ -373,6 +373,83 @@ export function unitHasKeyword(unit, keyword) {
   );
 }
 
+// Sous-types structurés utilisés par les règles de carte. Les mots-clés sont
+// la source prioritaire ; `type` et `subtypes` assurent la compatibilité avec
+// les anciennes cartes déjà enregistrées avant l'ajout des tableaux de tags.
+export function unitHasSubtype(unit, subtype) {
+  const wanted = keywordKey(subtype);
+  if (!wanted || !unit) return false;
+  if (unitHasKeyword(unit, subtype)) return true;
+  const structured = [unit.subtype, unit.tribe, ...(Array.isArray(unit.subtypes) ? unit.subtypes : [])];
+  if (structured.some((value) => keywordKey(value) === wanted)) return true;
+  return keywordKey(unit.type).includes(wanted);
+}
+
+export function controlledUnitsWithSubtype(side, subtype, excludedUid = null) {
+  return (Array.isArray(side?.board) ? side.board : []).filter(
+    (unit) =>
+      unit?.uid !== excludedUid &&
+      finiteNumber(unit?.currentLife) > 0 &&
+      unitHasSubtype(unit, subtype)
+  );
+}
+
+export function hasControlledSubtype(side, subtype, excludedUid = null) {
+  return controlledUnitsWithSubtype(side, subtype, excludedUid).length > 0;
+}
+
+// La puissance est d'abord la force, puis les PV actuels. Une égalité
+// parfaite conserve la première position du plateau : jamais l'ordre du DOM.
+export function findStrongestCreature(board) {
+  let strongest = null;
+  for (const unit of Array.isArray(board) ? board : []) {
+    if (!unit || finiteNumber(unit.currentLife) <= 0) continue;
+    if (
+      !strongest ||
+      finiteNumber(unit.attack) > finiteNumber(strongest.attack) ||
+      (
+        finiteNumber(unit.attack) === finiteNumber(strongest.attack) &&
+        finiteNumber(unit.currentLife) > finiteNumber(strongest.currentLife)
+      )
+    ) {
+      strongest = unit;
+    }
+  }
+  return strongest;
+}
+
+const DAMAGE_IMMUNITY_KEYWORDS = Object.freeze(["Immunité", "Invulnérable"]);
+
+export function canTakeDamage(target) {
+  return Boolean(
+    target &&
+      Number.isFinite(Number(target.currentLife)) &&
+      finiteNumber(target.currentLife) > 0 &&
+      !DAMAGE_IMMUNITY_KEYWORDS.some((keyword) => unitHasKeyword(target, keyword))
+  );
+}
+
+// Point de mutation unique pour les dégâts de créature. Un montant supérieur
+// aux PV n'est jamais une immunité : les PV passent sous zéro et le ramassage
+// des morts les enverra au cimetière. Les statuts distincts empêchent aussi
+// l'interface de confondre cible absente et véritable prévention.
+export function applyDamage(target, amount, { source = null } = {}) {
+  const requested = Math.max(0, finiteNumber(amount));
+  const before = Number(target?.currentLife);
+  if (!target || !Number.isFinite(before) || before <= 0) {
+    return { status: "invalid", source, requested, applied: 0, before, after: before, lethal: false };
+  }
+  if (DAMAGE_IMMUNITY_KEYWORDS.some((keyword) => unitHasKeyword(target, keyword))) {
+    return { status: "immune", source, requested, applied: 0, before, after: before, lethal: false };
+  }
+  if (requested <= 0) {
+    return { status: "noop", source, requested, applied: 0, before, after: before, lethal: false };
+  }
+  const after = before - requested;
+  target.currentLife = after;
+  return { status: "applied", source, requested, applied: requested, before, after, lethal: after <= 0 };
+}
+
 export function canUnitAttack(unit, turn) {
   return Boolean(
     unit &&
@@ -399,14 +476,16 @@ export function resolveCreatureCombat(attacker, target) {
   const attackDamage = Math.max(0, finiteNumber(attacker.attack));
   const retaliationDamage = Math.max(0, finiteNumber(target.attack));
 
-  target.currentLife = finiteNumber(target.currentLife) - attackDamage;
-  attacker.currentLife = finiteNumber(attacker.currentLife) - retaliationDamage;
-  if (attackDamage > 0 && unitHasKeyword(attacker, "Contact mortel")) target.currentLife = 0;
-  if (retaliationDamage > 0 && unitHasKeyword(target, "Contact mortel")) attacker.currentLife = 0;
+  const hit = applyDamage(target, attackDamage, { source: attacker.uid || attacker.id });
+  const retaliation = applyDamage(attacker, retaliationDamage, { source: target.uid || target.id });
+  if (hit.applied > 0 && unitHasKeyword(attacker, "Contact mortel")) target.currentLife = 0;
+  if (retaliation.applied > 0 && unitHasKeyword(target, "Contact mortel")) attacker.currentLife = 0;
 
   return {
-    attackDamage,
-    retaliationDamage,
+    attackDamage: hit.applied,
+    retaliationDamage: retaliation.applied,
+    attackStatus: hit.status,
+    retaliationStatus: retaliation.status,
     attackerDied: attacker.currentLife <= 0,
     targetDied: target.currentLife <= 0
   };

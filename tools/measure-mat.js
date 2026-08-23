@@ -1,5 +1,10 @@
 // Outil ponctuel : décode un PNG (truecolor 8 bits) sans dépendance et détecte
 // les rectangles sombres (zones cartes) du tapis pour caler les zones du plateau.
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import pathModule from "node:path";
+const require = createRequire(import.meta.url);
+const __dirname = pathModule.dirname(fileURLToPath(import.meta.url));
 const fs = require("fs");
 const zlib = require("zlib");
 const path = require("path");

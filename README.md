@@ -210,6 +210,21 @@ sujet bien centré, sans toucher aux autres cartes.
 
 ## Effets visuels de cartes
 
+- Sur le champ de bataille, une créature utilise une présence compacte dédiée :
+  portrait dominant, attaque/vie externes, états, mots-clés essentiels et
+  réarrangement fluide. Sa fiche complète reste disponible au clic ou au tap.
+- L'éventail d'une main nombreuse borne son recouvrement à 45 % de la largeur
+  réelle des cartes : chaque centre reste cliquable, y compris celui de
+  Dyklanne, et l'aperçu agrandi ne peut jamais intercepter le pointeur.
+- Les sorts, soins, dégâts, renforcements, gels, morts et invocations ont une
+  signature visuelle liée à leur élément (feu, eau, nature, lumière, ténèbres ou
+  mélange multicolore), avec l'impact placé sur la cible réellement modifiée.
+- Le menu propose trois niveaux de qualité (`Faible`, `Normal`, `Élevé`), une
+  option de réduction des effets et des volumes séparés pour les sons et la
+  musique. Ces préférences restent enregistrées sur l'appareil.
+- Les particules utilisent un canvas partagé, une seule boucle d'animation et
+  des budgets stricts par niveau de qualité ; tous les effets sont supprimés à
+  la pause, à la revanche et lors d'une nouvelle partie.
 - La pioche fait voyager un dos de carte de la bibliothèque vers la main sans
   révéler les cartes adverses.
 - Les composants d'une invocation légendaire se désagrègent avant de rejoindre

@@ -16,6 +16,13 @@ import { fileURLToPath } from "node:url";
 
 installerDom({ timeScale: 1, instantAnimation: true });
 
+const erreursConsole = [];
+const consoleErreurOrigine = console.error;
+console.error = (...args) => {
+  erreursConsole.push(args.map(String).join(" "));
+  consoleErreurOrigine(...args);
+};
+
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = async (nom) => JSON.parse(await readFile(path.join(RACINE, "data", nom), "utf8"));
 
@@ -52,6 +59,7 @@ const API = globalThis.SpellahoImpression;
 // ======================================================================
 section("Chargement de la page d'impression");
 verifier(Boolean(API), "La page expose sa géométrie pour les tests");
+verifier(erreursConsole.length === 0, "Aucune erreur console au chargement", erreursConsole[0] || "");
 verifier(API?.COLONNES === 3 && API?.LIGNES === 3, "Disposition 3 × 3");
 verifier(API?.PAR_FEUILLE === 9, "9 cartes par feuille A4");
 verifier(API?.cartes === 220, `Les 220 cartes du jeu sont détectées`, String(API?.cartes));

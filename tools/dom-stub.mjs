@@ -289,6 +289,7 @@ export function installerDom(options = {}) {
       return cache.get(selecteur);
     },
     querySelectorAll(selecteur) { return body.querySelectorAll(selecteur); },
+    elementFromPoint() { return null; },
     addEventListener(type, handler, options) { NoeudStub.prototype.addEventListener.call(this, type, handler, options); },
     removeEventListener(type, handler) { NoeudStub.prototype.removeEventListener.call(this, type, handler); },
     dispatchEvent(evenement) { return NoeudStub.prototype.dispatchEvent.call(this, evenement); }

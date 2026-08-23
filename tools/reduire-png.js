@@ -9,6 +9,8 @@
 //           Les icones de type arrivent sur un fond peint qu'il faut
 //           effacer, sinon la carte porte un carre beige.
 // =====================================================================
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 const fs = require("fs");
 const zlib = require("zlib");
 

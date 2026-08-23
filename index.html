@@ -47,8 +47,8 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="stylesheet" href="./styles.css?v=20260822-piece-1" />
-    <link rel="stylesheet" href="./polish.css?v=20260819-plateau-1" />
-    <link rel="stylesheet" href="./carte-modele.css?v=20260818-gabarit-3" />
+    <link rel="stylesheet" href="./polish.css?v=20260823-visual-1" />
+    <link rel="stylesheet" href="./carte-modele.css?v=20260823-visual-1" />
     <link rel="stylesheet" href="./accueil.css?v=20260823-sauvegarde-2" />
     <link rel="stylesheet" href="./menu-jeu.css?v=20260823-sauvegarde-2" />
     <link rel="stylesheet" href="./plateau-mobile.css?v=20260823-sauvegarde-2" />
@@ -544,6 +544,33 @@
             </select>
           </label>
 
+          <section class="menu-settings" aria-labelledby="settings-title">
+            <div class="menu-settings-heading">
+              <span id="settings-title" class="menu-field-label">Ambiance et performances</span>
+              <small>Les réglages sont conservés sur cet appareil.</small>
+            </div>
+            <label class="menu-field">
+              <span class="menu-field-label">Effets visuels</span>
+              <select id="effect-quality">
+                <option value="low">Faibles</option>
+                <option value="normal">Normaux</option>
+                <option value="high">Élevés</option>
+              </select>
+            </label>
+            <label class="menu-toggle">
+              <input id="reduced-effects" type="checkbox" />
+              <span>Réduire les animations</span>
+            </label>
+            <label class="menu-field menu-field--range">
+              <span class="menu-field-label">Effets sonores</span>
+              <input id="sfx-volume" type="range" min="0" max="100" step="1" value="75" />
+            </label>
+            <label class="menu-field menu-field--range">
+              <span class="menu-field-label">Musique</span>
+              <input id="music-volume" type="range" min="0" max="100" step="1" value="32" />
+            </label>
+          </section>
+
           <div class="menu-players">
             <fieldset class="menu-player menu-player--one">
               <legend>Joueur 1</legend>
@@ -601,9 +628,12 @@
 
         <div id="menu-deck-summary" class="menu-deck-summary"></div>
         <p id="online-status" class="online-status" aria-live="polite"></p>
-        <button id="start-game" class="primary-button start-launch" type="button" disabled aria-busy="true">
-          Chargement...
-        </button>
+        <div class="start-actions">
+          <button id="resume-game" class="ghost-button" type="button" hidden>Reprendre la partie</button>
+          <button id="start-game" class="primary-button start-launch" type="button" disabled aria-busy="true">
+            Chargement...
+          </button>
+        </div>
       </section>
     </div>
 

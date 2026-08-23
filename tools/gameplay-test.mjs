@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  applyDamage,
   buffUnits,
   canPayCard,
   canTakeMainAction,
   canUnitAttack,
   determineWinner,
   drawFromDeck,
+  findStrongestCreature,
+  hasControlledSubtype,
   makeTurnStartKey,
   parasiteVengeanceDamage,
   partitionDeadUnits,
@@ -14,6 +17,7 @@ import {
   resolveCreatureCombat,
   selectHighestCostCards,
   tickDelayedReturns,
+  unitHasSubtype,
   unitHasKeyword,
   validateGameState
 } from "../engine-core.mjs";
@@ -199,6 +203,60 @@ test("deux créatures peuvent mourir simultanément", () => {
   assert.equal(result.targetDied, true);
   assert.equal(attacker.currentLife, 0);
   assert.equal(target.currentLife, 0);
+});
+
+test("les dégâts létaux passent sous zéro sans devenir une immunité", () => {
+  const cases = [
+    { life: 1, damage: 1, after: 0 },
+    { life: 1, damage: 5, after: -4 },
+    { life: 3, damage: 3, after: 0 },
+    { life: 3, damage: 4, after: -1 },
+    { life: 5, damage: 3, after: 2 }
+  ];
+  for (const scenario of cases) {
+    const target = makeUnit({ currentLife: scenario.life, maxLife: scenario.life });
+    const result = applyDamage(target, scenario.damage, { source: "test" });
+    assert.equal(result.status, "applied");
+    assert.equal(result.applied, scenario.damage);
+    assert.equal(target.currentLife, scenario.after);
+    assert.equal(result.lethal, scenario.after <= 0);
+  }
+});
+
+test("seule une véritable immunité prévient les dégâts", () => {
+  const immune = makeUnit({ currentLife: 2, keywords: ["Immunité"] });
+  const result = applyDamage(immune, 99, { source: "test" });
+  assert.equal(result.status, "immune");
+  assert.equal(result.applied, 0);
+  assert.equal(immune.currentLife, 2);
+
+  const missing = applyDamage(null, 3, { source: "test" });
+  assert.equal(missing.status, "invalid");
+  assert.notEqual(missing.status, "immune");
+});
+
+test("Robot antique est reconnu depuis les données structurées", () => {
+  const byKeyword = makeUnit({ uid: "robot-a", keywords: ["robot ANTIQUE"] });
+  const byType = makeUnit({ uid: "robot-b", keywords: [], type: "Créature - Robot antique Mage" });
+  const ordinary = makeUnit({ uid: "soldat", keywords: [], type: "Créature - Soldat" });
+  const side = makeSide();
+  side.board = [ordinary, byKeyword, byType];
+  assert.equal(unitHasSubtype(byKeyword, "Robot antique"), true);
+  assert.equal(unitHasSubtype(byType, "Robot antique"), true);
+  assert.equal(hasControlledSubtype(side, "Robot antique"), true);
+  assert.equal(hasControlledSubtype({ board: [ordinary] }, "Robot antique"), false);
+});
+
+test("la créature la plus puissante est choisie de façon déterministe", () => {
+  const units = [
+    makeUnit({ uid: "force-2", attack: 2, currentLife: 9 }),
+    makeUnit({ uid: "force-8-a", attack: 8, currentLife: 4 }),
+    makeUnit({ uid: "force-5", attack: 5, currentLife: 20 }),
+    makeUnit({ uid: "force-8-b", attack: 8, currentLife: 4 })
+  ];
+  assert.equal(findStrongestCreature(units)?.uid, "force-8-a");
+  units[1].currentLife = 0;
+  assert.equal(findStrongestCreature(units)?.uid, "force-8-b");
 });
 
 test("Contact mortel exige au moins un dégât et les statistiques négatives ne soignent pas", () => {

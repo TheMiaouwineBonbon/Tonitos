@@ -35,7 +35,7 @@ import {
   renommer,
   stockageDisponible
 } from "./comptes.js?v=20260823-sauvegarde-2";
-import { getAccount, getActiveAccountId, getGrade, getLevelProgress } from "./progression.js?v=20260726-1";
+import { getAccount, getActiveAccountId, getGrade, getLevelProgress } from "./progression.js?v=20260823-visual-1";
 import { GAME_VERSION } from "./version.mjs?v=20260823-ulgod-musique-1";
 import {
   applyPrefs,

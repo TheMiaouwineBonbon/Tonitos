@@ -2,6 +2,12 @@
 // Le dessin lui-meme vit dans carte-gabarit.mjs, partage avec le jeu : une
 // seule source de verite, sinon les cartes en partie et celles de la
 // Collection finiraient par diverger.
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import pathModule from "node:path";
+
+const require = createRequire(import.meta.url);
+const __dirname = pathModule.dirname(fileURLToPath(import.meta.url));
 const fs = require("fs");
 const path = require("path");
 
