@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b0705" />
     <!-- Version de cette page. Le script de fin de body la compare à
          `version.json` : c'est ce qui détecte un index.html périmé. -->
-    <meta name="spellaho-build" content="20260823-icone-2" />
+    <meta name="spellaho-build" content="20260823-icone-3" />
     <!-- GitHub Pages sert tout en `max-age=600`, index.html compris, et
          on ne peut pas y changer les en-têtes. Ces deux lignes demandent
          au navigateur de revalider le document à chaque visite : le HTML
@@ -27,7 +27,17 @@
          transparent utile : iOS remplace la transparence par du noir et
          applique lui-même le masque arrondi, si bien qu'une icône déjà
          arrondie et détourée ressort cernée de coins noirs. -->
-    <link rel="apple-touch-icon" sizes="180x180" href="./Images/Logo%20Jeu/Spellaho-icone-180.png" />
+    <!-- Chemin volontairement à la racine et SANS espace : un `%20` dans
+         l'URL d'une icône fait partie des motifs qui font silencieusement
+         renoncer Safari, qui retombe alors sur sa vignette à initiale.
+         `apple-touch-icon.png` est aussi le nom qu'iOS cherche de lui-même
+         quand il ne trouve aucune balise. -->
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="120x120" href="./apple-touch-icon-120.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
+    <link rel="apple-touch-icon-precomposed" href="./apple-touch-icon-precomposed.png" />
     <!-- Lancé depuis l'écran d'accueil, le jeu s'ouvre sans la barre de
          Safari : c'est 15 % de hauteur gagnés sur un téléphone, là où le
          plateau en manque le plus. -->
@@ -39,8 +49,8 @@
     <link rel="stylesheet" href="./styles.css?v=20260822-piece-1" />
     <link rel="stylesheet" href="./polish.css?v=20260819-plateau-1" />
     <link rel="stylesheet" href="./carte-modele.css?v=20260818-gabarit-3" />
-    <link rel="stylesheet" href="./accueil.css?v=20260823-icone-2" />
-    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-icone-2" />
+    <link rel="stylesheet" href="./accueil.css?v=20260823-icone-3" />
+    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-icone-3" />
   </head>
   <body data-mobile-view="board">
     <aside id="orientation-gate" class="orientation-gate" aria-labelledby="orientation-title">
@@ -853,9 +863,9 @@
          navigateur de garder en cache les 300 Ko de modules du jeu.
          Elles se bump à la main, une seule fois par livraison. -->
     <script type="module">
-      import("./accueil.js?v=20260823-parasites-1");
-      import("./game.js?v=20260823-parasites-1");
-      import("./menu-jeu.js?v=20260823-parasites-1");
+      import("./accueil.js?v=20260823-ulgod-1");
+      import("./game.js?v=20260823-ulgod-1");
+      import("./menu-jeu.js?v=20260823-ulgod-1");
     </script>
 
     <!-- =================================================================
