@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b0705" />
     <!-- Version de cette page. Le script de fin de body la compare à
          `version.json` : c'est ce qui détecte un index.html périmé. -->
-    <meta name="spellaho-build" content="20260823-plateau-4" />
+    <meta name="spellaho-build" content="20260823-compte-1" />
     <!-- GitHub Pages sert tout en `max-age=600`, index.html compris, et
          on ne peut pas y changer les en-têtes. Ces deux lignes demandent
          au navigateur de revalider le document à chaque visite : le HTML
@@ -49,9 +49,9 @@
     <link rel="stylesheet" href="./styles.css?v=20260822-piece-1" />
     <link rel="stylesheet" href="./polish.css?v=20260819-plateau-1" />
     <link rel="stylesheet" href="./carte-modele.css?v=20260818-gabarit-3" />
-    <link rel="stylesheet" href="./accueil.css?v=20260823-plateau-4" />
-    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-plateau-4" />
-    <link rel="stylesheet" href="./plateau-mobile.css?v=20260823-plateau-4" />
+    <link rel="stylesheet" href="./accueil.css?v=20260823-compte-1" />
+    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-compte-1" />
+    <link rel="stylesheet" href="./plateau-mobile.css?v=20260823-compte-1" />
   </head>
   <body data-mobile-view="board">
     <aside id="orientation-gate" class="orientation-gate" aria-labelledby="orientation-title">
@@ -183,7 +183,105 @@
 
             <div class="home-setup-actions">
               <button id="home-launch" class="home-launch" type="button">Lancer la partie</button>
-              <button id="home-advanced" class="home-button-soft" type="button">Profils, portraits et noms…</button>
+              <button id="home-compte-ouvrir" class="home-button-soft" type="button">Mon compte</button>
+              <button id="home-advanced" class="home-button-soft" type="button" hidden>Portraits et adversaire…</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Compte joueur : inscription, connexion, session. Remplace la
+             section « profil » de l'ancien formulaire de lancement. -->
+        <section class="home-panel" data-panel="compte" aria-labelledby="home-compte-title" hidden>
+          <header class="home-panel-head">
+            <button class="home-back" type="button" data-home-back>← Accueil</button>
+            <h2 id="home-compte-title">Mon compte</h2>
+            <p id="home-compte-sous-titre">Crée ton compte pour conserver ton XP, ton niveau et tes statistiques.</p>
+          </header>
+
+          <div class="home-compte">
+            <!-- Vue « déconnecté » : deux onglets, connexion et inscription -->
+            <div class="home-compte-invite" id="compte-invite">
+              <div class="home-compte-onglets" role="tablist" aria-label="Connexion ou inscription">
+                <button id="compte-onglet-connexion" class="home-compte-onglet" type="button" role="tab" aria-selected="true" aria-controls="compte-form-connexion">Connexion</button>
+                <button id="compte-onglet-inscription" class="home-compte-onglet" type="button" role="tab" aria-selected="false" aria-controls="compte-form-inscription">Inscription</button>
+              </div>
+
+              <form id="compte-form-connexion" class="home-compte-form" role="tabpanel" novalidate>
+                <label class="home-champ">
+                  <span>Adresse e-mail</span>
+                  <input id="compte-connexion-email" type="email" autocomplete="username" inputmode="email" required />
+                </label>
+                <label class="home-champ">
+                  <span>Mot de passe</span>
+                  <input id="compte-connexion-mdp" type="password" autocomplete="current-password" required />
+                </label>
+                <p id="compte-connexion-erreur" class="home-champ-erreur" role="alert" hidden></p>
+                <button class="home-launch home-compte-valider" type="submit">Se connecter</button>
+              </form>
+
+              <form id="compte-form-inscription" class="home-compte-form" role="tabpanel" novalidate hidden>
+                <label class="home-champ">
+                  <span>Identifiant</span>
+                  <input id="compte-inscription-id" type="text" maxlength="24" autocomplete="nickname" required />
+                  <small>Le nom affiché sur le tapis, 3 caractères minimum.</small>
+                </label>
+                <label class="home-champ">
+                  <span>Adresse e-mail</span>
+                  <input id="compte-inscription-email" type="email" autocomplete="username" inputmode="email" required />
+                </label>
+                <label class="home-champ">
+                  <span>Mot de passe</span>
+                  <input id="compte-inscription-mdp" type="password" autocomplete="new-password" required />
+                  <small>8 caractères minimum.</small>
+                </label>
+                <label class="home-champ">
+                  <span>Confirme le mot de passe</span>
+                  <input id="compte-inscription-mdp2" type="password" autocomplete="new-password" required />
+                </label>
+                <p id="compte-inscription-erreur" class="home-champ-erreur" role="alert" hidden></p>
+                <button class="home-launch home-compte-valider" type="submit">Créer mon compte</button>
+              </form>
+
+              <!-- Dit franchement ce que vaut ce compte. Un joueur a le droit
+                   de savoir que son mot de passe ne le protège de personne. -->
+              <p class="home-compte-avertissement">
+                <strong>Compte local.</strong> Spellaho n'a pas de serveur : ton compte reste
+                dans ce navigateur, sur cet appareil. Il ne te suivra pas ailleurs, et
+                quiconque utilise cet appareil y a accès. Ton mot de passe n'est jamais
+                conservé en clair, mais ne réutilise pas celui d'un autre service.
+              </p>
+
+              <button id="compte-sans-inscription" class="home-button-soft" type="button">
+                Jouer sans compte
+              </button>
+            </div>
+
+            <!-- Vue « connecté » -->
+            <div class="home-compte-connecte" id="compte-connecte" hidden>
+              <div class="home-compte-carte">
+                <img id="compte-grade" class="home-compte-grade" src="./Images/Grade/Niveau%20D%C3%A9butant.png" alt="" />
+                <div class="home-compte-identite">
+                  <strong id="compte-nom">Joueur</strong>
+                  <span id="compte-email"></span>
+                  <span id="compte-niveau" class="home-compte-niveau"></span>
+                  <span class="home-profile-xp"><i id="compte-xp" style="width:0%"></i></span>
+                </div>
+              </div>
+
+              <dl class="home-compte-stats" id="compte-stats"></dl>
+
+              <div class="home-compte-actions">
+                <label class="home-champ">
+                  <span>Changer d'identifiant</span>
+                  <input id="compte-renommer" type="text" maxlength="24" autocomplete="nickname" />
+                </label>
+                <button id="compte-renommer-valider" class="home-button-soft" type="button">Enregistrer</button>
+                <p id="compte-renommer-erreur" class="home-champ-erreur" role="alert" hidden></p>
+              </div>
+
+              <button id="compte-deconnexion" class="home-button-soft home-compte-deconnexion" type="button">
+                Se déconnecter
+              </button>
             </div>
           </div>
         </section>
@@ -870,9 +968,9 @@
          navigateur de garder en cache les 300 Ko de modules du jeu.
          Elles se bump à la main, une seule fois par livraison. -->
     <script type="module">
-      import("./accueil.js?v=20260823-ulgod-1");
-      import("./game.js?v=20260823-ulgod-1");
-      import("./menu-jeu.js?v=20260823-ulgod-1");
+      import("./accueil.js?v=20260823-compte-1");
+      import("./game.js?v=20260823-compte-1");
+      import("./menu-jeu.js?v=20260823-compte-1");
     </script>
 
     <!-- =================================================================

@@ -42,6 +42,18 @@
   display: none;
 }
 
+/* `hidden` veut dire masqué, sans exception. La règle du navigateur qui
+   l'applique vient de sa feuille par défaut : n'importe quelle règle
+   d'auteur portant un `display` la bat, fût-elle moins spécifique. C'est
+   ainsi que le bloc « Code du salon » restait affiché en mode solo — il
+   porte `.home-setup-block { display: grid }`. Plutôt que de répéter un
+   `[hidden]` derrière chaque composant, la garde est posée une fois pour
+   tout l'accueil. */
+.home [hidden],
+.home-curtain[hidden] {
+  display: none !important;
+}
+
 /* Le hub s'efface pendant qu'un panneau est ouvert, sans disparaître :
    la profondeur reste lisible et le retour paraît immédiat. */
 .home[data-section="hub"] .home-panels {
@@ -1953,5 +1965,274 @@
       opacity: 1;
       transform: translateX(min(13vw, calc((100vw - 100%) / 2 - 8px)));
     }
+  }
+}
+
+/* =====================================================================
+   Écran « Mon compte »
+   ---------------------------------------------------------------------
+   Inscription, connexion et session. Deux vues dans le même panneau ;
+   `accueil.js` bascule de l'une à l'autre.
+   ===================================================================== */
+
+.home-compte {
+  display: grid;
+  gap: clamp(12px, 2.2vh, 20px);
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+  align-content: start;
+}
+
+.home-compte-invite,
+.home-compte-connecte {
+  display: grid;
+  gap: clamp(12px, 2vh, 18px);
+}
+
+/* --- Onglets ---------------------------------------------------------- */
+
+.home-compte-onglets {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(255, 216, 133, 0.22);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.36);
+}
+
+.home-compte-onglet {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  color: var(--encre-douce);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.home-compte-onglet:hover {
+  color: var(--encre);
+}
+
+.home-compte-onglet[aria-selected="true"] {
+  background: linear-gradient(180deg, #eab24d, #a9691f);
+  color: #2a1607;
+  font-weight: 600;
+}
+
+/* --- Formulaires ------------------------------------------------------ */
+
+.home-compte-form {
+  display: grid;
+  gap: clamp(9px, 1.6vh, 14px);
+}
+
+.home-champ {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.home-champ > span {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--or-clair);
+}
+
+.home-champ input {
+  width: 100%;
+  /* 48 px : saisir un mot de passe au pouce ne doit jamais se rater. */
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid rgba(255, 216, 133, 0.3);
+  border-radius: 9px;
+  background: rgba(10, 7, 5, 0.86);
+  color: var(--encre);
+  font: inherit;
+  font-size: 15px;
+}
+
+.home-champ input:focus-visible {
+  outline: 2px solid var(--or-clair);
+  outline-offset: 1px;
+  border-color: var(--or-clair);
+}
+
+.home-champ small {
+  font-size: 11.5px;
+  color: var(--encre-douce);
+}
+
+.home-champ-erreur {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(226, 96, 60, 0.5);
+  border-radius: 8px;
+  background: rgba(120, 34, 20, 0.32);
+  color: #ffcdbd;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.home-compte-valider {
+  flex: none;
+  margin-top: 2px;
+  font-size: 17px;
+  min-height: 50px;
+}
+
+/* --- Avertissement ----------------------------------------------------
+   Volontairement sobre, mais lisible : le joueur doit pouvoir le lire
+   sans le chercher. */
+
+.home-compte-avertissement {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 216, 133, 0.24);
+  border-left: 3px solid var(--or);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--encre-douce);
+}
+
+.home-compte-avertissement strong {
+  color: var(--or-clair);
+}
+
+/* --- Vue connectée ---------------------------------------------------- */
+
+.home-compte-carte {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 17px;
+  border: 1px solid rgba(255, 216, 133, 0.3);
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(84, 52, 26, 0.85), rgba(15, 10, 7, 0.94));
+}
+
+.home-compte-grade {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(255, 190, 90, 0.4));
+}
+
+.home-compte-identite {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.home-compte-identite strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.home-compte-identite span {
+  font-size: 12.5px;
+  color: var(--encre-douce);
+  overflow-wrap: anywhere;
+}
+
+.home-compte-niveau {
+  color: var(--or-clair) !important;
+  font-weight: 600;
+}
+
+.home-compte-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.home-compte-stats > div {
+  padding: 10px 6px;
+  border: 1px solid rgba(255, 216, 133, 0.2);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.32);
+  text-align: center;
+}
+
+.home-compte-stats dt {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--encre-douce);
+}
+
+.home-compte-stats dd {
+  margin: 2px 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  color: var(--or-clair);
+}
+
+.home-compte-actions {
+  display: grid;
+  gap: 9px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 216, 133, 0.2);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.home-compte-deconnexion {
+  justify-self: stretch;
+  text-align: center;
+  border-color: rgba(226, 96, 60, 0.42);
+  color: #f0b0a0;
+}
+
+.home-compte-deconnexion:hover,
+.home-compte-deconnexion:focus-visible {
+  border-color: rgba(240, 140, 110, 0.8);
+  background: rgba(120, 34, 20, 0.35);
+}
+
+/* --- Téléphone --------------------------------------------------------- */
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .home-compte {
+    max-width: 620px;
+  }
+
+  .home-compte-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* L'erreur et le bouton tiennent la largeur : les couper en deux les
+     rendrait illisibles. */
+  .home-compte-form > .home-champ-erreur,
+  .home-compte-form > .home-compte-valider {
+    grid-column: 1 / -1;
+  }
+
+  .home-champ input {
+    min-height: 42px;
+    padding: 9px 12px;
+  }
+
+  .home-compte-avertissement {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-compte-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

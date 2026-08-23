@@ -14,15 +14,24 @@
 // Sans ce decouplage, le menu et le moteur finiraient par s'appeler l'un
 // l'autre et aucune des deux moities ne serait testable seule.
 // =====================================================================
-import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260823-plateau-4";
+import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260823-compte-1";
 import {
   DECKS,
   PLAYABLE_DECKS,
   getDeckComposition,
   isDeckPlayable
-} from "./decks.mjs?v=20260823-ulgod-1";
+} from "./decks.mjs?v=20260823-compte-1";
+import {
+  changerAvatar,
+  compteConnecte,
+  connecter,
+  deconnecter,
+  inscrire,
+  renommer,
+  stockageDisponible
+} from "./comptes.js?v=20260823-compte-1";
 import { getAccount, getActiveAccountId, getGrade, getLevelProgress } from "./progression.js?v=20260726-1";
-import { GAME_VERSION } from "./version.mjs?v=20260823-ulgod-1";
+import { GAME_VERSION } from "./version.mjs?v=20260823-compte-1";
 import {
   applyPrefs,
   effectiveAnimations,
@@ -37,9 +46,9 @@ import {
   setVolume,
   toggleFullscreen,
   VOLUME_BUSES
-} from "./reglages.js?v=20260823-plateau-4";
+} from "./reglages.js?v=20260823-compte-1";
 
-const SECTIONS = ["hub", "play", "decks", "collection", "rules", "settings", "credits"];
+const SECTIONS = ["hub", "play", "compte", "decks", "collection", "rules", "settings", "credits"];
 
 // Modes proposes par l'ecran « Nouvelle partie ». Les identifiants sont
 // exactement ceux qu'attend le `select` du formulaire de lancement : le
@@ -116,6 +125,7 @@ function demarrer() {
   construireDecks();
   construireModes();
   construireReglages();
+  brancherCompte();
   brancherEvenements();
   rafraichirProfil();
   montrerHub({ animer: true });
@@ -196,6 +206,7 @@ function allerA(section, { animer = true, silencieux = false } = {}) {
   }
   setPref("derniereSection", section);
   if (!silencieux) playUi(section === "hub" ? "ui.menuClose" : "ui.panel");
+  if (section === "compte") rafraichirCompte();
   if (section === "collection") ouvrirCollection();
   if (section === "credits") remplirCredits();
   // Chaque panneau reprend la lecture en haut, et le premier element
@@ -218,7 +229,7 @@ function brancherEvenements() {
   }
   el.play?.addEventListener("click", () => ouvrirPreparation());
   el.play?.addEventListener("pointerenter", () => playUi("ui.hover"));
-  el.profile?.addEventListener("click", () => ouvrirFormulaireComplet());
+  el.profile?.addEventListener("click", () => allerA("compte"));
   el.launch?.addEventListener("click", () => lancerLaPartie());
   el.advanced?.addEventListener("click", () => ouvrirFormulaireComplet());
   // Le mode peut aussi changer depuis le formulaire complet : l'écran de
@@ -435,6 +446,205 @@ function rafraichirProfil() {
   el.profileXp.style.width = `${progression.percent}%`;
   el.profileGrade.src = `./${encodeURI(grade.image)}`;
   el.profileGrade.alt = grade.name;
+}
+
+// =====================================================================
+// Panneau « Mon compte »
+// ---------------------------------------------------------------------
+// Deux vues dans le même panneau : invité (connexion / inscription) et
+// connecté (identité, statistiques, déconnexion). `comptes.js` détient la
+// logique ; ici on ne fait que la présenter et rendre compte des erreurs.
+// =====================================================================
+
+function capterCompte() {
+  el.compte = {
+    invite: document.querySelector("#compte-invite"),
+    connecte: document.querySelector("#compte-connecte"),
+    sousTitre: document.querySelector("#home-compte-sous-titre"),
+    ongletConnexion: document.querySelector("#compte-onglet-connexion"),
+    ongletInscription: document.querySelector("#compte-onglet-inscription"),
+    formConnexion: document.querySelector("#compte-form-connexion"),
+    formInscription: document.querySelector("#compte-form-inscription"),
+    erreurConnexion: document.querySelector("#compte-connexion-erreur"),
+    erreurInscription: document.querySelector("#compte-inscription-erreur"),
+    nom: document.querySelector("#compte-nom"),
+    email: document.querySelector("#compte-email"),
+    niveau: document.querySelector("#compte-niveau"),
+    xp: document.querySelector("#compte-xp"),
+    grade: document.querySelector("#compte-grade"),
+    stats: document.querySelector("#compte-stats"),
+    renommer: document.querySelector("#compte-renommer"),
+    erreurRenommer: document.querySelector("#compte-renommer-erreur")
+  };
+}
+
+function afficherErreur(noeud, message) {
+  if (!noeud) return;
+  noeud.textContent = message || "";
+  noeud.hidden = !message;
+}
+
+function choisirOnglet(onglet) {
+  const c = el.compte;
+  if (!c?.ongletConnexion) return;
+  const connexion = onglet !== "inscription";
+  c.ongletConnexion.setAttribute("aria-selected", String(connexion));
+  c.ongletInscription.setAttribute("aria-selected", String(!connexion));
+  c.formConnexion.hidden = !connexion;
+  c.formInscription.hidden = connexion;
+  afficherErreur(c.erreurConnexion, "");
+  afficherErreur(c.erreurInscription, "");
+  playUi("ui.click");
+}
+
+// Le bouton d'un formulaire annonce son travail : une dérivation PBKDF2
+// prend une fraction de seconde, assez pour qu'un clic sans retour donne
+// l'impression que rien ne s'est passé.
+async function pendantEnvoi(bouton, libelle, action) {
+  if (!bouton) return action();
+  const initial = bouton.textContent;
+  bouton.disabled = true;
+  bouton.textContent = libelle;
+  try {
+    return await action();
+  } finally {
+    bouton.disabled = false;
+    bouton.textContent = initial;
+  }
+}
+
+function rafraichirCompte() {
+  capterCompte();
+  const c = el.compte;
+  if (!c?.invite) return;
+
+  const session = compteConnecte();
+  c.invite.hidden = Boolean(session);
+  c.connecte.hidden = !session;
+
+  if (!session) {
+    if (c.sousTitre) {
+      c.sousTitre.textContent = stockageDisponible()
+        ? "Crée ton compte pour conserver ton XP, ton niveau et tes statistiques."
+        : "Navigation privée : aucun compte ne peut être conservé sur cet appareil.";
+    }
+    return;
+  }
+
+  const profil = session.profil;
+  const progression = getLevelProgress(profil.xp);
+  const grade = getGrade(progression.level);
+  if (c.sousTitre) c.sousTitre.textContent = "Ta progression est conservée sur cet appareil.";
+  c.nom.textContent = profil.name;
+  c.email.textContent = session.email;
+  c.niveau.textContent = `Niveau ${progression.level} · ${grade.name}`;
+  c.xp.style.width = `${progression.percent}%`;
+  c.grade.src = `./${encodeURI(grade.image)}`;
+  c.grade.alt = grade.name;
+  if (c.renommer) c.renommer.value = profil.name;
+
+  c.stats.innerHTML = [
+    ["Parties", profil.matches],
+    ["Victoires", profil.wins],
+    ["Défaites", profil.losses],
+    ["Égalités", profil.draws]
+  ].map(([nom, valeur]) => `<div><dt>${nom}</dt><dd>${valeur}</dd></div>`).join("");
+}
+
+function brancherCompte() {
+  capterCompte();
+  const c = el.compte;
+  if (!c?.formConnexion) return;
+
+  c.ongletConnexion?.addEventListener("click", () => choisirOnglet("connexion"));
+  c.ongletInscription?.addEventListener("click", () => choisirOnglet("inscription"));
+
+  c.formConnexion.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    afficherErreur(c.erreurConnexion, "");
+    const bouton = c.formConnexion.querySelector("[type=submit]");
+    const resultat = await pendantEnvoi(bouton, "Connexion…", () => connecter({
+      email: document.querySelector("#compte-connexion-email").value,
+      motDePasse: document.querySelector("#compte-connexion-mdp").value
+    }));
+    if (!resultat.ok) {
+      afficherErreur(c.erreurConnexion, resultat.erreur);
+      playUi("ui.reject");
+      return;
+    }
+    document.querySelector("#compte-connexion-mdp").value = "";
+    playUi("ui.panel");
+    apresChangementDeCompte();
+  });
+
+  c.formInscription.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    afficherErreur(c.erreurInscription, "");
+    const bouton = c.formInscription.querySelector("[type=submit]");
+    const resultat = await pendantEnvoi(bouton, "Création…", () => inscrire({
+      identifiant: document.querySelector("#compte-inscription-id").value,
+      email: document.querySelector("#compte-inscription-email").value,
+      motDePasse: document.querySelector("#compte-inscription-mdp").value,
+      confirmation: document.querySelector("#compte-inscription-mdp2").value,
+      // Le portrait retenu dans le formulaire de lancement sert de départ.
+      avatar: document.querySelector("#player-avatar-select")?.value || ""
+    }));
+    if (!resultat.ok) {
+      afficherErreur(c.erreurInscription, resultat.erreur);
+      document.querySelector(`#compte-inscription-${{
+        identifiant: "id", email: "email", motDePasse: "mdp", confirmation: "mdp2"
+      }[resultat.champ] || "id"}`)?.focus();
+      playUi("ui.reject");
+      return;
+    }
+    for (const champ of ["mdp", "mdp2"]) document.querySelector(`#compte-inscription-${champ}`).value = "";
+    playUi("ui.panel");
+    apresChangementDeCompte();
+  });
+
+  document.querySelector("#compte-deconnexion")?.addEventListener("click", () => {
+    deconnecter();
+    playUi("ui.menuClose");
+    choisirOnglet("connexion");
+    apresChangementDeCompte();
+  });
+
+  document.querySelector("#compte-renommer-valider")?.addEventListener("click", () => {
+    const resultat = renommer(c.renommer.value);
+    afficherErreur(c.erreurRenommer, resultat.ok ? "" : resultat.erreur);
+    if (!resultat.ok) { playUi("ui.reject"); return; }
+    playUi("ui.click");
+    apresChangementDeCompte();
+  });
+
+  document.querySelector("#compte-sans-inscription")?.addEventListener("click", () => {
+    playUi("ui.click");
+    allerA("play");
+  });
+
+  document.querySelector("#home-compte-ouvrir")?.addEventListener("click", () => allerA("compte"));
+}
+
+// Un changement de compte se répercute partout : la carte de profil du
+// hub, le nom porté sur le tapis, et le formulaire de lancement qui reste
+// la source du nom joué.
+function apresChangementDeCompte() {
+  const session = compteConnecte();
+  const nom = session?.profil?.name || "";
+  const champNom = document.querySelector("#player-name-input");
+  if (champNom && nom) {
+    champNom.value = nom;
+    champNom.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  // Le portrait choisi au compte suit le joueur sur le tapis.
+  const avatar = session?.profil?.avatar;
+  const selectAvatar = document.querySelector("#player-avatar-select");
+  if (avatar && selectAvatar && [...selectAvatar.options].some((o) => o.value === avatar)) {
+    selectAvatar.value = avatar;
+    selectAvatar.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  rafraichirCompte();
+  rafraichirProfil();
 }
 
 // =====================================================================

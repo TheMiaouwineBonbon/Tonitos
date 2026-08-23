@@ -188,6 +188,12 @@
   display: none;
 }
 
+/* Même garde que pour l'accueil : la règle `[hidden]` du navigateur perd
+   contre toute règle d'auteur portant un `display`. */
+.game-menu [hidden] {
+  display: none !important;
+}
+
 /* La table reste visible derrière : assombrie et floutée, jamais
    effacée. Le joueur doit voir qu'il est en pause, pas ailleurs. */
 .game-menu-backdrop {

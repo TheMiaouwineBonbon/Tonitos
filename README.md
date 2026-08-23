@@ -20,6 +20,9 @@ petit serveur statique et l'API du salon multijoueur.
   et en ombres, donc aucune cible tactile ne bouge.
 - `collection.js` : navigateur de cartes partagé par l'accueil et le menu en
   partie — grille, filtres, recherche et aperçu plein écran.
+- `comptes.js` : inscription, connexion et session. Détient les identifiants
+  (identifiant public, e-mail, empreinte du mot de passe) et se raccorde à
+  `progression.js` par le même `id`.
 - `reglages.js` : préférences persistées (volumes, animations, qualité, plein
   écran, deck retenu, dernière section visitée).
 - `version.mjs` : clés de cache partagées et numéro de version affiché.
@@ -126,6 +129,30 @@ Depuis la vue **Jouer** de l'accueil (nom du jeu : **Spellaho**) :
 
 Chaque joueur choisit son **nom**, son **portrait/avatar** (affiché dans la zone
 Commandant du tapis, sans activer les règles Commander) et son **deck** bicolore.
+
+## Comptes
+
+L'accueil ouvre un écran **Mon compte** : inscription (identifiant, e-mail, mot
+de passe) ou connexion. Il a remplacé la section « profil » de l'ancien
+formulaire de lancement.
+
+**Ce que ce système est, et ce qu'il n'est pas.** Spellaho est un site statique :
+il n'a aucun serveur pour vérifier une identité. Les comptes vivent donc dans le
+navigateur de l'appareil, et nulle part ailleurs — un compte ne suit pas le
+joueur sur un autre téléphone, et quiconque utilise l'appareil y a accès. Ce
+n'est pas une protection, c'est une commodité, et l'écran le dit au joueur en
+toutes lettres.
+
+Le mot de passe est tout de même dérivé par **PBKDF2-SHA256, 210 000 itérations,
+avec un sel propre à chaque compte**, et n'est jamais conservé en clair. Non pas
+pour protéger la partie, mais parce que les joueurs réutilisent leurs mots de
+passe ailleurs : un mot de passe lisible dans un stockage local est un mot de
+passe divulgué. La connexion fait le même travail que le compte existe ou non,
+et rend le même message — annoncer « cette adresse est inconnue » reviendrait à
+confirmer qui possède un compte sur l'appareil.
+
+Le jour où un vrai serveur existera, seules `inscrire()` et `connecter()`
+changeront : le reste du jeu ne connaît que l'`id` du compte actif.
 
 ## Profils et progression
 
