@@ -1515,7 +1515,7 @@
     "abilityName": "Mur de chitine",
     "abilityText": "Défenseur et portée : il protège ton héros et peut intercepter les créatures avec le vol.",
     "flavor": "La ruche ne ferme jamais les yeux.",
-    "image": "Images/Gardien parasite.png",
+    "image": "Images/Gardien parasite.jpg",
     "palette": {
       "primary": "#4f6832",
       "secondary": "#b9d275",
@@ -1547,7 +1547,7 @@
     "abilityName": "Charge infectée",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, inflige 1 blessure à la créature adverse la plus faible.",
     "flavor": "Sa rage sert enfin quelque chose de plus ancien que la guerre.",
-    "image": "Images/Orc contaminé.PNG",
+    "image": "Images/Orc contaminé.jpg",
     "palette": {
       "primary": "#587038",
       "secondary": "#c2d87b",
@@ -1580,7 +1580,7 @@
     "abilityName": "Éclosion funèbre",
     "abilityText": "Quand cette créature meurt, une Parasite Larve 1/1 éclot de sa dépouille et prend sa place.",
     "flavor": "Pour la ruche, la mort n'est qu'une porte ouverte.",
-    "image": "Images/Zombie parasité.PNG",
+    "image": "Images/Zombie parasité.jpg",
     "palette": {
       "primary": "#536c35",
       "secondary": "#bfd67a",
@@ -1613,7 +1613,7 @@
     "abilityName": "Ponte souveraine",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, elle fait éclore jusqu'à deux Parasite Larve 1/1.",
     "flavor": "Sous ses racines, la vengeance apprend à respirer.",
-    "image": "Images/Reine Parasite.PNG",
+    "image": "Images/Reine Parasite.jpg",
     "palette": {
       "primary": "#405a2c",
       "secondary": "#a9c967",
@@ -2712,7 +2712,7 @@
     "abilityName": "Course contaminée",
     "abilityText": "Célérité : il attaque dès son arrivée, sans attendre un tour.",
     "flavor": "Il garde la vitesse du renard. Le reste appartient à la ruche.",
-    "image": "Images/Parasite Renard.png",
+    "image": "Images/Parasite Renard.jpg",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",

@@ -17,7 +17,7 @@
 //     c'est exactement le genre de reprise qui laisse des tours
 //     fantomes derriere elle.
 // =====================================================================
-import { monterCollection, urlSvg } from "./collection.js?v=20260823-menu-4";
+import { monterCollection, urlSvg } from "./collection.js?v=20260823-menu-13";
 import {
   fullscreenAvailable,
   getPref,
@@ -28,7 +28,7 @@ import {
   setVolume,
   toggleFullscreen,
   VOLUME_BUSES
-} from "./reglages.js?v=20260823-menu-4";
+} from "./reglages.js?v=20260823-menu-13";
 
 // Niveaux empiles du menu. L'ordre compte : `Echap` et « Retour »
 // depilent toujours le dernier entre.
@@ -139,7 +139,7 @@ function appliquerPile() {
     el.zoom.hidden = courant !== "zoom";
     // La source est liberee quand l'apercu se ferme : une carte plein
     // ecran reste sinon decodee en memoire pour rien.
-    if (courant !== "zoom") el.zoomImg?.removeAttribute("src");
+    if (courant !== "zoom") el.zoomImg?.removeAttribute("data");
   }
   if (ouvert) {
     const vue = el.vues.find((v) => v.dataset.vue === courant);
@@ -184,8 +184,8 @@ function ouvrirZoom(carte) {
   if (!el.zoom || !el.zoomImg) return;
   // Même URL que la vignette : le SVG est déjà dans le cache du
   // navigateur, l'agrandissement est instantané et ne retélécharge rien.
-  el.zoomImg.src = urlSvg(carte);
-  el.zoomImg.alt = carte.name;
+  el.zoomImg.data = urlSvg(carte);
+  el.zoomImg.setAttribute("aria-label", carte.name);
   el.zoomLegende.textContent = [carte.name, carte.subtitle].filter(Boolean).join(" — ");
   playUi("ui.panel");
   empiler("zoom");

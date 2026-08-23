@@ -14,10 +14,15 @@
 // Sans ce decouplage, le menu et le moteur finiraient par s'appeler l'un
 // l'autre et aucune des deux moities ne serait testable seule.
 // =====================================================================
-import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260822-menu-1";
-import { DECKS, getDeckComposition } from "./decks.mjs?v=20260822-envoye-1";
+import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260823-menu-13";
+import {
+  DECKS,
+  PLAYABLE_DECKS,
+  getDeckComposition,
+  isDeckPlayable
+} from "./decks.mjs?v=20260823-parasites-1";
 import { getAccount, getActiveAccountId, getGrade, getLevelProgress } from "./progression.js?v=20260726-1";
-import { GAME_VERSION } from "./version.mjs?v=20260822-menu-1";
+import { GAME_VERSION } from "./version.mjs?v=20260823-parasites-1";
 import {
   applyPrefs,
   effectiveAnimations,
@@ -32,7 +37,7 @@ import {
   setVolume,
   toggleFullscreen,
   VOLUME_BUSES
-} from "./reglages.js?v=20260822-menu-1";
+} from "./reglages.js?v=20260823-menu-13";
 
 const SECTIONS = ["hub", "play", "decks", "collection", "rules", "settings", "credits"];
 
@@ -349,7 +354,7 @@ function rafraichirPreparation() {
 
 function rendreDeckDePreparation() {
   if (!el.setupDeck) return;
-  const deck = DECKS.find((d) => d.id === deckActif()) || DECKS[0];
+  const deck = PLAYABLE_DECKS.find((d) => d.id === deckActif()) || PLAYABLE_DECKS[0];
   if (!deck) return;
   const pastilles = deck.colors
     .map((couleur) => `<span class="home-deck-color" style="--teinte:${TEINTES[couleur] || "#999"}" title="${echapper(couleur)}"></span>`)
@@ -439,18 +444,25 @@ function rafraichirProfil() {
 function deckActif() {
   // Le `select` du formulaire reste la source de verite du deck joue :
   // le hub l'affiche et le modifie, il ne tient pas un second etat.
-  return el.playerDeckSelect?.value || getPref("deckJoueur") || DECKS[0]?.id || "";
+  const selected = el.playerDeckSelect?.value;
+  if (isDeckPlayable(selected)) return selected;
+  const memorise = getPref("deckJoueur");
+  return isDeckPlayable(memorise) ? memorise : PLAYABLE_DECKS[0]?.id || "";
 }
 
 function construireDecks() {
   if (!el.deckGrid) return;
-  if (el.deckHint) el.deckHint.textContent = `${DECKS.length} decks disponibles`;
+  if (el.deckHint) {
+    const verrouilles = DECKS.length - PLAYABLE_DECKS.length;
+    el.deckHint.textContent = `${PLAYABLE_DECKS.length} decks jouables · ${verrouilles} à remanier`;
+  }
   el.deckGrid.replaceChildren(...DECKS.map(carteDeDeck));
   // Un deck memorise a la session precedente est reapplique au formulaire
   // des que celui-ci existe.
   const memorise = getPref("deckJoueur");
   if (memorise && el.playerDeckSelect) {
-    const existe = [...el.playerDeckSelect.options].some((option) => option.value === memorise);
+    const existe = isDeckPlayable(memorise)
+      && [...el.playerDeckSelect.options].some((option) => option.value === memorise && !option.disabled);
     if (existe) el.playerDeckSelect.value = memorise;
   }
   marquerDeckActif();
@@ -459,6 +471,8 @@ function construireDecks() {
 function carteDeDeck(deck) {
   const article = document.createElement("article");
   article.className = "home-deck";
+  const jouable = isDeckPlayable(deck);
+  article.classList.toggle("is-locked", !jouable);
   article.dataset.deck = deck.id;
   article.style.setProperty("--deck-a", teinteSombre(deck.colors[0]));
 
@@ -471,9 +485,10 @@ function carteDeDeck(deck) {
     <p class="home-deck-pair">${echapper(deck.colors.join(" / "))}</p>
     <h3>${echapper(deck.shortName)}</h3>
     <p class="home-deck-theme">${echapper(majuscule(deck.theme))}</p>
+    ${jouable ? "" : '<span class="home-deck-lock">À remanier</span>'}
     <ul class="home-deck-stats" data-stats></ul>
     <div class="home-deck-actions">
-      <button class="home-deck-pick" type="button" data-pick>Sélectionner</button>
+      <button class="home-deck-pick" type="button" data-pick ${jouable ? "" : "disabled"}>${jouable ? "Sélectionner" : "Deck verrouillé"}</button>
       <button class="home-deck-view" type="button" data-view>Voir les cartes</button>
     </div>
   `;
@@ -490,19 +505,22 @@ function carteDeDeck(deck) {
     ].map(([nom, valeur]) => `<li>${nom} <strong>${valeur}</strong></li>`).join("");
   }).catch(() => {});
 
-  article.querySelector("[data-pick]").addEventListener("click", () => choisirDeck(deck.id));
-  article.querySelector("[data-view]").addEventListener("click", () => {
-    // La collection filtree sur les deux couleurs du deck : le joueur voit
-    // de quoi il dispose sans quitter l'accueil.
-    filtres.familles = new Set(deck.colors);
-    filtres.types = new Set();
-    if (el.collectionSearch) el.collectionSearch.value = "";
+  if (jouable) article.querySelector("[data-pick]").addEventListener("click", () => choisirDeck(deck.id));
+  article.querySelector("[data-view]").addEventListener("click", async () => {
+    playUi("ui.click");
+    // La collection filtrée sur les deux couleurs du deck : le joueur voit
+    // de quoi il dispose sans quitter l'accueil. Les filtres appartiennent
+    // au navigateur de cartes, qui doit d'abord être construit — sinon
+    // l'appel porterait dans le vide et le panneau s'ouvrirait tel quel.
+    await ouvrirCollection();
+    collection?.appliquerFiltres({ familles: deck.colors });
     allerA("collection");
   });
   return article;
 }
 
 function choisirDeck(id) {
+  if (!isDeckPlayable(id)) return;
   if (el.playerDeckSelect) {
     el.playerDeckSelect.value = id;
     // `game.js` recalcule son resume de menu sur cet evenement : sans lui,
@@ -517,12 +535,13 @@ function choisirDeck(id) {
 function marquerDeckActif() {
   const actif = deckActif();
   for (const article of el.deckGrid?.children || []) {
-    const estActif = article.dataset.deck === actif;
+    const jouable = isDeckPlayable(article.dataset.deck);
+    const estActif = jouable && article.dataset.deck === actif;
     article.classList.toggle("is-selected", estActif);
     const bouton = article.querySelector("[data-pick]");
     if (bouton) {
-      bouton.disabled = estActif;
-      bouton.textContent = estActif ? "Deck sélectionné" : "Sélectionner";
+      bouton.disabled = !jouable || estActif;
+      bouton.textContent = !jouable ? "Deck verrouillé" : estActif ? "Deck sélectionné" : "Sélectionner";
     }
     let badge = article.querySelector(".home-deck-badge");
     if (estActif && !badge) {
@@ -569,8 +588,8 @@ async function ouvrirCollection() {
 
 function ouvrirZoom(carte) {
   if (!el.zoom) return;
-  el.zoomImg.src = urlSvg(carte);
-  el.zoomImg.alt = carte.name;
+  el.zoomImg.data = urlSvg(carte);
+  el.zoomImg.setAttribute("aria-label", carte.name);
   el.zoomCaption.textContent = [carte.name, carte.subtitle].filter(Boolean).join(" — ");
   el.zoom.hidden = false;
   playUi("ui.panel");
@@ -581,7 +600,7 @@ function fermerZoom() {
   el.zoom.hidden = true;
   // La source est liberee : une carte affichee reste sinon en memoire
   // decodee alors qu'elle n'est plus visible.
-  el.zoomImg.removeAttribute("src");
+  el.zoomImg.removeAttribute("data");
 }
 
 // =====================================================================

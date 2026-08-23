@@ -1,9 +1,9 @@
 // =====================================================================
 // Spellaho - Construction des decks
 // ---------------------------------------------------------------------
-// Module pur : ni DOM ni etat global. Trois decks ont une liste ecrite a la
-// main ; les autres sont construits ici, a partir du catalogue et de la paire
-// de couleurs.
+// Module pur : ni DOM ni etat global. Quatre decks finalises ont une liste
+// ecrite a la main ; les prototypes restants sont visibles, mais verrouilles
+// jusqu'a leur refonte.
 //
 // Le constructeur automatique souffrait de deux defauts qui se cumulaient :
 //   - il departageait les cartes de meme cout par ORDRE ALPHABETIQUE, ce qui
@@ -118,24 +118,55 @@ export const DECKS = [
   },
   {
     id: "bleu-vert",
-    name: "Bleu / Vert - Marées Sauvages",
-    shortName: "Marées Sauvages",
+    name: "Bleu / Vert - Vengeance de la Ruche",
+    shortName: "Vengeance de la Ruche",
     colors: ["Bleu", "Vert"],
-    theme: "pioche, gel et grosses créatures"
+    theme: "parasites de Rena, éclosions et contrôle des marées",
+    deckList: {
+      lands: [
+        { id: "entree-ruche", copies: 4 },
+        { id: "nid-ruche", copies: 4 },
+        { id: "temple-antique-naturel", copies: 4 },
+        { id: "temple-antique-mers", copies: 4 },
+        { id: "ile-marees", copies: 4 },
+        { id: "oceania-cite-sous-marine", copies: 4 }
+      ],
+      creatures: [
+        { id: "parasite-larve", copies: 3 },
+        { id: "parasite-renard", copies: 4 },
+        { id: "zombie-parasite", copies: 4 },
+        { id: "chevalier-parasite", copies: 3 },
+        { id: "orc-contamine", copies: 2 },
+        { id: "gardien-parasite", copies: 2 },
+        { id: "hero-rena", copies: 1 },
+        { id: "reine-parasite", copies: 1 },
+        { id: "parasite", copies: 1 },
+        { id: "rena", copies: 1, allowDivine: true }
+      ],
+      spells: [
+        { id: "sceptre-rena", copies: 4 },
+        { id: "amour-rena", copies: 3 },
+        { id: "passe-naturel", copies: 3 },
+        { id: "terrible-decouverte", copies: 2 },
+        { id: "sommeil-menacant", copies: 2 }
+      ]
+    }
   },
   {
     id: "noir-blanc",
     name: "Noir / Blanc - Jugement des Ombres",
     shortName: "Jugement des Ombres",
     colors: ["Noir", "Blanc"],
-    theme: "contrôle, lien de vie et troupes tenaces"
+    theme: "contrôle, lien de vie et troupes tenaces",
+    playable: false
   },
   {
     id: "rouge-bleu",
     name: "Rouge / Bleu - Tempête de Braise",
     shortName: "Tempête de Braise",
     colors: ["Rouge", "Bleu"],
-    theme: "tempo, dégâts directs et pioche"
+    theme: "tempo, dégâts directs et pioche",
+    playable: false
   },
   {
     id: "blanc-bleu",
@@ -175,6 +206,20 @@ export const DECKS = [
 
 export function getDeckSpec(id) {
   return DECKS.find((deck) => deck.id === id) || DECKS[0];
+}
+
+export function isDeckPlayable(deckOrId) {
+  const deck = typeof deckOrId === "string"
+    ? DECKS.find((candidate) => candidate.id === deckOrId)
+    : deckOrId;
+  return Boolean(deck && deck.playable !== false && deck.deckList);
+}
+
+export const PLAYABLE_DECKS = DECKS.filter(isDeckPlayable);
+
+export function getPlayableDeckSpec(id) {
+  const requested = DECKS.find((deck) => deck.id === id);
+  return isDeckPlayable(requested) ? requested : PLAYABLE_DECKS[0];
 }
 
 export function cardFitsDeckColors(card, colors) {

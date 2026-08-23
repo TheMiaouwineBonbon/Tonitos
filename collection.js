@@ -85,6 +85,22 @@ async function toutesLesCartes() {
   return cartesAplaties;
 }
 
+// Chargement paresseux des vignettes. Un seul observateur pour toute la
+// page, partage par les deux navigateurs de cartes : chaque `<object>`
+// ne recoit sa source qu'a l'approche de l'ecran, puis n'est plus suivi.
+const observateur = "IntersectionObserver" in globalThis
+  ? new IntersectionObserver((entrees, obs) => {
+      for (const entree of entrees) {
+        if (!entree.isIntersecting) continue;
+        const noeud = entree.target;
+        obs.unobserve(noeud);
+        if (noeud.dataset.src && !noeud.data) noeud.data = noeud.dataset.src;
+      }
+    }, { rootMargin: "300px" })
+  // Sans observateur, tout part d'un coup : le rendu reste correct, seul
+  // le confort de chargement se perd.
+  : { observe: (noeud) => { if (noeud.dataset.src) noeud.data = noeud.dataset.src; }, unobserve() {} };
+
 // Meme convention de nom que la page Cartes et que le generateur.
 export function urlSvg(carte) {
   const fichier = `${carte.name}.svg`.replace(/[<>:"/\\|?*]/g, "-");
@@ -149,22 +165,26 @@ export function monterCollection({ grille, recherche, familles, types, compteur,
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "home-card";
-    const image = document.createElement("img");
-    // Chargement paresseux natif : sur 200 cartes, seule la portion
-    // visible part sur le reseau, et le navigateur decode hors du fil
-    // principal. Aucun observateur a gerer, aucune fuite possible.
-    image.loading = "lazy";
-    image.decoding = "async";
-    image.src = urlSvg(carte);
-    image.alt = carte.name;
-    // `draggable=false` : sans lui, un appui maintenu sur une vignette
-    // demarre le glisser natif de l'image au lieu de faire defiler la
-    // grille au doigt.
-    image.draggable = false;
+    // `<object>` et non `<img>` : les SVG generes referencent leur
+    // illustration, leurs medaillons et leur icone d'element par chemin
+    // relatif. Un SVG charge dans un `<img>` est rendu en mode isole et
+    // le navigateur y bloque toute ressource externe — on n'obtenait que
+    // le cadre, sans dessin. La page Cartes utilise deja `<object>` pour
+    // cette raison ; c'est le seul moyen d'afficher la vraie carte.
+    const objet = document.createElement("object");
+    objet.type = "image/svg+xml";
+    objet.tabIndex = -1;
+    objet.setAttribute("role", "img");
+    objet.setAttribute("aria-label", `Carte ${carte.name}`);
+    // La source n'est posee qu'a l'approche de l'ecran : 200 documents SVG
+    // charges d'un coup bloqueraient l'ouverture de la collection.
+    // L'observation, elle, attend l'insertion dans le document — voir
+    // `rendre()`.
+    objet.dataset.src = urlSvg(carte);
     const nom = document.createElement("span");
     nom.className = "home-card-name";
     nom.textContent = carte.name;
-    bouton.append(image, nom);
+    bouton.append(objet, nom);
     bouton.addEventListener("click", () => surClicCarte?.(carte));
     return bouton;
   }
@@ -179,6 +199,10 @@ export function monterCollection({ grille, recherche, familles, types, compteur,
     }
     const liste = filtrees();
     grille.replaceChildren(...liste.map(vignette));
+    // L'observation vient APRES l'insertion : un `IntersectionObserver` ne
+    // rapporte rien sur un noeud encore detache du document, et aucune
+    // vignette ne recevait sa source — la grille restait vide.
+    for (const objet of grille.querySelectorAll("object[data-src]")) observateur.observe(objet);
     if (vide) vide.hidden = liste.length > 0;
     if (compteur) {
       compteur.textContent = liste.length === cartes.length

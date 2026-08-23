@@ -22,9 +22,13 @@ import {
   DECK_LANDS,
   DECK_SIZE,
   MAX_NONLAND_COPIES,
+  PLAYABLE_DECKS,
   buildDeck,
   cardFitsDeckColors,
-  deckPrintList
+  deckPrintList,
+  getDeckSpec,
+  getPlayableDeckSpec,
+  isDeckPlayable
 } from "../decks.mjs";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -130,4 +134,40 @@ test("toutes les cartes retenues respectent l identite du deck", () => {
       );
     }
   }
+});
+
+test("le deck Parasites de Rena respecte sa composition definitive", () => {
+  const spec = getDeckSpec("bleu-vert");
+  const deck = buildDeck(spec, catalogue);
+  const ids = exemplaires(deck);
+  const landIds = new Set(catalogue.lands.map((card) => card.id));
+  const spellIds = new Set(catalogue.spells.map((card) => card.id));
+
+  assert.equal(deck.filter((card) => landIds.has(card.id)).length, 24);
+  assert.equal(deck.filter((card) => spellIds.has(card.id)).length, 14);
+  assert.equal(deck.filter((card) => !landIds.has(card.id) && !spellIds.has(card.id)).length, 22);
+  assert.equal(ids.get("rena"), 1);
+  assert.equal(ids.get("reine-parasite"), 1);
+  assert.equal(ids.get("parasite"), 1);
+  for (const id of [
+    "parasite-larve",
+    "parasite-renard",
+    "zombie-parasite",
+    "chevalier-parasite",
+    "orc-contamine",
+    "gardien-parasite"
+  ]) {
+    assert.ok(ids.get(id) >= 2, `${id} doit former le coeur de la ruche`);
+  }
+});
+
+test("seuls les decks remanies peuvent etre lances", () => {
+  assert.deepEqual(
+    PLAYABLE_DECKS.map((deck) => deck.id),
+    ["blanc-vert", "rouge-noir", "bleu-vert", "blanc-bleu"]
+  );
+  assert.equal(isDeckPlayable("noir-blanc"), false);
+  assert.equal(isDeckPlayable("rouge-bleu"), false);
+  assert.equal(getPlayableDeckSpec("noir-blanc").id, "blanc-vert");
+  assert.equal(getPlayableDeckSpec("identifiant-inconnu").id, "blanc-vert");
 });

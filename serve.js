@@ -151,6 +151,20 @@ async function handleApi(req, res, url) {
       }
     }
 
+    // Un salon garde l'etat de sa derniere partie pour qu'une coupure
+    // reseau puisse la reprendre. Mais si la place est attribuee a
+    // QUELQU'UN D'AUTRE, ou si le joueur revient avec un autre deck, cet
+    // etat decrit une affiche qui n'existe plus : le rejoignant heritait
+    // alors de la table precedente, decks compris. Seule une vraie
+    // reconnexion — meme joueur, meme deck — a le droit de la reprendre.
+    const occupantPrecedent = room.players[slot];
+    const nouvelOccupant = !occupantPrecedent || occupantPrecedent.id !== profile.id;
+    const deckChange = Boolean(occupantPrecedent) && occupantPrecedent.deckId !== profile.deckId;
+    if (nouvelOccupant || deckChange) {
+      room.state = null;
+      room.version = 0;
+    }
+
     room.players[slot] = { ...profile, slot, lastSeen: Date.now() };
     room.updatedAt = Date.now();
 

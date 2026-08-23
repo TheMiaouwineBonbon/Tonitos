@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#080b13" />
     <!-- Version de cette page. Le script de fin de body la compare à
          `version.json` : c'est ce qui détecte un index.html périmé. -->
-    <meta name="spellaho-build" content="20260823-menu-4" />
+    <meta name="spellaho-build" content="20260823-menu-13" />
     <!-- GitHub Pages sert tout en `max-age=600`, index.html compris, et
          on ne peut pas y changer les en-têtes. Ces deux lignes demandent
          au navigateur de revalider le document à chaque visite : le HTML
@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="./polish.css?v=20260819-plateau-1" />
     <link rel="stylesheet" href="./carte-modele.css?v=20260818-gabarit-3" />
     <link rel="stylesheet" href="./accueil.css?v=20260823-parasites-1" />
-    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-menu-4" />
+    <link rel="stylesheet" href="./menu-jeu.css?v=20260823-menu-13" />
   </head>
   <body data-mobile-view="board">
     <aside id="orientation-gate" class="orientation-gate" aria-labelledby="orientation-title">
@@ -324,7 +324,7 @@
       <div id="home-card-zoom" class="home-card-zoom" hidden>
         <button class="home-card-zoom-backdrop" type="button" aria-label="Fermer l'aperçu"></button>
         <figure class="home-card-zoom-frame">
-          <img id="home-card-zoom-img" src="" alt="" />
+          <object id="home-card-zoom-img" type="image/svg+xml" role="img" aria-label=""></object>
           <figcaption id="home-card-zoom-caption"></figcaption>
         </figure>
       </div>
@@ -762,7 +762,7 @@
         <button class="game-menu-zoom-backdrop" type="button" data-fermer-niveau aria-label="Fermer l'aperçu"></button>
         <figure class="game-menu-zoom-frame">
           <button class="game-menu-zoom-close" type="button" data-action="retour" aria-label="Fermer l'aperçu">×</button>
-          <img id="game-menu-zoom-img" src="" alt="" />
+          <object id="game-menu-zoom-img" type="image/svg+xml" role="img" aria-label=""></object>
           <figcaption id="game-menu-zoom-caption"></figcaption>
         </figure>
       </div>
@@ -839,7 +839,7 @@
     <script type="module">
       import("./accueil.js?v=20260823-parasites-1");
       import("./game.js?v=20260823-parasites-1");
-      import("./menu-jeu.js?v=20260823-menu-4");
+      import("./menu-jeu.js?v=20260823-parasites-1");
     </script>
 
     <!-- =================================================================

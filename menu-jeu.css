@@ -77,11 +77,25 @@
 @media (max-width: 960px) and (max-height: 560px) {
   .game-menu-trigger {
     position: fixed;
-    top: max(6px, env(safe-area-inset-top));
-    right: max(6px, env(safe-area-inset-right));
-    z-index: 180;
+    /* Posé À CHEVAL sur le liseré supérieur du tapis adverse — la barre
+       dorée qui court en haut de l'écran. Ce liseré tombe à 8 % de la
+       hauteur ; on remonte le bouton d'un demi-diamètre pour le centrer
+       dessus plutôt que de le poser en dessous. */
+    top: calc(9% - 22px);
+    left: 72.5%;
+    right: auto;
+    /* Au-dessus de tout le contenu de jeu. 180 ne suffisait pas : une
+       carte glissée monte elle aussi à 180 et gagnait par l'ordre du
+       document, et une créature qui charge passe à 200 !important — le
+       bouton disparaissait derrière le plateau au pire moment. `.app-shell`
+       porte `z-index: 1`, donc cette valeur reste confinée : elle ne peut
+       pas doubler le menu (400) ni l'accueil (300), qui sont ses frères. */
+    z-index: 350;
+    width: 44px;
     min-width: 44px;
-    padding: 10px 12px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
     background: linear-gradient(160deg, rgba(86, 54, 28, 0.96), rgba(14, 9, 6, 0.97));
   }
 
@@ -112,6 +126,16 @@
     overflow: visible;
     border: none;
     background: none;
+    /* Décisif : un `backdrop-filter` fait de l'élément un BLOC CONTENANT
+       pour ses descendants en `position: fixed`. Le bouton du menu se
+       retrouvait ancré dans une barre de 28 px de haut — ses pourcentages
+       se calculaient sur elle, et son `z-index` restait prisonnier de
+       cette couche, ce qui le faisait passer derrière le plateau. Sur une
+       barre de hauteur nulle, ce flou ne rend de toute façon rien. */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    filter: none;
+    transform: none;
   }
 
   .topbar-brand,
@@ -492,11 +516,18 @@
   animation: gm-zoom 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
 
-.game-menu-zoom-frame img {
-  /* La carte prend presque toute la hauteur disponible sans jamais
-     sortir de l'écran, et garde son rapport 63 × 88. */
-  max-width: min(88vw, 66vh);
+/* La carte prend presque toute la hauteur disponible sans jamais sortir
+   de l'écran, et garde son rapport 63 × 88. Un `<object>` n'a aucune
+   taille intrinsèque — contrairement à une image, il ne se déduit pas de
+   son contenu : sans dimensions explicites il tomberait à 300 × 150. */
+.game-menu-zoom-frame img,
+.game-menu-zoom-frame object {
+  width: min(88vw, 66vh);
+  height: min(80vh, calc(88vw * 88 / 63));
+  max-width: 88vw;
   max-height: 80vh;
+  aspect-ratio: 63 / 88;
+  border: none;
   border-radius: 12px;
   filter: drop-shadow(0 24px 60px rgba(0, 0, 0, 0.85));
 }

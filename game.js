@@ -9,7 +9,7 @@ import {
   setActiveAccountId,
   updateAccount
 } from "./progression.js?v=20260726-1";
-import { sound, music } from "./audio.js?v=20260817-musique-2";
+import { sound, music } from "./audio.js?v=20260823-menu-13";
 import {
   buffUnits,
   canPayCard,
@@ -36,7 +36,7 @@ import {
   unitHasKeyword,
   untappedLandsForCard,
   validateGameState
-} from "./engine-core.mjs?v=20260821-mort-1";
+} from "./engine-core.mjs?v=20260823-menu-13";
 import { debugCheckpoint, debugEvent, installDebugApi } from "./game-debug.mjs?v=20260819-debug-2";
 import {
   DECKS,
@@ -48,10 +48,11 @@ import {
   buildExtraCards,
   cardFitsDeckColors,
   getDeckComposition as composerDeck,
-  getDeckSpec
-} from "./decks.mjs?v=20260822-metamorphose-1";
+  getPlayableDeckSpec,
+  isDeckPlayable
+} from "./decks.mjs?v=20260823-parasites-1";
 import { cardSvg, ZONE_ART, RAYON_CARTE, G as GRILLE_CARTE } from "./carte-gabarit.mjs?v=20260820-couts-1";
-import { DATA_VERSION } from "./version.mjs?v=20260822-menu-1";
+import { DATA_VERSION } from "./version.mjs?v=20260823-parasites-1";
 
 const COLORS = ["Blanc", "Bleu", "Noir", "Rouge", "Vert"];
 const PHASES = {
@@ -361,9 +362,11 @@ function bindEvents() {
   els.endTurn?.addEventListener("click", advancePhase);
   els.attackHero?.addEventListener("click", attackHero);
   // Le commandant qui défend est cliquable, quel que soit le camp contrôlé.
-  for (const [sideName, hero] of [["player", els.playerHero], ["enemy", els.enemyHero]]) {
+  for (const [position, hero] of [["player", els.playerHero], ["enemy", els.enemyHero]]) {
     hero?.querySelector(".mat-zone--commander")?.addEventListener("click", () => {
-      if (state.selectedAttackerId && getDefendingSide()?.side === sideName) attackHero();
+      // Le camp visé est celui qui occupe cette place, pas celui qui porte
+      // ce nom dans l état : en ligne les deux peuvent différer.
+      if (state.selectedAttackerId && getDefendingSide()?.side === sideAlaPosition(position)) attackHero();
     });
   }
   els.clearLog?.addEventListener("click", () => {
@@ -396,8 +399,10 @@ function bindEvents() {
 
   for (const button of document.querySelectorAll("[data-pile]")) {
     button.addEventListener("click", () => {
-      const [sideName, zone] = button.dataset.pile.split(":");
-      openPileViewer(sideName, zone);
+      // Le bouton nomme une place sur la table ; on ouvre la pile du camp
+      // qui l occupe.
+      const [position, zone] = button.dataset.pile.split(":");
+      openPileViewer(sideAlaPosition(position), zone);
     });
   }
   if (els.pileModalClose) els.pileModalClose.addEventListener("click", closePileViewer);
@@ -506,12 +511,13 @@ function populateDeckMenu() {
     for (const deck of DECKS) {
       const option = document.createElement("option");
       option.value = deck.id;
-      option.textContent = deck.name;
+      option.disabled = !isDeckPlayable(deck);
+      option.textContent = `${deck.name}${option.disabled ? " - À remanier" : ""}`;
       select.append(option);
     }
   }
-  if (els.playerDeckSelect) els.playerDeckSelect.value = state.playerDeckId;
-  if (els.enemyDeckSelect) els.enemyDeckSelect.value = state.enemyDeckId;
+  if (els.playerDeckSelect) els.playerDeckSelect.value = getPlayableDeckSpec(state.playerDeckId).id;
+  if (els.enemyDeckSelect) els.enemyDeckSelect.value = getPlayableDeckSpec(state.enemyDeckId).id;
   updateMenuSummary();
 }
 
@@ -778,8 +784,8 @@ async function startGameFromMenu() {
 
 function updateMenuSummary() {
   if (!els.modeSelect || !els.playerDeckSelect || !els.enemyDeckSelect || !els.menuDeckSummary) return;
-  const playerDeck = getDeckSpec(els.playerDeckSelect.value);
-  const enemyDeck = getDeckSpec(els.enemyDeckSelect.value);
+  const playerDeck = getPlayableDeckSpec(els.playerDeckSelect.value);
+  const enemyDeck = getPlayableDeckSpec(els.enemyDeckSelect.value);
   const mode = els.modeSelect.value;
   const enemyLabel = mode === "pvp" || mode === "online" ? "Joueur 2" : "Adversaire IA";
   const isOnline = mode === "online";
@@ -853,11 +859,13 @@ function newGame(config = {}) {
   // Nouvelle partie ou retour au menu : aucun ciblage ne doit survivre.
   clearAttackPreview();
   state.mode = config.mode || state.mode || "pve";
-  state.playerDeckId = config.playerDeckId || state.playerDeckId || "blanc-vert";
-  state.enemyDeckId = config.enemyDeckId || state.enemyDeckId || "rouge-noir";
+  const playerDeckSpec = getPlayableDeckSpec(config.playerDeckId || state.playerDeckId || "blanc-vert");
+  const enemyDeckSpec = getPlayableDeckSpec(config.enemyDeckId || state.enemyDeckId || "rouge-noir");
+  state.playerDeckId = playerDeckSpec.id;
+  state.enemyDeckId = enemyDeckSpec.id;
   if (!config.preserveNetwork && state.mode !== "online") stopOnlineSync();
-  state.player = createSide("player", getDeckSpec(state.playerDeckId), config.playerProfile);
-  state.enemy = createSide("enemy", getDeckSpec(state.enemyDeckId), config.enemyProfile);
+  state.player = createSide("player", playerDeckSpec, config.playerProfile);
+  state.enemy = createSide("enemy", enemyDeckSpec, config.enemyProfile);
   state.selectedBlockerId = null;
   state.selectedAttackerId = null;
   state.currentTurn = "player";
@@ -953,6 +961,17 @@ async function joinServerRoom(code) {
   state.network.pending = false;
   state.network.failures = 0;
   sessionStorage.setItem(PLAYER_ID_KEY, payload.playerId);
+
+  // Rejoindre un salon, c'est repartir de SA table. Si le salon n'a aucune
+  // partie — parce qu'il est neuf, ou parce que notre arrivée avec un autre
+  // deck vient de le remettre à zéro — alors la manche qu'on gardait encore
+  // en mémoire n'a plus cours. Sans cet abandon, `handleOnlineRoom` la
+  // voyait « en cours », se contentait d'y recoller les deux pseudos, et le
+  // nouveau choix de decks était ignoré.
+  if (!payload.room?.state) {
+    state.started = false;
+    state.network.version = 0;
+  }
 
   startOnlinePolling();
   handleOnlineRoom(payload.room);
@@ -1254,7 +1273,30 @@ function handleOnlineRoom(room) {
   // le joueur 2 attendait indéfiniment une partie qui n'était jamais servie.
   const partieEnLigneEnCours = state.started && state.mode === "online";
 
-  if (room.state && (!partieEnLigneEnCours || room.version > state.network.version)) {
+  // Le salon a été remis à zéro : quelqu'un d'autre a pris cette place, ou
+  // un joueur est revenu avec un autre deck. La partie qu'on tient encore
+  // décrit une affiche qui n'existe plus. Sans cette sortie, notre client
+  // la republiait dès le sondage suivant et la nouvelle sélection de decks
+  // était perdue — chacun repartait avec le deck de la manche précédente.
+  const salonRemisAZero = !room.state && Number(room.version) === 0 && state.network.version > 0;
+  if (partieEnLigneEnCours && salonRemisAZero) {
+    debugEvent("ONLINE_ROOM_RESET", { code: state.network.code, matchId: state.matchId });
+    state.started = false;
+    state.network.version = 0;
+    state.network.dirty = false;
+    gameplayPaused = true;
+    clearGameTimers();
+    if (state.network.slot === "player") startOnlineGameFromRoom(room);
+    else setOnlineStatus("Nouveaux decks choisis. Préparation de la partie par le joueur 1...");
+    return;
+  }
+
+  // Une manche portant un autre identifiant s'impose quelle que soit sa
+  // version : après une remise à zéro, le compteur du salon repart de 1
+  // alors que le nôtre peut être bien plus haut, et la comparaison de
+  // versions seule aurait refusé la partie toute neuve.
+  const autreManche = Boolean(room.state?.matchId) && room.state.matchId !== state.matchId;
+  if (room.state && (!partieEnLigneEnCours || room.version > state.network.version || autreManche)) {
     applyOnlineState(room.state, room.version, room);
     return;
   }
@@ -1586,6 +1628,41 @@ function isLocalOnlineController() {
   if (state.mode !== "online") return true;
   if (!state.network.slot) return false;
   return state.network.slot === state.currentTurn;
+}
+
+// =====================================================================
+// Orientation de la table
+// ---------------------------------------------------------------------
+// Le camp que ce navigateur contrôle occupe TOUJOURS le bas de l'écran,
+// et l'autre le haut. En solo et en local, le camp du bas est `player`.
+// En ligne, le salon attribue les places : le joueur qui reçoit le slot
+// `enemy` se voyait jusqu'ici en haut, avec les cartes de son adversaire
+// en bas — chacun jouait la table de l'autre.
+//
+// L'état de partie, lui, ne change jamais : `player` et `enemy` gardent
+// leur sens pour les règles et pour le réseau. Seule la traduction vers
+// les nœuds de l'écran connaît la perspective, et elle est ici.
+// =====================================================================
+
+function sideDuBas() {
+  return state.mode === "online" && state.network.slot === "enemy" ? "enemy" : "player";
+}
+
+function sideDuHaut() {
+  return sideDuBas() === "player" ? "enemy" : "player";
+}
+
+// Position à l'écran d'un camp logique : « player » = en bas, « enemy » =
+// en haut. C'est le seul traducteur ; tous les sélecteurs DOM nommés par
+// camp passent par lui.
+function positionDe(sideName) {
+  return sideName === sideDuBas() ? "player" : "enemy";
+}
+
+// Réciproque : quel camp logique occupe cette position à l'écran. Sert aux
+// commandes de l'interface, qui désignent un emplacement, pas un camp.
+function sideAlaPosition(position) {
+  return position === "player" ? sideDuBas() : sideDuHaut();
 }
 
 // La composition vient de decks.mjs, partagee avec la page d impression :
@@ -3369,12 +3446,12 @@ function attackHero() {
 let isAnimating = false;
 
 function boardCardNode(uid, sideName) {
-  const container = sideName === "player" ? els.playerBoard : els.enemyBoard;
+  const container = positionDe(sideName) === "player" ? els.playerBoard : els.enemyBoard;
   return container?.querySelector(`.game-card[data-uid="${cssAttr(uid)}"]`) || null;
 }
 
 function commanderNode(sideName) {
-  return document.querySelector(`.${sideName}-mat .mat-zone--commander`);
+  return document.querySelector(`.${positionDe(sideName)}-mat .mat-zone--commander`);
 }
 
 function playLunge(attackerNode, targetRect, done) {
@@ -3404,7 +3481,7 @@ function playLunge(attackerNode, targetRect, done) {
 
 function flashImpact(sideName) {
   sound.play("attack.impact");
-  const mat = document.querySelector(`.${sideName}-mat`);
+  const mat = document.querySelector(`.${positionDe(sideName)}-mat`);
   if (!mat) return;
   mat.classList.remove("is-hit-shake");
   void mat.offsetWidth;
@@ -4098,25 +4175,30 @@ function render() {
   grantUnlockedInvocations(state.player);
   grantUnlockedInvocations(state.enemy);
   const handSide = getVisibleHandSide();
-  els.playerName.textContent = sideDisplayName("player");
-  els.enemyName.textContent = sideDisplayName("enemy");
-  els.playerCaption.textContent = `${state.player.deckSpec.shortName} - ${state.player.deckSpec.theme}.`;
-  els.enemyCaption.textContent = `${state.enemy.deckSpec.shortName} - ${state.enemy.deckSpec.theme}.`;
-  els.playerHero.style.setProperty("--hero-avatar", cssUrl(state.player.profile?.avatar));
-  els.enemyHero.style.setProperty("--hero-avatar", cssUrl(state.enemy.profile?.avatar));
-  els.playerLife.textContent = Math.max(0, state.player.life);
-  els.enemyLife.textContent = Math.max(0, state.enemy.life);
-  els.playerEnergy.textContent = describeManaPool(state.player);
-  els.enemyEnergy.textContent = describeManaPool(state.enemy);
-  els.playerDeck.textContent = state.player.deck.length;
-  els.enemyDeck.textContent = state.enemy.deck.length;
-  els.playerGraveyard.textContent = state.player.graveyard.length;
-  els.enemyGraveyard.textContent = state.enemy.graveyard.length;
-  els.playerExile.textContent = state.player.exile.length;
-  els.enemyExile.textContent = state.enemy.exile.length;
+  // `bas` est le camp que ce navigateur contrôle, `haut` celui d'en face.
+  // Les nœuds `els.player*` sont ceux du bas de l'écran et `els.enemy*`
+  // ceux du haut : ils désignent une place, jamais un camp.
+  const bas = getSide(sideDuBas());
+  const haut = getSide(sideDuHaut());
+  els.playerName.textContent = sideDisplayName(bas.side);
+  els.enemyName.textContent = sideDisplayName(haut.side);
+  els.playerCaption.textContent = `${bas.deckSpec.shortName} - ${bas.deckSpec.theme}.`;
+  els.enemyCaption.textContent = `${haut.deckSpec.shortName} - ${haut.deckSpec.theme}.`;
+  els.playerHero.style.setProperty("--hero-avatar", cssUrl(bas.profile?.avatar));
+  els.enemyHero.style.setProperty("--hero-avatar", cssUrl(haut.profile?.avatar));
+  els.playerLife.textContent = Math.max(0, bas.life);
+  els.enemyLife.textContent = Math.max(0, haut.life);
+  els.playerEnergy.textContent = describeManaPool(bas);
+  els.enemyEnergy.textContent = describeManaPool(haut);
+  els.playerDeck.textContent = bas.deck.length;
+  els.enemyDeck.textContent = haut.deck.length;
+  els.playerGraveyard.textContent = bas.graveyard.length;
+  els.enemyGraveyard.textContent = haut.graveyard.length;
+  els.playerExile.textContent = bas.exile.length;
+  els.enemyExile.textContent = haut.exile.length;
   renderPilePreviews();
-  els.playerLandsCount.textContent = state.player.lands.length;
-  els.enemyLandsCount.textContent = state.enemy.lands.length;
+  els.playerLandsCount.textContent = bas.lands.length;
+  els.enemyLandsCount.textContent = haut.lands.length;
   els.handTitle.textContent = `Main - ${sideDisplayName(handSide.side)}`;
   els.handCount.textContent = `${handSide.hand.length} carte${handSide.hand.length > 1 ? "s" : ""}`;
   const nextTurnLabel = phaseLabel();
@@ -4135,11 +4217,14 @@ function render() {
 
   updateButtons();
   renderHand();
-  renderLands(els.playerLands, state.player.lands, "player");
-  renderLands(els.enemyLands, state.enemy.lands, "enemy");
+  // Chaque conteneur reçoit le camp qui occupe sa place à l'écran, et
+  // continue de recevoir le nom logique de ce camp : le glisser-déposer et
+  // le ciblage raisonnent en `player`/`enemy`, jamais en haut/bas.
+  renderLands(els.playerLands, bas.lands, bas.side);
+  renderLands(els.enemyLands, haut.lands, haut.side);
   renderEnemyHand();
-  renderBoard(els.playerBoard, state.player.board, "player");
-  renderBoard(els.enemyBoard, state.enemy.board, "enemy");
+  renderBoard(els.playerBoard, bas.board, bas.side);
+  renderBoard(els.enemyBoard, haut.board, haut.side);
   renderLog();
   updateGameOver();
   if (state.network.dirty) {
@@ -4150,8 +4235,10 @@ function render() {
 
 function renderPilePreviews() {
   for (const zone of document.querySelectorAll("[data-pile]")) {
-    const [sideName, pileName] = zone.dataset.pile.split(":");
-    const pile = state[sideName]?.[pileName] || [];
+    // `data-pile` est écrit dans le HTML : il nomme une PLACE sur la table
+    // (« player » = tapis du bas), pas un camp de la partie.
+    const [position, pileName] = zone.dataset.pile.split(":");
+    const pile = state[sideAlaPosition(position)]?.[pileName] || [];
     const card = pile.at(-1);
     const preview = zone.querySelector(".pile-card-mini");
     const art = preview?.querySelector(".pile-card-mini-art");
@@ -4341,7 +4428,9 @@ function isPlayableFromHand(side, card) {
 // pour que l'éventail reste lisible sur un écran de téléphone.
 function renderEnemyHand() {
   if (!els.enemyHand) return;
-  const foe = state.enemy;
+  // L'éventail de dos appartient au camp affiché en haut, pas au camp
+  // nommé `enemy` : en ligne, ce sont deux choses différentes.
+  const foe = getSide(sideDuHaut());
   const total = foe?.hand?.length || 0;
   const affichees = Math.min(total, 7);
   // On ne compte que les dos : le badge de surplus ne doit pas fausser
@@ -5755,7 +5844,7 @@ function clearCinematicEffects() {
 }
 
 function matZone(sideName, zoneName) {
-  return document.querySelector(`.${sideName}-mat .mat-zone--${zoneName}`);
+  return document.querySelector(`.${positionDe(sideName)}-mat .mat-zone--${zoneName}`);
 }
 
 function validEffectRect(node) {

@@ -1,7 +1,7 @@
 // Le coût et la production affichés dans la fiche viennent du moteur, pas
 // d'une lecture directe des données : la Collection dit donc exactement ce
 // que le jeu applique.
-import { describeLandProduction, describeManaCost } from "./engine-core.mjs?v=20260821-mort-1";
+import { describeLandProduction, describeManaCost } from "./engine-core.mjs?v=20260823-menu-2";
 
 // Les jetons ferment la liste : ils ne font pas partie des cartes du
 // set - ils ont leur propre numerotation - mais il faut pouvoir les
@@ -62,7 +62,7 @@ const elements = {
 };
 
 const svgCards = new WeakMap();
-const SVG_ASSET_VERSION = "20260822-metamorphose-1";
+const SVG_ASSET_VERSION = "20260823-parasites-1";
 
 const svgObserver = "IntersectionObserver" in window
   ? new IntersectionObserver((entries) => {
