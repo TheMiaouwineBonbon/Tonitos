@@ -503,7 +503,7 @@ async function main() {
   );
   check(
     "Bande centrale structurée sur la même grille que les terrains",
-    polishStyles.includes("grid-template-columns:\n      var(--centerband-button-width)") &&
+    /grid-template-columns:\s*var\(--centerband-button-width\)/.test(polishStyles) &&
       polishStyles.includes("grid-column: 1;") &&
       polishStyles.includes("grid-column: 2;") &&
       polishStyles.includes("grid-column: 3;") &&
