@@ -26,7 +26,7 @@
 // se remarque immédiatement.
 
 import { PALETTE, makeRandom, teint
-} from "./histoire-art.mjs?v=20260824-aetheria-5";
+} from "./histoire-art.mjs?v=20260824-aetheria-6";
 
 // Direction du soleil, partagée avec le reste du décor.
 export const SOLEIL = Object.freeze({ x: -1, y: -1 });

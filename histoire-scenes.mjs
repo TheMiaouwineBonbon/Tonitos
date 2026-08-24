@@ -24,20 +24,20 @@ import {
   drawTavernWall, drawTavernCeiling, drawTavernFloor, drawFireplace, drawTavernBar,
   drawBarrel, drawTavernTable, drawCandle, drawTavernWindow,
   drawCastle, drawCastleWall, drawVillage,
-} from "./histoire-art.mjs?v=20260824-aetheria-5";
+} from "./histoire-art.mjs?v=20260824-aetheria-6";
 import {
   drawVillageScene, drawAcademyScene, drawPalaceScene, drawHouse, drawTree, drawWell, bois,
   drawOak, drawPine, drawBush, drawCloud, drawTinyPerson, drawCart, drawFence,
-} from "./histoire-lieux.mjs?v=20260824-aetheria-5";
+} from "./histoire-lieux.mjs?v=20260824-aetheria-6";
 import {
   ditherFill, makeRandom, spriteWidth, spriteHeight
-} from "./histoire-art.mjs?v=20260824-aetheria-5";
-import { drawSky } from "./histoire-ciel.mjs?v=20260824-aetheria-5";
+} from "./histoire-art.mjs?v=20260824-aetheria-6";
+import { drawSky } from "./histoire-ciel.mjs?v=20260824-aetheria-6";
 import {
   PALETTES, ton, relief, estomper
-} from "./histoire-palettes.mjs?v=20260824-aetheria-5";
-import { getStoryImage } from "./histoire-assets.mjs?v=20260824-aetheria-5";
-import { drawText, mesurerTexte } from "./histoire-fonte.mjs?v=20260824-aetheria-5";
+} from "./histoire-palettes.mjs?v=20260824-aetheria-6";
+import { getStoryImage } from "./histoire-assets.mjs?v=20260824-aetheria-6";
+import { drawText, mesurerTexte } from "./histoire-fonte.mjs?v=20260824-aetheria-6";
 import {
   MONSTRES, HEROS, CHATEAU, TAVERNE, LIVRE, DECK, CHOPE,
   DIEU_SILHOUETTE, MAIN_DIVINE, OEIL_DIVIN, FIGURANT, SOLDAT_AZUR, SOLDAT_CARMIN,
@@ -47,10 +47,10 @@ import {
   CLIENT_DOS, CLIENT_PROFIL, CLIENT_FACE, DYKLANNE_ASSIS, TAVERNIER, ENFANT,
   ETUDIANT_BLEU, ETUDIANT_VIOLET, PROFESSEUR,
   NOBLE_ROUGE, NOBLE_BLEU, GARDE_ROYAL
-} from "./histoire-sprites.mjs?v=20260824-aetheria-5";
-import { HEROS_AETHERIA, DUREE_PLAN_HEROS } from "./histoire-heros.mjs?v=20260824-aetheria-5";
-import { DIEUX_AETHERIA, DIEUX_PAR_ID } from "./histoire-dieux.mjs?v=20260824-aetheria-5";
-import { Monde, COUCHES } from "./histoire-monde.mjs?v=20260824-aetheria-5";
+} from "./histoire-sprites.mjs?v=20260824-aetheria-6";
+import { HEROS_AETHERIA, DUREE_PLAN_HEROS } from "./histoire-heros.mjs?v=20260824-aetheria-6";
+import { DIEUX_AETHERIA, DIEUX_PAR_ID } from "./histoire-dieux.mjs?v=20260824-aetheria-6";
+import { Monde, COUCHES } from "./histoire-monde.mjs?v=20260824-aetheria-6";
 
 // --- Petites fonctions de rythme -----------------------------------------
 // Un fondu qui commence à `debut` et dure `duree`, borné à [0, 1].

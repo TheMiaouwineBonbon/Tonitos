@@ -1,7 +1,7 @@
 // Le coût et la production affichés dans la fiche viennent du moteur, pas
 // d'une lecture directe des données : la Collection dit donc exactement ce
 // que le jeu applique.
-import { describeLandProduction, describeManaCost } from "./engine-core.mjs?v=20260824-aetheria-5";
+import { describeLandProduction, describeManaCost } from "./engine-core.mjs?v=20260824-aetheria-6";
 
 // Les jetons ferment la liste : ils ne font pas partie des cartes du
 // set - ils ont leur propre numerotation - mais il faut pouvoir les

@@ -18,7 +18,7 @@
 // le bois a un grain, l'or a un point de lumière. Un aplat unique lit toujours
 // comme un placeholder, quelle que soit la justesse de la forme.
 
-import { PALETTE, makeRandom, drawSprite, teint } from "./histoire-art.mjs?v=20260824-aetheria-5";
+import { PALETTE, makeRandom, drawSprite, teint } from "./histoire-art.mjs?v=20260824-aetheria-6";
 
 // --- Outils de matière ----------------------------------------------------
 

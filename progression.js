@@ -1,3 +1,5 @@
+import { identifiantUnique } from "./identifiant.mjs?v=20260824-aetheria-6";
+
 const ACCOUNT_STORAGE_KEY = "spellaho-accounts-v1";
 const ACTIVE_ACCOUNT_KEY = "spellaho-active-account-v1";
 const MAX_LEVEL = 50;
@@ -27,7 +29,7 @@ function normalizeAccount(account = {}) {
   const xp = Math.max(0, Number(account.xp) || 0);
   const progression = getLevelProgress(xp);
   return {
-    id: String(account.id || crypto.randomUUID()),
+    id: String(account.id || identifiantUnique()),
     name: String(account.name || "Joueur").trim().slice(0, 24) || "Joueur",
     avatar: String(account.avatar || ""),
     xp,
@@ -105,7 +107,7 @@ export function setActiveAccountId(id) {
 
 export function createAccount({ name, avatar }) {
   const account = normalizeAccount({
-    id: crypto.randomUUID(),
+    id: identifiantUnique(),
     name,
     avatar,
     createdAt: Date.now(),

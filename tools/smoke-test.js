@@ -97,7 +97,7 @@ function verifierClesDeCache() {
   // pages (`src=` / `href=`), et les feuilles de style autant que les scripts.
   // Le troisième groupe capture la clé ENTIÈRE, suffixe compris. Le contrôle
   // d'unicité ne comparait que la date : deux imports d'un même module écrits
-  // `?v=20260824-aetheria-5` et `?v=20260824-aetheria-5` passaient sans un
+  // `?v=20260824-aetheria-6` et `?v=20260824-aetheria-6` passaient sans un
   // mot, alors que le navigateur les traite comme deux URL distinctes et
   // charge bel et bien deux copies du module.
   const motif = /["'`](\.{1,2}\/[A-Za-z0-9_.-]+\.(?:m?js|css))\?v=((\d{8})[^"'`]*)["'`]/g;
@@ -138,6 +138,58 @@ function verifierClesDeCache() {
       cles.size > 1 ? `clés trouvées : ${[...cles].join(", ")}` : ""
     );
   }
+}
+
+// --- Contexte non sécurisé -------------------------------------------------
+
+// LE DÉFAUT QUE CE CONTRÔLE PROTÈGE. `crypto.randomUUID` n'est exposé que dans
+// un contexte sécurisé : HTTPS, ou `localhost`. Une page servie en clair sur
+// une adresse de réseau local — `http://192.168.1.22:4173`, celle qu'on tape
+// forcément depuis un téléphone — n'en est pas un, et la méthode vaut
+// `undefined`.
+//
+// Le jeu l'appelait une vingtaine de fois, dont dans `normalizeAccount`, qui
+// tourne au tout premier écran. Sur la machine de développement, qui ouvre le
+// jeu sur `localhost`, rien ne se voyait ; sur le téléphone, le jeu mourait
+// avant d'afficher quoi que ce soit. Ce n'était ni iOS ni Safari : n'importe
+// quel appareil atteignant le serveur par son IP tombait dessus.
+function verifierContexteNonSecurise() {
+  const racine = path.join(__dirname, "..");
+  const fichiers = fs
+    .readdirSync(racine)
+    .filter((f) => /\.(m?js)$/.test(f) && f !== "serve.js");
+  const fautifs = [];
+  for (const fichier of fichiers) {
+    const source = fs.readFileSync(path.join(racine, fichier), "utf8");
+    // `identifiant.mjs` est le seul endroit autorisé à toucher `randomUUID` :
+    // c'est lui qui teste la disponibilité et fournit le repli.
+    if (source.includes("crypto.randomUUID") && fichier !== "identifiant.mjs") {
+      fautifs.push(`${fichier} → crypto.randomUUID (passer par identifiantUnique())`);
+    }
+    // `crypto.subtle` reste permis — on ne remplace pas PBKDF2 par un calcul
+    // maison — mais uniquement DERRIÈRE un test de disponibilité, afin que
+    // l'écran explique la situation au lieu de lever un TypeError.
+    if (source.includes("crypto.subtle") && !source.includes("chiffrementDisponible")) {
+      fautifs.push(`${fichier} → crypto.subtle sans garde (voir chiffrementDisponible)`);
+    }
+  }
+  check(
+    "aucun module du navigateur n'appelle une API de contexte sécurisé sans garde",
+    fautifs.length === 0,
+    `${fautifs.join(", ")} — ces API valent \`undefined\` hors HTTPS et hors ` +
+      `localhost, donc sur tout téléphone qui atteint le serveur par son ` +
+      `adresse IP.`
+  );
+
+  // Le repli doit produire un vrai UUID v4, sinon les identifiants de partie et
+  // de compte cessent d'être comparables d'un appareil à l'autre.
+  const source = fs.readFileSync(path.join(racine, "identifiant.mjs"), "utf8");
+  check(
+    "identifiant.mjs prévoit un repli sans contexte sécurisé",
+    source.includes("getRandomValues"),
+    "le repli doit s'appuyer sur crypto.getRandomValues, qui reste disponible " +
+      "hors contexte sécurisé"
+  );
 }
 
 // Les classes posées sur `<body>` sont des ÉTATS ; les classes de CSS sont
@@ -362,6 +414,7 @@ function verifierIntegrationHistoire() {
 async function main() {
   verifierClesDeCache();
   verifierVersionPubliee();
+  verifierContexteNonSecurise();
   verifierClassesDuBody();
   verifierPlacementAccueilPaysage();
   verifierCascadeResponsive();

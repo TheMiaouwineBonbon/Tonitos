@@ -25,7 +25,7 @@
 // L'interface le dit au joueur, en toutes lettres. Le jour ou un vrai
 // serveur existera, seules `inscrire()` et `connecter()` changeront.
 // =====================================================================
-import { createAccount, getAccount, loadAccounts, setActiveAccountId, updateAccount } from "./progression.js?v=20260824-aetheria-5";
+import { createAccount, getAccount, loadAccounts, setActiveAccountId, updateAccount } from "./progression.js?v=20260824-aetheria-6";
 
 const STORAGE_KEY = "spellaho-comptes";
 const SCHEMA_VERSION = 1;
@@ -44,7 +44,8 @@ export const ERREURS = {
   motDePasseCourt: `Le mot de passe doit compter au moins ${MIN_MOT_DE_PASSE} caractères.`,
   confirmation: "Les deux mots de passe ne correspondent pas.",
   inconnus: "Adresse e-mail ou mot de passe incorrect.",
-  indisponible: "Le stockage du navigateur est inaccessible : la navigation privée empêche de garder un compte."
+  indisponible: "Le stockage du navigateur est inaccessible : la navigation privée empêche de garder un compte.",
+  nonSecurise: "Les comptes demandent une connexion sécurisée. Ouvre le jeu en https, ou depuis cet ordinateur — une adresse en http sur le réseau local n'y donne pas accès."
 };
 
 // --- Stockage ---------------------------------------------------------
@@ -84,6 +85,23 @@ export function stockageDisponible() {
   } catch {
     return false;
   }
+}
+
+// `crypto.subtle` n'existe QUE dans un contexte sécurisé : HTTPS, ou
+// `localhost`. Une page servie en clair sur une adresse de réseau local —
+// `http://192.168.1.22:4173`, celle qu'on tape forcément depuis un téléphone —
+// n'en est pas un, et l'objet vaut `undefined`. Sans ce test, `derive()` levait
+// un TypeError et l'écran de compte se figeait sans un mot d'explication.
+//
+// ON NE DÉGRADE PAS LE HACHAGE. Remplacer PBKDF2 par un calcul maison écrit
+// pour l'occasion donnerait un écran qui fonctionne et des mots de passe qui
+// ne sont plus protégés — c'est-à-dire pire que la panne, parce que plus
+// personne ne s'en apercevrait. On refuse donc l'opération, en disant
+// exactement pourquoi et ce qu'il faut faire.
+export function chiffrementDisponible() {
+  return typeof crypto !== "undefined"
+    && typeof crypto.subtle?.importKey === "function"
+    && typeof crypto.subtle?.deriveBits === "function";
 }
 
 // --- Empreinte du mot de passe ---------------------------------------
@@ -166,6 +184,8 @@ export async function inscrire({ identifiant, email, motDePasse, confirmation, a
     return { ok: false, erreur: ERREURS.identifiantPris, champ: "identifiant" };
   }
 
+  if (!chiffrementDisponible()) return { ok: false, erreur: ERREURS.nonSecurise };
+
   const sel = enHexa(crypto.getRandomValues(new Uint8Array(16)));
   const empreinte = await derive(motDePasse, sel);
 
@@ -191,6 +211,7 @@ export async function inscrire({ identifiant, email, motDePasse, confirmation, a
 
 export async function connecter({ email, motDePasse }) {
   if (!stockageDisponible()) return { ok: false, erreur: ERREURS.indisponible };
+  if (!chiffrementDisponible()) return { ok: false, erreur: ERREURS.nonSecurise };
 
   const adresse = normaliserEmail(email);
   const { comptes } = lire();

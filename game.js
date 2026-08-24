@@ -8,8 +8,8 @@ import {
   loadAccounts,
   setActiveAccountId,
   updateAccount
-} from "./progression.js?v=20260824-aetheria-5";
-import { sound, music } from "./audio.js?v=20260824-aetheria-5";
+} from "./progression.js?v=20260824-aetheria-6";
+import { sound, music } from "./audio.js?v=20260824-aetheria-6";
 import {
   applyDamage,
   buffUnits,
@@ -40,7 +40,7 @@ import {
   unitHasKeyword,
   untappedLandsForCard,
   validateGameState
-} from "./engine-core.mjs?v=20260824-aetheria-5";
+} from "./engine-core.mjs?v=20260824-aetheria-6";
 import { debugCheckpoint, debugEvent, installDebugApi } from "./game-debug.mjs?v=20260823-visual-1";
 import {
   DECKS,
@@ -54,10 +54,11 @@ import {
   getDeckComposition as composerDeck,
   getPlayableDeckSpec,
   isDeckPlayable
-} from "./decks.mjs?v=20260824-aetheria-5";
+} from "./decks.mjs?v=20260824-aetheria-6";
 import { cardSvg, ZONE_ART, RAYON_CARTE, G as GRILLE_CARTE } from "./carte-gabarit.mjs?v=20260820-couts-1";
-import { DATA_VERSION } from "./version.mjs?v=20260824-aetheria-5";
+import { DATA_VERSION } from "./version.mjs?v=20260824-aetheria-6";
 import { createEffectDirector, effectProfileForCard } from "./effects.mjs?v=20260824-daemon-1";
+import { identifiantUnique } from "./identifiant.mjs?v=20260824-aetheria-6";
 
 const COLORS = ["Blanc", "Bleu", "Noir", "Rouge", "Vert"];
 const PHASES = {
@@ -956,7 +957,7 @@ function newGame(config = {}) {
   state.currentTurn = "player";
   state.phase = PHASES.MAIN_1;
   state.turn = 1;
-  state.matchId = config.matchId || crypto.randomUUID();
+  state.matchId = config.matchId || identifiantUnique();
   state.winner = null;
   state.log = [];
   state.progressAwarded = false;
@@ -1072,7 +1073,7 @@ function peerHostId(code) {
 async function joinPeerRoom(code) {
   const { default: Peer } = await import(PEERJS_MODULE_URL);
   const profile = profileFromMenu("player");
-  const playerId = state.network.playerId || crypto.randomUUID();
+  const playerId = state.network.playerId || identifiantUnique();
   const hostId = peerHostId(code);
   const peerOptions = { debug: 0 };
 
@@ -1209,7 +1210,7 @@ function planifierReconnexionPeer() {
 function registerPeerGuest(message) {
   if (state.network.slot !== "player") return;
   const profile = normalizeClientProfile("enemy", message.profile || {});
-  const playerId = message.playerId || crypto.randomUUID();
+  const playerId = message.playerId || identifiantUnique();
   state.network.peerRoom.players.enemy = peerProfile("enemy", profile, message.deckId || "rouge-noir", playerId);
   const room = state.network.peerRoom;
   if (state.started) {
@@ -1631,7 +1632,7 @@ function applyOnlineState(snapshot, version, room) {
   state.currentTurn = snapshot.currentTurn || "player";
   state.phase = snapshot.phase || PHASES.MAIN_1;
   state.turn = snapshot.turn || 1;
-  state.matchId = incomingMatchId || state.matchId || crypto.randomUUID();
+  state.matchId = incomingMatchId || state.matchId || identifiantUnique();
   state.winner = snapshot.winner || null;
   state.log = Array.isArray(snapshot.log) ? snapshot.log : [];
   state.handoffPending = false;
@@ -1891,7 +1892,7 @@ function makeInvocations(side, deckSpec) {
 function withUid(card, side, copy) {
   return {
     ...card,
-    uid: `${side}-${card.id}-${copy}-${crypto.randomUUID()}`
+    uid: `${side}-${card.id}-${copy}-${identifiantUnique()}`
   };
 }
 
@@ -2211,7 +2212,7 @@ function playSpell(side, cardIndex) {
   if (side.side === "enemy") animateEnemyPlay(els.enemyBoard, card);
   const visualBefore = captureBoardVisualState();
   side.hand.splice(cardIndex, 1);
-  side.graveyard.push({ ...card, uid: `${side.side}-grave-${card.id}-${crypto.randomUUID()}` });
+  side.graveyard.push({ ...card, uid: `${side.side}-grave-${card.id}-${identifiantUnique()}` });
   animateGraveyardArrival(side.side, card, 180);
   logEvent(`${sideDisplayName(side.side)} lance ${card.name}.`);
   debugEvent("CARD_PLAYED", { side: side.side, cardId: card.id, uid: card.uid, kind: "spell" });
@@ -2350,7 +2351,7 @@ function createUnit(card, owner) {
   const unit = {
     ...card,
     owner,
-    uid: `${owner}-unit-${card.id}-${crypto.randomUUID()}`,
+    uid: `${owner}-unit-${card.id}-${identifiantUnique()}`,
     maxLife: card.life,
     currentLife: card.life,
     survivedTurns: 0,
@@ -2386,7 +2387,7 @@ function createTokenRepli(owner) {
   return {
     id: "familier-aile",
     kind: "creature",
-    uid: `${owner}-token-${crypto.randomUUID()}`,
+    uid: `${owner}-token-${identifiantUnique()}`,
     owner,
     name: "Familier ailé",
     subtitle: "Invocation loyale",
@@ -2422,7 +2423,7 @@ function createZombieRepli(owner) {
   return {
     id: "zombie-ressuscite",
     kind: "creature",
-    uid: `${owner}-zombie-${crypto.randomUUID()}`,
+    uid: `${owner}-zombie-${identifiantUnique()}`,
     owner,
     name: "Zombie ressuscité",
     subtitle: "Serviteur de tombe",
@@ -2458,7 +2459,7 @@ function createUlgodSkeletonRepli(owner) {
   return {
     id: "squelette-ulgod",
     kind: "creature",
-    uid: `${owner}-ulgod-skeleton-${crypto.randomUUID()}`,
+    uid: `${owner}-ulgod-skeleton-${identifiantUnique()}`,
     owner,
     name: "Squelette d'Ulgod",
     subtitle: "Renfort tombé des enfers",
@@ -2500,7 +2501,7 @@ function createSheep(owner) {
   return creerJeton("mouton-jeton", owner, () => ({
     id: "mouton-jeton",
     kind: "creature",
-    uid: `${owner}-sheep-${crypto.randomUUID()}`,
+    uid: `${owner}-sheep-${identifiantUnique()}`,
     owner,
     name: "Mouton",
     subtitle: "Une menace devenue laine",
@@ -2533,7 +2534,7 @@ function createGuardianRepli(owner) {
   return {
     id: "gardien-nature",
     kind: "creature",
-    uid: `${owner}-guardian-${crypto.randomUUID()}`,
+    uid: `${owner}-guardian-${identifiantUnique()}`,
     owner,
     name: "Gardien de la nature",
     subtitle: "Renfort appelé",
@@ -2573,7 +2574,7 @@ function createAncientDrone(owner) {
   return {
     id: "robot-antique-drone",
     kind: "creature",
-    uid: `${owner}-ancient-drone-${crypto.randomUUID()}`,
+    uid: `${owner}-ancient-drone-${identifiantUnique()}`,
     owner,
     name: "Robot antique drone",
     subtitle: "Éclaireur du réseau oublié",
@@ -2613,7 +2614,7 @@ function createParasiteLarva(owner) {
   return {
     id: "parasite-larve",
     kind: "creature",
-    uid: `${owner}-parasite-larva-${crypto.randomUUID()}`,
+    uid: `${owner}-parasite-larva-${identifiantUnique()}`,
     owner,
     name: "Parasite Larve",
     subtitle: "Progéniture de la ruche",
@@ -2927,7 +2928,7 @@ function applySpellEffect(card, side) {
       const [removed] = opponent.hand.splice(handIndex, 1);
       opponent.graveyard.push({
         ...removed,
-        uid: `${opponent.side}-grave-${removed.id}-${crypto.randomUUID()}`
+        uid: `${opponent.side}-grave-${removed.id}-${identifiantUnique()}`
       });
       animateGraveyardArrival(opponent.side, removed, 220 + index * 120);
     }
@@ -3751,7 +3752,7 @@ function triggerOnPlay(unit, side) {
         const [removed] = opponent.hand.splice(handIndex, 1);
         opponent.graveyard.push({
           ...removed,
-          uid: `${opponent.side}-grave-${removed.id}-${crypto.randomUUID()}`
+          uid: `${opponent.side}-grave-${removed.id}-${identifiantUnique()}`
         });
         animateGraveyardArrival(opponent.side, removed, 220);
         logEvent(`${unit.name} coûte 1 point de vie au héros adverse et lui fait défausser ${removed.name}.`);
@@ -4430,7 +4431,7 @@ function cleanupBoards() {
         blocking: null,
         blockedBy: null,
         tapped: false,
-        uid: `${side.side}-${unit.exiled ? "exile" : "grave"}-${unit.id}-${crypto.randomUUID()}`
+        uid: `${side.side}-${unit.exiled ? "exile" : "grave"}-${unit.id}-${identifiantUnique()}`
       });
       pushVisualEffect(unit.exiled ? "exile" : "death", side.side, unit.exiled ? "Exil" : "Cimetière");
       logEvent(`${unit.name} va ${unit.exiled ? "en exil" : "au cimetière"}.`);

@@ -13,16 +13,16 @@
 // Une seule boucle `requestAnimationFrame`, un seul canvas, un seul champ de
 // particules recyclé. À l'arrêt, tout est relâché.
 
-import { ParticleField, PALETTE, clearLayerCache, makeRandom } from "./histoire-art.mjs?v=20260824-aetheria-5";
-import { clearSkyCache } from "./histoire-ciel.mjs?v=20260824-aetheria-5";
-import { CHAPITRES } from "./histoire-scenes.mjs?v=20260824-aetheria-5";
-import { prechargerHistoire, storyAssetsStats } from "./histoire-assets.mjs?v=20260824-aetheria-5";
+import { ParticleField, PALETTE, clearLayerCache, makeRandom } from "./histoire-art.mjs?v=20260824-aetheria-6";
+import { clearSkyCache } from "./histoire-ciel.mjs?v=20260824-aetheria-6";
+import { CHAPITRES } from "./histoire-scenes.mjs?v=20260824-aetheria-6";
+import { prechargerHistoire, storyAssetsStats } from "./histoire-assets.mjs?v=20260824-aetheria-6";
 import {
   dureeChapitreEffective,
   dureeSceneEffective,
   etatDialogue
-} from "./histoire-timeline.mjs?v=20260824-aetheria-5";
-import { sound, music } from "./audio.js?v=20260824-aetheria-5";
+} from "./histoire-timeline.mjs?v=20260824-aetheria-6";
+import { sound, music } from "./audio.js?v=20260824-aetheria-6";
 
 const LARGEUR = 480;
 const HAUTEUR = 270;
