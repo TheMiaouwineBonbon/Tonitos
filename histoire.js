@@ -13,10 +13,10 @@
 // Une seule boucle `requestAnimationFrame`, un seul canvas, un seul champ de
 // particules recyclé. À l'arrêt, tout est relâché.
 
-import { ParticleField, PALETTE, clearLayerCache, makeRandom } from "./histoire-art.mjs?v=20260824-histoire-2";
-import { CHAPITRES } from "./histoire-scenes.mjs?v=20260824-histoire-2";
-import { prechargerHistoire, storyAssetsStats } from "./histoire-assets.mjs?v=20260824-histoire-2";
-import { sound, music } from "./audio.js?v=20260824-histoire-2";
+import { ParticleField, PALETTE, clearLayerCache, makeRandom } from "./histoire-art.mjs?v=20260824-histoire-5";
+import { CHAPITRES } from "./histoire-scenes.mjs?v=20260824-histoire-5";
+import { prechargerHistoire, storyAssetsStats } from "./histoire-assets.mjs?v=20260824-histoire-5";
+import { sound, music } from "./audio.js?v=20260824-daemon-1";
 
 const LARGEUR = 480;
 const HAUTEUR = 270;
@@ -46,6 +46,7 @@ export class Cinematique {
     this.texteDialogue = racine.querySelector("[data-story-line]");
     this.boutonPasser = racine.querySelector("[data-story-skip]");
     this.finPanneau = racine.querySelector("[data-story-end]");
+    this.hud = racine.querySelector("[data-story-hud]");
     this.barreProgression = racine.querySelector("[data-story-progress]");
     this.compteurScene = racine.querySelector("[data-story-scene]");
 
@@ -105,6 +106,7 @@ export class Cinematique {
     this.reinitialiser();
     this.racine.hidden = false;
     this.finPanneau.hidden = true;
+    if (this.hud) this.hud.hidden = false;
     this.boutonPasser.hidden = false;
     this.boiteDialogue.hidden = true;
     this.enCours = true;
@@ -134,6 +136,11 @@ export class Cinematique {
     this.sfxJoues.clear();
     this.musiqueCourante = null;
     this.boiteDialogue.hidden = true;
+    // Une musique d'Histoire et un bruitage long ne doivent jamais survivre
+    // à Passer, Retour ou Rejouer. `play()` annule le fondu si une nouvelle
+    // lecture démarre immédiatement.
+    music.stop({ fondu: true });
+    sound.stop();
     clearLayerCache();
     if (!silencieux) {
       // Retour au menu : les couches hors écran du décor ne servent plus.
@@ -218,10 +225,13 @@ export class Cinematique {
     document.removeEventListener("visibilitychange", this.gererVisibilite);
     this.particules.clear();
     this.sfxJoues.clear();
+    music.stop({ fondu: true });
+    sound.stop();
     this.termine = true;
     this.enCours = false;
     this.boutonPasser.hidden = true;
     this.boiteDialogue.hidden = true;
+    if (this.hud) this.hud.hidden = true;
     this.finPanneau.hidden = false;
     // Le focus part sur le premier bouton : la navigation clavier continue.
     this.finPanneau.querySelector("button")?.focus();

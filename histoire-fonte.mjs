@@ -9,7 +9,7 @@
 // D'où cette fonte : cinq colonnes, sept lignes, une majuscule par entrée.
 // Chaque glyphe est encodé ligne par ligne, `#` pour un pixel allumé.
 
-import { PALETTE } from "./histoire-art.mjs?v=20260823-consolidation-1";
+import { PALETTE } from "./histoire-art.mjs?v=20260824-histoire-5";
 
 const GLYPHES = {
   A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],

@@ -1248,7 +1248,7 @@ async function chargerCinematique() {
   if (cinematique) return cinematique;
   if (!chargementCinematique) {
     chargementCinematique = (async () => {
-      const { Cinematique, CHAPITRES, prechargerHistoire } = await import("./histoire.js?v=20260824-histoire-2");
+      const { Cinematique, CHAPITRES, prechargerHistoire } = await import("./histoire.js?v=20260824-histoire-5");
       await prechargerHistoire();
       const racine = document.querySelector("#story");
       const moteur = new Cinematique(racine, {
@@ -1305,7 +1305,7 @@ function fermerCinematique() {
 // dur : ajouter un chapitre 2 le fera apparaître ici sans toucher à l'écran.
 async function remplirHistoire() {
   if (!el.chapitres || el.chapitres.dataset.pret === "1") return;
-  const { CHAPITRES, dureeChapitre } = await import("./histoire.js?v=20260824-histoire-2");
+  const { CHAPITRES, dureeChapitre } = await import("./histoire.js?v=20260824-histoire-5");
   el.chapitres.textContent = "";
   for (const chapitre of CHAPITRES) {
     const duree = Math.round(dureeChapitre(chapitre) / 60 * 10) / 10;

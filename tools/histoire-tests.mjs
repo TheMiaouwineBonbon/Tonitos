@@ -18,11 +18,16 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+// `__dirname` n'existe pas en module ES : on le reconstruit depuis l'URL.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 import { PROLOGUE, CHAPITRES } from "../histoire-scenes.mjs";
 import { ParticleField, makeRandom, drawRidge } from "../histoire-art.mjs";
 import { STORY_ASSETS } from "../histoire-assets.mjs";
 import { mesurerTexte } from "../histoire-fonte.mjs";
 import * as SPRITES from "../histoire-sprites.mjs";
+import { HEROS_AETHERIA } from "../histoire-heros.mjs";
+import { Camera, Monde, COUCHES, taille } from "../histoire-monde.mjs";
 
 // --- Contexte 2D factice --------------------------------------------------
 // Il enregistre ce qu'on lui demande, sans rien peindre. Suffisant pour
@@ -141,10 +146,9 @@ test("le script contient tous les pivots du récit et s'adresse au joueur", () =
   for (const pivot of ["Aetheria", "dieux", "monstres", "héros", "cartes", "Spellaho", "toi"]) {
     assert.ok(script.toLocaleLowerCase("fr").includes(pivot.toLocaleLowerCase("fr")), `pivot narratif absent : ${pivot}`);
   }
-  assert.ok(
-    script.includes("Johanna") && script.includes("Marinéhote") && script.includes("Claudia"),
-    "les figures de Spellaho ne sont pas nommées"
-  );
+  for (const nom of ["Marinéhote", "Connor", "Daemon", "Dyklanne"]) {
+    assert.ok(script.includes(nom), `la figure de Spellaho « ${nom} » n'est pas nommée`);
+  }
 });
 
 test("les illustrations réelles de la cinématique existent toutes", () => {
@@ -220,6 +224,28 @@ test("une crête de montagne couvre toute sa largeur, sans colonne oubliée", ()
   assert.ok(minces < 40, `${minces} colonnes d'un pixel : la crête retombe en pics`);
 });
 
+test("une crête locale respecte son origine dans le monde", () => {
+  const xs = [];
+  const ctx = contexteFactice();
+  ctx.fillRect = (x) => xs.push(x);
+  drawRidge(ctx, { x0: 137, largeur: 24, base: 100, hauteur: 20, couleur: "#fff", graine: 4 });
+  assert.ok(xs.length >= 24);
+  assert.equal(Math.min(...xs), 137, "le relief est retombé au bord gauche de l'écran");
+  assert.ok(Math.max(...xs) <= 160, "le relief déborde de sa largeur locale");
+});
+
+test("la caméra conserve ensemble les objets d'une même couche", () => {
+  const camera = new Camera();
+  camera.x = 73;
+  const monde = new Monde(480, 270);
+  monde.camera.x = camera.x;
+  const a = monde.x(180, "BATIMENTS");
+  const b = monde.x(260, "BATIMENTS");
+  assert.equal(b - a, 80, "deux bâtiments du même sol glissent l'un par rapport à l'autre");
+  assert.equal(monde.x(180, "FOND_LOINTAIN"), Math.round(180 - 73 * COUCHES.FOND_LOINTAIN));
+  assert.ok(taille("dragon") > taille("humain"));
+});
+
 // --- Sprites --------------------------------------------------------------
 
 test("tous les sprites sont rectangulaires", () => {
@@ -241,6 +267,49 @@ test("les montages de monstres et de héros sont complets", () => {
     assert.ok(entree.nom.length > 0);
     assert.ok(entree.echelle >= 1);
   }
+});
+
+test("les quatre héros sont décrits, reliés à leur carte et à l'échelle", () => {
+  assert.equal(HEROS_AETHERIA.length, 4);
+  assert.deepEqual(
+    HEROS_AETHERIA.map((heros) => heros.id),
+    ["marinehote", "connor", "daemon", "dyklanne"]
+  );
+  for (const heros of HEROS_AETHERIA) {
+    // Les héros ne sont plus des sprites écrits à la main mais de véritables
+    // portraits 16 bits, préparés par tools/preparer-heros.mjs.
+    assert.ok(heros.asset?.startsWith("hero"), `${heros.nom} n'a pas de portrait`);
+    assert.ok(heros.carte, `${heros.nom} n'est lié à aucune carte réelle`);
+    assert.ok(heros.traits.length >= 3, `${heros.nom} n'a pas assez de traits distinctifs`);
+    assert.ok(heros.ciel?.length === 4, `${heros.nom} n'a pas d'ambiance de plan`);
+    assert.ok(heros.replique?.length > 0, `${heros.nom} n'a pas de réplique`);
+    assert.ok(heros.echelle > 0 && heros.echelle <= 1.1, `${heros.nom} : échelle hors bornes`);
+  }
+  // Dyklanne est un NAIN. Les quatre portraits sortent du préparateur à la
+  // même hauteur : sans facteur propre, il mesurerait 1,80 m comme les autres.
+  const dyklanne = HEROS_AETHERIA.find((heros) => heros.id === "dyklanne");
+  const humains = HEROS_AETHERIA.filter((heros) => heros.id !== "dyklanne");
+  for (const humain of humains) {
+    assert.ok(
+      dyklanne.echelle < humain.echelle * 0.9,
+      `Dyklanne (${dyklanne.echelle}) doit rester nettement plus bas que ${humain.nom} (${humain.echelle})`
+    );
+  }
+});
+
+test("chaque portrait de héros est déclaré dans les assets et présent sur disque", () => {
+  for (const heros of HEROS_AETHERIA) {
+    const chemin = STORY_ASSETS[heros.asset];
+    assert.ok(chemin, `${heros.nom} : ${heros.asset} absent de STORY_ASSETS`);
+    const surDisque = path.join(__dirname, "..", chemin.replace(/^\.\//, ""));
+    assert.ok(fs.existsSync(surDisque), `${heros.nom} : fichier introuvable — ${chemin}`);
+  }
+});
+
+test("le joueur de la dernière scène garde ses signes reconnaissables", () => {
+  assert.ok(SPRITES.JOUEUR_DOS.lignes.some((ligne) => ligne.includes("p")), "le joueur n'a pas sa veste rouge");
+  assert.ok(SPRITES.JOUEUR_DOS.lignes.some((ligne) => ligne.includes("e")), "le joueur n'a pas son chapeau clair");
+  assert.ok(SPRITES.JOUEUR_DOS.lignes.some((ligne) => ligne.includes("l")), "le joueur n'a pas son pantalon bleu");
 });
 
 test("les cartons de titre tiennent dans la largeur de l'image", () => {

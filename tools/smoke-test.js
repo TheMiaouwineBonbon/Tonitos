@@ -79,6 +79,12 @@ function verifierClesDeCache() {
     "menu-jeu.js",
     "collection.js",
     "reglages.js",
+    "histoire.js",
+    "histoire-scenes.mjs",
+    "histoire-fonte.mjs",
+    "histoire-sprites.mjs",
+    "histoire-heros.mjs",
+    "apercu-sprites.html",
     "index.html",
     "cartes.html",
     "impression.html"
@@ -295,18 +301,80 @@ function verifierVersionPubliee() {
   );
 }
 
+// Le prologue est chargé en différé : une faute dans son nom de module ou
+// un bouton retiré du HTML ne casse pas l'accueil, seulement le premier clic
+// sur Histoire. Ces gardes vérifient donc l'intégration statique complète.
+function verifierIntegrationHistoire() {
+  const racine = path.join(__dirname, "..");
+  const html = fs.readFileSync(path.join(racine, "index.html"), "utf8");
+  const accueil = fs.readFileSync(path.join(racine, "accueil.js"), "utf8");
+  const moteur = fs.readFileSync(path.join(racine, "histoire.js"), "utf8");
+  const scenes = fs.readFileSync(path.join(racine, "histoire-scenes.mjs"), "utf8");
+  const assets = fs.readFileSync(path.join(racine, "histoire-assets.mjs"), "utf8");
+
+  check(
+    "Histoire possède un accès, un écran de chapitre et un canvas 16:9",
+    html.includes('data-goto="histoire"') &&
+      html.includes('data-panel="histoire"') &&
+      html.includes('data-story-canvas') &&
+      html.includes('width="480" height="270"')
+  );
+  check(
+    "la fin de l'Histoire propose Jouer, Rejouer et Retour",
+    html.includes("data-story-play") &&
+      html.includes("data-story-replay") &&
+      html.includes("data-story-back") &&
+      accueil.includes("ouvrirPreparation();")
+  );
+  check(
+    "Passer et Retour libèrent animation, événements, audio et particules",
+    moteur.includes("cancelAnimationFrame") &&
+      moteur.includes('removeEventListener("pointerdown"') &&
+      moteur.includes('removeEventListener("keydown"') &&
+      moteur.includes("music.stop({ fondu: true })") &&
+      moteur.includes("sound.stop()") &&
+      moteur.includes("this.particules.clear()")
+  );
+  check(
+    "les scènes utilisent les héros Spellaho, le monde commun et le joueur 16-bit",
+    scenes.includes("HEROS_AETHERIA") &&
+      scenes.includes("new Monde(W, H)") &&
+      scenes.includes("JOUEUR_DOS")
+  );
+  check(
+    "les illustrations Histoire sont résolues depuis leur module, même sous une route imbriquée",
+    assets.includes("new URL(source, import.meta.url).href")
+  );
+}
+
 async function main() {
   verifierClesDeCache();
   verifierVersionPubliee();
   verifierClassesDuBody();
   verifierPlacementAccueilPaysage();
   verifierCascadeResponsive();
+  verifierIntegrationHistoire();
   await waitForServer();
 
   let res = await fetch(`${base}/`);
   const html = await res.text();
   check("GET / -> 200", res.status === 200);
   check("index.html contient Spellaho", html.includes("Spellaho") && !html.includes(">Tonitos<"));
+  for (const fichier of [
+    "histoire.js",
+    "histoire-scenes.mjs",
+    "histoire-art.mjs",
+    "histoire-assets.mjs",
+    "histoire-fonte.mjs",
+    "histoire-sprites.mjs",
+    "histoire-heros.mjs",
+    "histoire-monde.mjs",
+    "histoire.css",
+    "tools/histoire-preview.html"
+  ]) {
+    res = await fetch(`${base}/${fichier}`);
+    check(`GET /${fichier} -> 200`, res.status === 200);
+  }
   res = await fetch(`${base}/cartes.html`);
   const collectionHtml = await res.text();
   check("GET /cartes.html -> 200", res.status === 200);

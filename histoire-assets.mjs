@@ -5,11 +5,27 @@
 // gardent un repli en sprites : une image indisponible ne peut jamais rendre
 // la cinématique noire ou empêcher son lancement.
 
+// Les quatre héros ont leur propre jeu de portraits 16 bits, détourés et
+// réduits par `tools/preparer-heros.mjs` : 8,7 Mo d'illustrations d'origine
+// deviennent 670 Ko utilisables, sur fond transparent. Ce sont eux que la
+// cinématique affiche — pas les illustrations de carte, qui portent leur
+// décor et ne se posent nulle part.
+// Les illustrations de carte, elles, servent aux vignettes de la scène de
+// transformation : c'est le moment où l'on montre la VRAIE carte du jeu.
 export const STORY_ASSETS = Object.freeze({
+  // Portraits jouables, détourés
+  heroMarinehote: "./Images/Heros/Marinehote.png",
+  heroConnor: "./Images/Heros/Connor.png",
+  heroDaemon: "./Images/Heros/Daemon.png",
+  heroDyklanne: "./Images/Heros/Dyklanne.png",
+  // Illustrations de carte, pour les vignettes
   rena: "./Images/Rena Déesse de la nature.PNG",
   marinehote: "./Images/Marinéhote de Elturel.png",
-  johanna: "./Images/Johanna Bordeciel.png",
-  claudia: "./Images/Mage suprême Claudia.jpg"
+  connor: "./Images/Roi Sorcier Connor.png",
+  daemon: "./Images/Aventurier Mythique Daemon.JPEG",
+  dyklanne: "./Images/Dyklanne de Mirthodil_sans_watermark.jpg",
+  claudia: "./Images/Mage suprême Claudia.jpg",
+  johanna: "./Images/Johanna Bordeciel.png"
 });
 
 const images = new Map();
@@ -30,7 +46,10 @@ function chargerImage(cle, source) {
       resolve({ cle, chargee: true });
     };
     image.onerror = () => resolve({ cle, chargee: false });
-    image.src = source;
+    // Une source relative doit suivre CE module, pas l'URL du document. Sans
+    // cela, un aperçu ouvert depuis /tools/ cherchait /tools/Images/... et un
+    // déploiement sous une route imbriquée perdait silencieusement ses arts.
+    image.src = new URL(source, import.meta.url).href;
   });
 }
 

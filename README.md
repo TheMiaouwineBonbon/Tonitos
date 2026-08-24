@@ -33,7 +33,16 @@ petit serveur statique et l'API du salon multijoueur.
   fois hors écran puis recopié, faute de quoi la cinématique plafonnait à une
   douzaine d'images par seconde.
 - `histoire-sprites.mjs` : les sprites, écrits pixel par pixel. Héros,
-  monstres, décors et silhouettes divines.
+  monstres, décors, silhouettes divines et personnage-joueur.
+- `histoire-heros.mjs` : identité, échelle, ambiance et effet signature de
+  Marinéhote, Connor, Daemon et Dyklanne ; leurs portraits 16 bits détourés
+  sont préparés par `tools/preparer-heros.mjs`.
+- `histoire-monde.mjs` : coordonnées monde, caméra, couches de parallaxe et
+  échelle commune. Deux objets d'un même plan ne peuvent plus se désynchroniser
+  pendant un travelling.
+- `histoire-assets.mjs` : préchargement différé des portraits et illustrations
+  de cartes utilisés par le prologue ; rien n'est chargé avant l'ouverture
+  d'Histoire.
 - `histoire-fonte.mjs` : fonte bitmap 5 × 7 pour les cartons dans l'image
   (AETHERIA, SPELLAHO, noms de créatures). Les sous-titres, eux, restent du
   texte HTML : lisibles sans le son et restitués par un lecteur d'écran.

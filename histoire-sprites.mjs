@@ -10,7 +10,7 @@
 // de corps, un point de lumière. C'est ce triplet qui fait « 16 bits » plutôt
 // que « aplat coloré ».
 
-import { decodeSprite } from "./histoire-art.mjs";
+import { decodeSprite } from "./histoire-art.mjs?v=20260824-histoire-5";
 
 const S = (lignes) => decodeSprite(lignes);
 
@@ -68,6 +68,43 @@ export const AVENTURIER = S([
   "...ab..ba...",
   "..aab..baa..",
   "..ccc..ccc.."
+]);
+
+// Personnage-joueur vu de dos dans le dernier plan. Sa silhouette reprend
+// les signes très lisibles de la référence fournie — large chapeau de paille
+// cerclé de rouge, cheveux noirs, veste écarlate et pantalon bleu — sans
+// importer une grande image moderne dans le canvas. Le sprite reste donc
+// parfaitement net à l'échelle entière et cohérent avec le reste du prologue.
+export const JOUEUR_DOS = S([
+  ".......dddddd.......",
+  ".....ddeeeeeedd.....",
+  "....deeeeeeeeeed....",
+  "...dppppppppppppd...",
+  ".ddeeeeeeeeeeeeeedd.",
+  "ddeeeeeeeeeeeeeeeedd",
+  ".dddddddddddddddddd.",
+  ".....0000000000.....",
+  "....000000000000....",
+  "....000000000000....",
+  ".....0000000000.....",
+  "......0cccccc0......",
+  "......0c6666c0......",
+  "....pp00000000pp....",
+  "...pppppppppppppp...",
+  "..pppppppppppppppp..",
+  ".pppppppppppppppppp.",
+  ".pppp0pppppppp0pppp.",
+  "..ppp0pppppppp0ppp..",
+  "...pp0pppppppp0pp...",
+  "....0dddddddddd0....",
+  "....0deeeeeeeed0....",
+  "....0llllllllll0....",
+  "...0llllllllllll0...",
+  "...0llll0000llll0...",
+  "..0llll0....0llll0..",
+  "..0llll0....0llll0..",
+  ".0bbbb0......0bbbb0.",
+  ".000000......000000."
 ]);
 
 export const GUERRIER = S([

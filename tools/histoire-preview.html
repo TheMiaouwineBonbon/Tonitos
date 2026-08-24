@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aperçu Histoire — Spellaho</title>
+    <style>
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #07040b; }
+      canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+    </style>
+  </head>
+  <body>
+    <canvas width="480" height="270" aria-label="Aperçu d'une scène Histoire"></canvas>
+    <script type="module">
+      import { PROLOGUE } from "../histoire-scenes.mjs?v=20260824-histoire-5";
+      import { ParticleField, PALETTE } from "../histoire-art.mjs?v=20260824-histoire-5";
+      import { prechargerHistoire } from "../histoire-assets.mjs?v=20260824-histoire-5";
+
+      const params = new URLSearchParams(location.search);
+      const index = Math.max(0, Math.min(PROLOGUE.scenes.length - 1, Number(params.get("scene")) || 0));
+      const scene = PROLOGUE.scenes[index];
+      const t = Math.max(0, Math.min(scene.duree, Number(params.get("t")) || 0));
+      const canvas = document.querySelector("canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.imageSmoothingEnabled = false;
+      const chargements = await prechargerHistoire();
+      ctx.fillStyle = PALETTE["0"];
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      scene.dessiner(ctx, {
+        t,
+        k: t / scene.duree,
+        dt: 1 / 60,
+        W: canvas.width,
+        H: canvas.height,
+        par: new ParticleField(180),
+        reduit: false,
+        sfx() {},
+        shake() {}
+      });
+      const chargees = chargements.filter((asset) => asset.chargee).length;
+      document.title = `${index + 1}. ${scene.id} @ ${t}s — ${chargees}/${chargements.length} assets`;
+    </script>
+  </body>
+</html>

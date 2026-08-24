@@ -228,7 +228,7 @@ export function drawSkyGradient(ctx, largeur, hauteur, teintes) {
 export function drawRidge(ctx, options) {
   const {
     largeur, base, hauteur, couleur, couleurCrete = null,
-    graine = 1, rugosite = 0.55, decalage = 0, neige = 0
+    graine = 1, rugosite = 0.55, decalage = 0, neige = 0, x0 = 0
   } = options;
   const rnd = makeRandom(graine);
   // Déplacement du point milieu sur une grille en puissance de deux : chaque
@@ -269,16 +269,16 @@ export function drawRidge(ctx, options) {
     const h = Math.max(1, Math.round(points[source]));
     const sommet = base - h;
     ctx.fillStyle = couleur;
-    ctx.fillRect(x, sommet, 1, base - sommet);
+    ctx.fillRect(x0 + x, sommet, 1, base - sommet);
     if (couleurCrete) {
       ctx.fillStyle = couleurCrete;
-      ctx.fillRect(x, sommet, 1, 1);
+      ctx.fillRect(x0 + x, sommet, 1, 1);
     }
     // Neige : seulement au-dessus d'une altitude, avec une limite irrégulière.
     if (neige > 0 && h > hauteur * neige) {
       const epaisseur = Math.round((h - hauteur * neige) * 0.5);
       ctx.fillStyle = PALETTE["7"];
-      ctx.fillRect(x, sommet, 1, Math.max(1, epaisseur));
+      ctx.fillRect(x0 + x, sommet, 1, Math.max(1, epaisseur));
     }
   }
 }

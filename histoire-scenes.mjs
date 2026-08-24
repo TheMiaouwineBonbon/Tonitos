@@ -22,14 +22,16 @@ import {
   PALETTE, drawSkyGradient, drawRidge, drawForest, drawCity, drawSea,
   drawGround, drawSprite, drawLightning, drawCardFrame, drawSpellahoCard, drawVignette,
   ditherFill, makeRandom, spriteWidth, spriteHeight
-} from "./histoire-art.mjs?v=20260824-histoire-2";
-import { getStoryImage } from "./histoire-assets.mjs?v=20260824-histoire-2";
-import { drawText, mesurerTexte } from "./histoire-fonte.mjs?v=20260824-histoire-2";
+} from "./histoire-art.mjs?v=20260824-histoire-5";
+import { getStoryImage } from "./histoire-assets.mjs?v=20260824-histoire-5";
+import { drawText, mesurerTexte } from "./histoire-fonte.mjs?v=20260824-histoire-5";
 import {
   MONSTRES, HEROS, CHATEAU, TAVERNE, LIVRE, DECK, CHOPE,
   DIEU_SILHOUETTE, MAIN_DIVINE, OEIL_DIVIN, FIGURANT, SOLDAT,
-  MINI_CREATURE, CHEVALIER, MAGE, DRAGON, DEMON
-} from "./histoire-sprites.mjs?v=20260824-histoire-2";
+  MINI_CREATURE, CHEVALIER, MAGE, DRAGON, DEMON, JOUEUR_DOS
+} from "./histoire-sprites.mjs?v=20260824-histoire-5";
+import { HEROS_AETHERIA, DUREE_PLAN_HEROS } from "./histoire-heros.mjs?v=20260824-histoire-5";
+import { Monde, COUCHES } from "./histoire-monde.mjs?v=20260824-histoire-5";
 
 // --- Petites fonctions de rythme -----------------------------------------
 // Un fondu qui commence à `debut` et dure `duree`, borné à [0, 1].
@@ -47,6 +49,56 @@ const pulse = (t, debut, montee, tenue, descente) =>
 const hasardAnime = (s, sel = 0) =>
   makeRandom((((Math.floor(s.t * 60) + 1) * 2654435761) ^ (sel * 2246822519)) >>> 0);
 
+// Les portraits 16 bits sont l'affichage normal. Ce repli code-natif garde
+// toutefois chaque plan jouable si un fichier est indisponible, lent à
+// décoder ou bloqué par le navigateur : une image manquante ne doit jamais
+// produire un écran vide au milieu du prologue.
+const REPLIS_HEROS = Object.freeze({
+  marinehote: MAGE,
+  connor: CHEVALIER,
+  daemon: HEROS[2].sprite,
+  dyklanne: HEROS[3].sprite
+});
+
+function geometriePortraitHero(heros, cx, solY, hauteur, decalageY = 0) {
+  const image = getStoryImage(heros.asset);
+  const hauteurCible = Math.max(1, Math.round(hauteur * heros.echelle));
+  if (image?.width && image?.height) {
+    const largeur = Math.max(1, Math.round((image.width / image.height) * hauteurCible));
+    return {
+      image, sprite: null, echelle: 1,
+      x: Math.round(cx - largeur / 2), y: Math.round(solY - hauteurCible + decalageY),
+      largeur, hauteur: hauteurCible
+    };
+  }
+  const sprite = REPLIS_HEROS[heros.id] || HEROS[0].sprite;
+  const echelle = Math.max(2, Math.round(hauteurCible / sprite.hauteur));
+  const largeur = spriteWidth(sprite, echelle);
+  const hauteurReelle = spriteHeight(sprite, echelle);
+  return {
+    image: null, sprite, echelle,
+    x: Math.round(cx - largeur / 2), y: Math.round(solY - hauteurReelle + decalageY),
+    largeur, hauteur: hauteurReelle
+  };
+}
+
+function dessinerPortraitHero(ctx, portrait, alpha = 1) {
+  if (portrait.image) {
+    const avant = ctx.globalAlpha;
+    ctx.globalAlpha = avant * alpha;
+    ctx.drawImage(
+      portrait.image, portrait.x, portrait.y,
+      portrait.largeur, portrait.hauteur
+    );
+    ctx.globalAlpha = avant;
+    return;
+  }
+  drawSprite(ctx, portrait.sprite, portrait.x, portrait.y, {
+    echelle: portrait.echelle,
+    alpha
+  });
+}
+
 // --- Décors réutilisés ----------------------------------------------------
 // Trois scènes montrent Aetheria : elles partagent le même panorama, à des
 // moments différents de son histoire. Le redessiner trois fois donnerait
@@ -55,6 +107,9 @@ function panoramaAetheria(ctx, s, options = {}) {
   const { camera = 0, corruption = 0, cielSombre = 0, temps = 0 } = options;
   const { W, H } = s;
   const solY = Math.round(H * 0.78);
+  const monde = new Monde(W, H);
+  monde.reinitialiser(solY);
+  monde.camera.x = camera;
 
   // Ciel : du bleu clair au pourpre orageux, selon la corruption.
   const cielClair = ["#1d4a7a", "#3d8cc4", "#8fd9f2", "#ffd98a"];
@@ -67,16 +122,17 @@ function panoramaAetheria(ctx, s, options = {}) {
     largeur: W, base: Math.round(H * 0.56), hauteur: 42,
     couleur: cielSombre > 0.5 ? PALETTE["2"] : PALETTE["3"],
     couleurCrete: PALETTE["4"], graine: 1337,
-    decalage: Math.round(camera * 0.18), neige: 0.62
+    decalage: Math.round(camera * COUCHES.FOND_LOINTAIN), neige: 0.62
   });
   drawRidge(ctx, {
     largeur: W, base: Math.round(H * 0.66), hauteur: 30,
     couleur: cielSombre > 0.5 ? PALETTE["1"] : PALETTE["2"],
-    graine: 4242, decalage: Math.round(camera * 0.36)
+    graine: 4242, decalage: Math.round(camera * COUCHES.FOND_PROCHE)
   });
 
   // Océan à gauche, terres à droite : le monde a une géographie lisible.
-  const mer = Math.round(W * 0.3 - camera * 0.6);
+  const coteMonde = Math.round(W * 0.3);
+  const mer = monde.x(coteMonde, "SOL");
   drawSea(ctx, { x0: 0, x1: Math.max(0, mer), y0: Math.round(H * 0.66), y1: solY, temps });
 
   drawGround(ctx, {
@@ -87,25 +143,26 @@ function panoramaAetheria(ctx, s, options = {}) {
   });
 
   // Forêt, cité et château : la couche « rapide » de la parallaxe.
-  const decal = Math.round(camera * 0.72);
+  const foretX0 = monde.x(coteMonde + 10, "BATIMENTS");
+  const foretX1 = monde.x(W - 120, "BATIMENTS");
   drawForest(ctx, {
-    x0: Math.max(0, mer) + 10 - decal, x1: W - 120 - decal, base: solY - 2,
+    x0: foretX0, x1: foretX1, base: solY - 2,
     densite: 0.62, graine: 909,
     teintes: corruption > 0.5 ? ["s", "t", "3"] : ["g", "h", "i"]
   });
   drawCity(ctx, {
-    x0: W - 150 - decal, x1: W - 60 - decal, base: solY - 2,
+    x0: monde.x(W - 150, "BATIMENTS"), x1: monde.x(W - 60, "BATIMENTS"), base: solY - 2,
     graine: 77, temps, teinte: corruption > 0.5 ? "2" : "3",
     teinteToit: corruption > 0.5 ? "s" : "o",
     lumiere: corruption > 0.5 ? "u" : "e"
   });
-  drawSprite(ctx, CHATEAU, W - 58 - decal, solY - spriteHeight(CHATEAU, 3) - 2, { echelle: 3 });
+  drawSprite(ctx, CHATEAU, monde.x(W - 58, "BATIMENTS"), solY - spriteHeight(CHATEAU, 3) - 2, { echelle: 3 });
 
   // Volcan à droite : il fume, et il crache quand le monde se corrompt.
-  const vx = W - 20 - Math.round(camera * 0.72);
+  const vx = monde.x(W - 20, "BATIMENTS");
   drawRidge(ctx, {
     largeur: 60, base: solY - 2, hauteur: 34, couleur: PALETTE.a,
-    couleurCrete: PALETTE.o, graine: 55, decalage: 0
+    couleurCrete: PALETTE.o, graine: 55, decalage: 0, x0: vx - 30
   });
   const rndVolcan = hasardAnime(s, 55);
   if (corruption > 0.3 && rndVolcan() < 0.35) {
@@ -688,87 +745,127 @@ export const PROLOGUE = Object.freeze({
     // ---------------------------------------------------------------------
     {
       id: "heros",
-      duree: 13,
+      duree: 21,
       musique: "histoire-final",
       dialogues: [
-        { at: 0.5, texte: "Mais Aetheria sait répondre à l'abîme." },
-        { at: 4, texte: "Johanna tint la ligne. Marinéhote leva les vents. Claudia fit plier la lumière." },
-        { at: 9, texte: "Des héros, donc. Avec du courage, du talent… et un goût discutable pour le danger." }
+        { at: 0.6, texte: "Mais Aetheria sait répondre à l'abîme." },
+        { at: 3.4, texte: "Marinéhote appela la vie." },
+        { at: 8, texte: "Connor défia les trônes." },
+        { at: 12.6, texte: "Daemon refusa la mort." },
+        { at: 17, texte: "Et Dyklanne… leva sa chope. Chacun sa manière de sauver un monde." }
       ],
       dessiner(ctx, s) {
         const { W, H } = s;
-        // Même horizon que les autres scènes au sol : la boîte de dialogue
-        // mange le quart bas de l'image.
-        const solY = Math.round(H * 0.66);
-        // L'aube se lève : le ciel repasse au chaud après la scène sombre.
-        const aube = doux(monte(s.t, 0, 4));
-        drawSkyGradient(ctx, W, solY, [
-          "#1a1224", "#4a0f1a", aube > 0.5 ? "#a9662f" : "#48354f", aube > 0.5 ? "#ffd98a" : "#6b5068"
-        ]);
-        drawRidge(ctx, { largeur: W, base: solY, hauteur: 24, couleur: PALETTE["2"], graine: 808, decalage: 0 });
-        drawGround(ctx, { x0: 0, x1: W, y: solY, hauteur: H - solY, couleur: PALETTE.a, couleurArete: PALETTE.b });
+        // UN PLAN PAR HÉROS. Les quatre alignés en rangée ne racontaient rien
+        // et réduisaient chacun à une vignette de 40 px ; ici chaque héros
+        // occupe l'écran, avec son ciel, son effet et son nom.
+        const INTRO = 2.2;
+        const PLAN = DUREE_PLAN_HEROS;
+        const index = Math.max(0, Math.min(HEROS_AETHERIA.length - 1, Math.floor((s.t - INTRO) / PLAN)));
+        const heros = HEROS_AETHERIA[index];
+        const local = s.t - INTRO - index * PLAN;
+        // Fondu d'entrée et de sortie DU PLAN, pas du héros : décor et
+        // personnage apparaissent et disparaissent ensemble.
+        const ouverture = doux(monte(local, 0, 0.55));
+        const fermeture = doux(descend(local, PLAN - 0.5, 0.5));
+        const presence = s.t < INTRO ? doux(monte(s.t, 1.2, 1)) : Math.min(ouverture, fermeture);
 
-        // Les héros entrent un par un et RESTENT : à la fin, ils sont
-        // ensemble à l'écran. C'est l'image qui compte, pas le défilé.
-        const figures = [
-          { nom: "JOHANNA", sprite: CHEVALIER, couleur: "e" },
-          { nom: "MARINEHOTE", sprite: HEROS[2].sprite, couleur: "n" },
-          { nom: "CLAUDIA", sprite: MAGE, couleur: "u" },
-          { nom: "VALERIUS", sprite: HEROS[3].sprite, couleur: "q" },
-          { nom: "ULGRID", sprite: HEROS[4].sprite, couleur: "i" }
-        ];
-        const DEBUT = 1.8;
-        const CADENCE = 1.25;
-        for (let i = 0; i < figures.length; i += 1) {
-          const apparition = monte(s.t, DEBUT + i * CADENCE, 0.5);
-          if (apparition <= 0) continue;
-          const heros = figures[i];
-          const ech = 3;
-          const largeurTotale = figures.length * 82;
-          const x = Math.round(W / 2 - largeurTotale / 2 + i * 82 + 20);
-          const y = Math.round(solY - spriteHeight(heros.sprite, ech));
-          // Petite entrée par le bas, adoucie.
-          const glisse = (1 - doux(apparition)) * 22;
-          if (apparition < 0.12) s.sfx("histoire.heros." + i);
-          // Rayon de lumière derrière chaque héros
-          ctx.globalAlpha = doux(apparition) * 0.22;
-          ctx.fillStyle = PALETTE.e;
-          ctx.fillRect(x + 6, 0, spriteWidth(heros.sprite, ech) - 12, solY);
+        const solY = Math.round(H * 0.82);
+        drawSkyGradient(ctx, W, solY, heros.ciel);
+        drawRidge(ctx, {
+          largeur: W, base: solY, hauteur: 26, couleur: PALETTE["1"],
+          graine: 808 + index * 31, decalage: 0
+        });
+        drawGround(ctx, {
+          x0: 0, x1: W, y: solY, hauteur: H - solY,
+          couleur: PALETTE["0"], couleurArete: PALETTE[heros.aura]
+        });
+
+        // Colonne de lumière derrière le héros : elle le décolle du fond et
+        // donne son ambiance au plan.
+        const cx = Math.round(W * 0.5);
+        ctx.globalAlpha = presence * 0.2;
+        ctx.fillStyle = PALETTE[heros.aura];
+        ctx.fillRect(cx - 54, 0, 108, solY);
+        ctx.globalAlpha = presence * 0.12;
+        ctx.fillRect(cx - 84, 0, 168, solY);
+        ctx.globalAlpha = 1;
+
+        // Le portrait. Hauteur commune de référence, corrigée par l'échelle
+        // propre au personnage : Dyklanne est un nain, il est plus bas.
+        const hauteurBase = Math.round(H * 0.74);
+        {
+          // Entrée : il monte de quelques pixels en se révélant. Le décalage
+          // s'applique au DESSIN, pas à sa position au sol.
+          const monteeEntree = Math.round((1 - ouverture) * 14);
+          const portrait = geometriePortraitHero(heros, cx, solY, hauteurBase, monteeEntree);
+          const { x, y, largeur: l, hauteur: h } = portrait;
+          // Ombre au sol, attachée au personnage : elle suit sa largeur et
+          // son échelle, donc elle ne peut pas se désolidariser.
+          ctx.globalAlpha = presence * 0.5;
+          ctx.fillStyle = PALETTE["0"];
+          ctx.fillRect(cx - Math.round(l * 0.3), solY - 2, Math.round(l * 0.6), 4);
           ctx.globalAlpha = 1;
-          drawSprite(ctx, heros.sprite, x, Math.round(y + glisse), {
-            echelle: ech, alpha: doux(apparition)
-          });
+          dessinerPortraitHero(ctx, portrait, presence);
 
-          // Chaque figure accomplit un geste reconnaissable au lieu de poser.
-          const geste = pulse(s.t, DEBUT + i * CADENCE + 0.55, 0.16, 0.28, 0.35) * doux(apparition);
-          ctx.globalAlpha = geste;
-          ctx.fillStyle = PALETTE[heros.couleur];
-          if (i === 0) {
-            for (let p = 0; p < 34; p += 1) ctx.fillRect(x + 24 + p, y + 5 + Math.round(p * 0.45), 1, 2);
-          } else if (i === 1) {
-            for (let p = 0; p < 4; p += 1) ctx.fillRect(x - 8 + p * 18, y - 9 + Math.round(Math.sin(s.t * 6 + p) * 5), 16, 1);
-          } else if (i === 2) {
-            for (let p = 0; p < 6; p += 1) {
-              const a = s.t * 7 + p * Math.PI / 3;
-              ctx.fillRect(Math.round(x + 20 + Math.cos(a) * 25), Math.round(y + 18 + Math.sin(a) * 17), 3, 3);
+          if (local < 0.2 && s.t > INTRO) s.sfx(heros.sfx + "." + index);
+
+          // Effet signature, émis depuis le CORPS du héros et non du centre
+          // de l'écran : chacun raconte ce que fait sa carte.
+          const rnd = hasardAnime(s, 400 + index);
+          if (presence > 0.6 && rnd() < 0.6) {
+            if (heros.signature === "vie") {
+              // Marinéhote invoque : des motes de lumière montent vers sa main.
+              s.par.emit({
+                x: cx + (rnd() - 0.5) * l * 0.8, y: solY - 6,
+                vx: (rnd() - 0.5) * 10, vy: -26 - rnd() * 26,
+                duree: 1.5, couleur: rnd() > 0.5 ? "e" : "f"
+              });
+            } else if (heros.signature === "trone") {
+              // Connor lévite : la poussière tombe de sa cape.
+              s.par.emit({
+                x: cx + (rnd() - 0.5) * l, y: y + h * 0.5 + rnd() * h * 0.4,
+                vx: (rnd() - 0.5) * 8, vy: 12 + rnd() * 18,
+                duree: 1.2, couleur: rnd() > 0.5 ? "p" : "d"
+              });
+            } else if (heros.signature === "foudre") {
+              // Daemon : des étincelles bleues jaillissent de son gantelet.
+              s.par.emit({
+                x: x + l * 0.24, y: y + h * 0.56,
+                vx: (rnd() - 0.5) * 60, vy: (rnd() - 0.5) * 50,
+                gravite: 40, duree: 0.7, couleur: rnd() > 0.5 ? "m" : "n"
+              });
+            } else {
+              // Dyklanne : la mousse déborde de la chope.
+              s.par.emit({
+                x: x + l * 0.7, y: y + h * 0.22,
+                vx: (rnd() - 0.5) * 12, vy: 16 + rnd() * 14,
+                gravite: 30, duree: 0.9, couleur: rnd() > 0.6 ? "7" : "6"
+              });
             }
-          } else if (i === 3) {
-            ctx.fillRect(x - 12, y + 12, 14, 3);
-            ctx.fillRect(x - 18, y + 10, 5, 7);
-          } else {
-            ctx.fillRect(x + 18, y - 12, 3, 12);
-            ctx.fillRect(x + 12, y - 8, 15, 3);
           }
+        }
+
+        // Cartouche du nom, en bas à gauche : il ne recouvre jamais le visage.
+        if (s.t > INTRO) {
+          const nomAlpha = Math.min(doux(monte(local, 0.5, 0.4)), fermeture);
+          const yNom = Math.round(H * 0.1);
+          ctx.globalAlpha = nomAlpha * 0.72;
+          ctx.fillStyle = PALETTE["0"];
+          ctx.fillRect(0, yNom - 4, Math.round(W * 0.42), 24);
+          ctx.fillStyle = PALETTE[heros.aura];
+          ctx.fillRect(0, yNom - 4, 3, 24);
           ctx.globalAlpha = 1;
-          drawText(ctx, heros.nom, x + spriteWidth(heros.sprite, ech) / 2, 32 + (i % 2) * 12, {
-            echelle: 1, couleur: heros.couleur, ombre: "0", centre: true,
-            espacement: 1, alpha: doux(apparition)
+          drawText(ctx, heros.nom, 12, yNom, {
+            echelle: 2, couleur: heros.aura, ombre: "0", espacement: 1, alpha: nomAlpha
+          });
+          drawText(ctx, heros.titre, 13, yNom + 15, {
+            echelle: 1, couleur: "6", ombre: "0", espacement: 1, alpha: nomAlpha * 0.9
           });
         }
-        drawVignette(ctx, W, H, 0.45);
+        drawVignette(ctx, W, H, 0.5);
       }
     },
-
     // ---------------------------------------------------------------------
     {
       id: "legendes",
@@ -784,37 +881,51 @@ export const PROLOGUE = Object.freeze({
         const { W, H } = s;
         drawSkyGradient(ctx, W, H, ["#0b0713", "#1a1224", "#2a1147", "#1a1224"]);
 
-        // Trois transformations successives. Chacune suit le même geste :
-        // la créature se fige, un éclat la traverse, elle se réduit, un cadre
-        // se referme autour d'elle. C'est le moment charnière du prologue.
+        // Trois transformations successives. Chacune suit le même geste : le
+        // héros se fige, un éclat le traverse, il se réduit vers sa place, et
+        // le cadre de sa VRAIE carte se referme autour de lui. C'est le moment
+        // charnière du prologue — celui qui relie ce qu'on vient de voir à ce
+        // qu'on jouera.
         const sujets = [
-          { sprite: CHEVALIER, ech: 4, teinte: "e", at: 4.2, art: "johanna", nom: "JOHANNA", cout: 4, attaque: 5, vie: 5 },
-          { sprite: HEROS[2].sprite, ech: 4, teinte: "m", at: 7.8, art: "marinehote", nom: "MARINEHOTE", cout: 5, attaque: 4, vie: 6 },
-          { sprite: MAGE, ech: 4, teinte: "u", at: 11.4, art: "claudia", nom: "CLAUDIA", cout: 6, attaque: 4, vie: 5 }
+          { heros: HEROS_AETHERIA[0], at: 4.2, cout: 3, attaque: 1, vie: 5 },
+          { heros: HEROS_AETHERIA[1], at: 7.8, cout: 3, attaque: 1, vie: 2 },
+          { heros: HEROS_AETHERIA[2], at: 11.4, cout: 3, attaque: 3, vie: 4 }
         ];
         const CARTE_L = 58;
         const CARTE_H = 87;
+        const HAUTEUR_HEROS = Math.round(H * 0.62);
 
         for (let i = 0; i < sujets.length; i += 1) {
           const sujet = sujets[i];
+          const heros = sujet.heros;
           const local = s.t - sujet.at;
           if (local < -0.6) continue;
           const cible = { x: W / 2 - CARTE_L / 2 + (i - 1) * 76, y: H * 0.46 - CARTE_H / 2 };
-          const depart = { x: W / 2 - spriteWidth(sujet.sprite, sujet.ech) / 2, y: H * 0.36 };
 
-          const fige = monte(local, 0, 0.5);        // la créature s'immobilise
+          const fige = monte(local, 0, 0.5);        // le héros s'immobilise
           const eclat = pulse(local, 0.5, 0.12, 0.06, 0.3);
           const reduction = doux(monte(local, 0.68, 0.8));
           const cadre = doux(monte(local, 1.2, 0.6));
 
           if (reduction < 1) {
-            const ech = Math.max(1, Math.round(sujet.ech * (1 - reduction * 0.66)));
-            const x = depart.x + (cible.x + CARTE_L / 2 - spriteWidth(sujet.sprite, ech) / 2 - depart.x) * reduction;
-            const y = depart.y + (cible.y + 6 - depart.y) * reduction;
-            drawSprite(ctx, sujet.sprite, Math.round(x), Math.round(y), {
-              echelle: ech,
-              teinte: fige > 0.7 && reduction < 0.2 ? PALETTE["5"] : null
-            });
+            // Le portrait rétrécit et glisse vers l'emplacement de sa carte.
+            // Une seule interpolation pilote la taille ET la position : ils ne
+            // peuvent donc pas se désynchroniser en cours de route.
+            const hauteurAnimee = HAUTEUR_HEROS * (1 - reduction * 0.72);
+            const portrait = geometriePortraitHero(heros, W / 2, H * 0.78, hauteurAnimee);
+            const departX = portrait.x;
+            const departY = portrait.y;
+            portrait.x = Math.round(departX + (cible.x + CARTE_L / 2 - portrait.largeur / 2 - departX) * reduction);
+            portrait.y = Math.round(departY + (cible.y + 6 - departY) * reduction);
+            // Au moment où il se fige, il blanchit : la légende se pétrifie
+            // avant de devenir une image.
+            dessinerPortraitHero(ctx, portrait);
+            if (fige > 0.7 && reduction < 0.25) {
+              ctx.globalAlpha = (fige - 0.7) * 1.6 * (1 - reduction * 4);
+              ctx.fillStyle = PALETTE["7"];
+              ctx.fillRect(portrait.x, portrait.y, portrait.largeur, portrait.hauteur);
+              ctx.globalAlpha = 1;
+            }
           }
           if (eclat > 0) {
             ctx.globalAlpha = eclat;
@@ -825,21 +936,20 @@ export const PROLOGUE = Object.freeze({
           }
           if (cadre > 0) {
             drawSpellahoCard(ctx, Math.round(cible.x), Math.round(cible.y), CARTE_L, CARTE_H, {
-              teinte: sujet.teinte,
+              teinte: heros.aura,
               alpha: cadre,
-              art: getStoryImage(sujet.art),
-              nom: sujet.nom,
+              art: getStoryImage(heros.carte === "roi-sorcier-connor" ? "connor" : heros.id),
+              nom: heros.nom.toLocaleUpperCase("fr"),
               cout: sujet.cout,
               attaque: sujet.attaque,
-              vie: sujet.vie,
-              sprite: sujet.sprite
+              vie: sujet.vie
             });
             const rnd = hasardAnime(s, 610 + i);
             if (cadre > 0.9 && rnd() < 0.2) {
               s.par.emit({
                 x: cible.x + rnd() * CARTE_L, y: cible.y + rnd() * CARTE_H,
                 vx: (rnd() - 0.5) * 12, vy: -8 - rnd() * 12,
-                duree: 1.1, couleur: sujet.teinte
+                duree: 1.1, couleur: heros.aura
               });
             }
           }
@@ -1052,7 +1162,7 @@ export const PROLOGUE = Object.freeze({
         const { W, H } = s;
         drawSkyGradient(ctx, W, H, ["#0b0713", "#1a1224", "#2d2038", "#1a1224"]);
         const CARTES = [
-          { sprite: HEROS[2].sprite, teinte: "m", at: 0.8, art: "marinehote", nom: "MARINEHOTE", cout: 5, attaque: 4, vie: 6 },
+          { teinte: "e", at: 0.8, art: "marinehote", nom: "MARINEHOTE", cout: 5, attaque: 4, vie: 6 },
           { sprite: MAGE, teinte: "u", at: 4.5, art: "claudia", nom: "CLAUDIA", cout: 6, attaque: 4, vie: 5 },
           { sprite: MAGE, teinte: "i", at: 8.2, art: "rena", nom: "RENA", cout: 8, attaque: 8, vie: 8 }
         ];
@@ -1122,13 +1232,19 @@ export const PROLOGUE = Object.freeze({
           ctx.fillStyle = k < 0.06 ? PALETTE.c : PALETTE.b;
           ctx.fillRect(marge, y, W - marge * 2, 1);
         }
-        // Silhouette d'épaules au premier plan : on est derrière quelqu'un.
+        // Le joueur n'est plus une masse noire générique : la référence
+        // fournie devient un véritable sprite 16-bit vu de dos. Son chapeau
+        // de paille et sa veste rouge restent reconnaissables sans détourner
+        // le regard du deck posé devant lui.
+        const respiration = Math.round(Math.sin(s.t * 2.4));
+        const joueurEchelle = 2;
+        const joueurX = Math.round(W / 2 - spriteWidth(JOUEUR_DOS, joueurEchelle) / 2);
+        const joueurY = H - spriteHeight(JOUEUR_DOS, joueurEchelle) + 7 + respiration;
+        ctx.globalAlpha = 0.5;
         ctx.fillStyle = PALETTE["0"];
-        ctx.fillRect(0, H - 34, W, 34);
-        for (let x = 0; x < W; x += 1) {
-          const bosse = Math.round(Math.sin((x / W) * Math.PI) * 22);
-          ctx.fillRect(x, H - 34 - bosse, 1, bosse);
-        }
+        ctx.fillRect(joueurX - 8, H - 9, spriteWidth(JOUEUR_DOS, joueurEchelle) + 16, 9);
+        ctx.globalAlpha = 1;
+        drawSprite(ctx, JOUEUR_DOS, joueurX, joueurY, { echelle: joueurEchelle });
 
         // Le deck posé sur la table.
         const deckX = Math.round(W / 2 - spriteWidth(DECK, 3) / 2);
@@ -1158,8 +1274,8 @@ export const PROLOGUE = Object.freeze({
           ctx.fillRect(x - 8, y - 8, l + 16, h + 16);
           ctx.globalAlpha = 1;
           drawSpellahoCard(ctx, x, y, l, h, {
-            teinte: "m", art: getStoryImage("marinehote"), nom: "MARINEHOTE",
-            cout: 5, attaque: 4, vie: 6, sprite: HEROS[2].sprite
+            teinte: "e", art: getStoryImage("marinehote"), nom: "MARINEHOTE",
+            cout: 3, attaque: 1, vie: 5
           });
           const rnd = hasardAnime(s, 901);
           if (rnd() < 0.3) {

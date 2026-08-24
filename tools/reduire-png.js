@@ -10,6 +10,7 @@
 //           effacer, sinon la carte porte un carre beige.
 // =====================================================================
 import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
 const require = createRequire(import.meta.url);
 const fs = require("fs");
 const zlib = require("zlib");
@@ -192,9 +193,13 @@ function ecrirePng(chemin, image) {
   ]));
 }
 
-module.exports = { lirePng, reduire, masquerCercle, ecrirePng };
+// Export ESM : le projet est passé en `"type": "module"`, et `module.exports`
+// y lève à l'évaluation — l'outil ne démarrait plus du tout.
+export { lirePng, reduire, masquerCercle, ecrirePng };
 
-if (require.main === module) {
+// Exécution directe en ligne de commande. `require.main` n'existe pas en
+// ESM : on compare l'URL du module à celle passée à node.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [source, destination, taille, rayon] = process.argv.slice(2);
   if (!source || !destination) {
     console.error("Usage : node tools/reduire-png.js <source> <destination> <taille> [rayon]");

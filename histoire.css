@@ -161,6 +161,15 @@
   display: none;
 }
 
+/* Le plateau et l'accueil restent montés derrière le calque. Sans verrou
+   explicite, une molette ou un glissement tactile peut encore déplacer ce
+   document invisible, puis rendre la page décalée au retour. */
+body.story-open,
+html:has(body.story-open) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* Le cadre tient le format 16:9 et centre l'image. Le reste de l'écran
    reste noir : ce sont les bandes, jamais une déformation du pixel art. */
 .story-frame {
@@ -244,6 +253,10 @@
   text-transform: uppercase;
   text-shadow: 0 2px #000;
   pointer-events: none;
+}
+
+.story-hud[hidden] {
+  display: none;
 }
 
 .story-hud > :nth-child(2) {
