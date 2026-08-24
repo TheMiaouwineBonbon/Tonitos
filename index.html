@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b0705" />
     <!-- Version de cette page. Le script de fin de body la compare à
          `version.json` : c'est ce qui détecte un index.html périmé. -->
-    <meta name="spellaho-build" content="20260823-sauvegarde-2" />
+    <meta name="spellaho-build" content="20260824-histoire-2" />
     <!-- GitHub Pages sert tout en `max-age=600`, index.html compris, et
          on ne peut pas y changer les en-têtes. Ces deux lignes demandent
          au navigateur de revalider le document à chaque visite : le HTML
@@ -46,12 +46,13 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=20260823-battlefield-framing-1" />
-    <link rel="stylesheet" href="./polish.css?v=20260823-battlefield-framing-1" />
+    <link rel="stylesheet" href="./styles.css?v=20260823-consolidation-1" />
+    <link rel="stylesheet" href="./polish.css?v=20260823-consolidation-1" />
     <link rel="stylesheet" href="./carte-modele.css?v=20260823-visual-1" />
-    <link rel="stylesheet" href="./accueil.css?v=20260823-sauvegarde-2" />
+    <link rel="stylesheet" href="./accueil.css?v=20260823-consolidation-1" />
     <link rel="stylesheet" href="./menu-jeu.css?v=20260823-sauvegarde-2" />
     <link rel="stylesheet" href="./plateau-mobile.css?v=20260823-sauvegarde-2" />
+    <link rel="stylesheet" href="./histoire.css?v=20260824-histoire-2" />
   </head>
   <body data-mobile-view="board">
     <aside id="orientation-gate" class="orientation-gate" aria-labelledby="orientation-title">
@@ -83,9 +84,25 @@
 
       <header class="home-top">
         <!-- Logo seul : la baseline sous le titre faisait « site web » plus
-             que « jeu », et le numéro de version vit déjà en bas d'écran. -->
+             que « jeu », et le numéro de version vit déjà en bas d'écran.
+             L'Histoire se tient juste à côté, en petit : c'est une porte
+             d'entrée vers l'univers, pas une cinquième destination du menu,
+             et la grille des tuiles garde ses quatre entrées. -->
         <div class="home-brand">
           <img class="home-logo" src="./Images/Logo%20Jeu/Spellaho.png" alt="Spellaho" />
+          <button class="home-lore" type="button" data-goto="histoire"
+                  aria-label="Histoire — les origines d'Aetheria">
+            <span class="home-lore-mark" aria-hidden="true">
+              <!-- Un livre ouvert d'où s'échappe une étincelle : le lore, en
+                   un seul glyphe dessiné, net à toutes les tailles. -->
+              <svg viewBox="0 0 16 16" width="16" height="16" focusable="false" aria-hidden="true">
+                <path d="M1 4.2 7.4 3v9.4L1 13.6z" fill="currentColor" opacity=".82" />
+                <path d="M15 4.2 8.6 3v9.4l6.4 1.2z" fill="currentColor" opacity=".62" />
+                <path d="M8 1.4 8.7 3.3 10.6 4 8.7 4.7 8 6.6 7.3 4.7 5.4 4 7.3 3.3z" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="home-lore-text">Histoire</span>
+          </button>
         </div>
         <button id="home-profile" class="home-profile" type="button" aria-label="Profil du joueur — ouvrir la sélection de partie">
           <img id="home-profile-grade" class="home-profile-grade" src="./Images/Grade/Niveau%20D%C3%A9butant.png" alt="" />
@@ -157,7 +174,10 @@
       </main>
 
       <footer class="home-bottom">
-        <button class="home-link" type="button" data-goto="credits">Crédits</button>
+        <span class="home-bottom-gauche">
+          <button class="home-link" type="button" data-goto="credits">Crédits</button>
+          <span class="home-studio">GIGAME</span>
+        </span>
         <span class="home-version" id="home-version">Spellaho</span>
       </footer>
 
@@ -341,6 +361,19 @@
           <p id="home-collection-empty" class="home-empty" hidden>Aucune carte ne correspond à cette recherche.</p>
         </section>
 
+        <!-- Histoire. L'écran présente les chapitres ; la cinématique
+             elle-même vit dans son propre calque plein écran, hors des
+             panneaux, parce qu'elle doit couvrir tout l'écran sans hériter
+             du défilement ni du fond des panneaux. -->
+        <section class="home-panel" data-panel="histoire" aria-labelledby="home-histoire-title" hidden>
+          <header class="home-panel-head">
+            <button class="home-back" type="button" data-home-back>← Accueil</button>
+            <h2 id="home-histoire-title">Histoire</h2>
+            <p>Découvrez les origines d'Aetheria et de Spellaho.</p>
+          </header>
+          <div class="home-chapitres" id="home-chapitres"></div>
+        </section>
+
         <section class="home-panel" data-panel="rules" aria-labelledby="home-rules-title" hidden>
           <header class="home-panel-head">
             <button class="home-back" type="button" data-home-back>← Accueil</button>
@@ -480,6 +513,50 @@
           <object id="home-card-zoom-img" type="image/svg+xml" role="img" aria-label=""></object>
           <figcaption id="home-card-zoom-caption"></figcaption>
         </figure>
+      </div>
+    </div>
+
+    <!-- ----------------------------------------------------------------- -->
+    <!-- Cinématique « Les légendes d'Aetheria ».                          -->
+    <!-- Calque plein écran, hors des panneaux de l'accueil : elle doit    -->
+    <!-- couvrir tout l'écran sans hériter de leur fond ni de leur         -->
+    <!-- défilement. Masqué tant que histoire.js ne l'ouvre pas.           -->
+    <!-- ----------------------------------------------------------------- -->
+    <div id="story" class="story" hidden>
+      <div class="story-frame">
+        <canvas class="story-canvas" data-story-canvas width="480" height="270"
+                role="img" aria-label="Cinématique du prologue d'Aetheria"></canvas>
+
+        <div class="story-loading" role="status" aria-live="polite">
+          <span class="story-loading-glyph" aria-hidden="true">✦</span>
+          Préparation des archives d'Aetheria…
+        </div>
+
+        <div class="story-hud" aria-hidden="true">
+          <span>Archives d'Aetheria</span>
+          <span data-story-scene>1 / 14</span>
+          <span class="story-progress-rail"><i data-story-progress></i></span>
+        </div>
+
+        <!-- Sous-titres. Du texte HTML et non du canvas : il reste net à
+             toute taille, lisible sans le son, et accessible. -->
+        <div class="story-dialogue" data-story-dialogue hidden>
+          <p class="story-speaker">Rena</p>
+          <p class="story-line" data-story-line aria-live="polite"></p>
+          <p class="story-dialogue-hint">Cliquer ou appuyer sur Entrée pour accélérer</p>
+        </div>
+
+        <button class="story-skip" type="button" data-story-skip aria-label="Passer toute la cinématique">Passer l'histoire&nbsp; ▸</button>
+
+        <div class="story-end" data-story-end hidden>
+          <p class="story-end-title">Prologue terminé</p>
+          <p class="story-end-copy">Les archives d'Aetheria restent ouvertes.</p>
+          <div class="story-end-actions">
+            <button class="story-button story-button--primary" type="button" data-story-play>Jouer</button>
+            <button class="story-button" type="button" data-story-replay>Rejouer</button>
+            <button class="story-button" type="button" data-story-back>Retour</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1026,8 +1103,8 @@
          navigateur de garder en cache les 300 Ko de modules du jeu.
          Elles se bump à la main, une seule fois par livraison. -->
     <script type="module">
-      import("./accueil.js?v=20260823-ulgod-musique-1");
-      import("./game.js?v=20260823-battlefield-framing-2");
+      import("./accueil.js?v=20260824-histoire-2");
+      import("./game.js?v=20260823-consolidation-1");
       import("./menu-jeu.js?v=20260823-ulgod-musique-1");
     </script>
 

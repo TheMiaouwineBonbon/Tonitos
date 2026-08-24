@@ -1814,10 +1814,6 @@ button.zone-pile:hover {
 }
 
 @media (max-width: 1240px) {
-  .game-layout {
-    grid-template-columns: 1fr;
-  }
-
   .side-panel {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
@@ -1838,10 +1834,6 @@ button.zone-pile:hover {
 }
 
 @media (max-width: 920px) {
-  .app-shell {
-    padding: 12px;
-  }
-
   .topbar {
     align-items: stretch;
     flex-direction: column;
@@ -1897,12 +1889,6 @@ button.zone-pile:hover {
     padding-right: 0;
     padding-bottom: 16px;
   }
-
-  .hand-row .game-card:hover,
-  .hand-row .game-card:focus-within {
-    transform: translateY(-16px) scale(1.08);
-  }
-
   .card-modal-panel {
     grid-template-columns: 1fr;
     width: min(560px, 100%);
@@ -1914,10 +1900,6 @@ button.zone-pile:hover {
 }
 
 @media (max-width: 600px) {
-  .board-stage {
-    padding: 10px;
-  }
-
   .hero-medallion {
     width: 56px;
     height: 56px;
@@ -1948,14 +1930,6 @@ button.zone-pile:hover {
 
   .card-modal-panel {
     padding: 14px;
-  }
-
-  .card-modal-card .game-card {
-    width: min(300px, 100%);
-  }
-
-  .card-modal-card .card-content {
-    min-height: 500px;
   }
 }
 
@@ -2624,11 +2598,6 @@ button.mat-zone--exile:focus-visible {
   .menu-deck-summary strong {
     grid-column: auto;
   }
-
-  .topbar h1 {
-    font-size: 30px;
-  }
-
   .centerline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2657,26 +2626,6 @@ button.mat-zone--exile:focus-visible {
     font-size: 13px;
   }
 
-  .mat-zone--commander {
-    padding: 0;
-  }
-
-  .commander-portrait {
-    width: 48%;
-  }
-
-  .commander-info h2 {
-    font-size: 9px;
-  }
-
-  .commander-stats {
-    gap: 2px;
-  }
-
-  .stat-orb {
-    padding: 2px 4px;
-  }
-
   .stat-orb strong {
     font-size: 10px;
   }
@@ -2690,41 +2639,16 @@ button.mat-zone--exile:focus-visible {
     min-height: 27px;
   }
 
-  .mat-zone--field .compact .cost-badge {
-    width: 22px;
-    height: 22px;
-    font-size: 10px;
-  }
-
-  .mat-zone--field .compact .card-name {
-    font-size: 9px;
-  }
-
   .mat-zone--field .compact .card-stats {
     display: none;
   }
 
   .mat-zone--field .land-permanent {
-    min-height: 24px;
-    max-width: 64px;
-    padding: 2px 4px;
     font-size: 8px;
   }
-
-  .mat-zone--field .land-gem {
-    width: 10px;
-    height: 10px;
-  }
-
   .mat-zone--field .empty-slot {
     font-size: 8px;
   }
-
-  .hand-row .game-card:hover,
-  .hand-row .game-card:focus-within {
-    transform: none;
-  }
-
   .card-preview {
     display: none;
   }
@@ -2756,15 +2680,6 @@ button.mat-zone--exile:focus-visible {
   .commander-info h2,
   .commander-stats {
     display: none;
-  }
-
-  .mat-zone--commander {
-    padding: 0;
-  }
-
-  .commander-portrait {
-    top: 42%;
-    width: 58%;
   }
 }
 
@@ -3313,16 +3228,6 @@ button.mat-zone--exile:focus-visible {
 }
 
 @media (max-width: 760px) {
-  .hand-row {
-    min-height: 280px;
-    padding-top: 12px;
-  }
-
-  .hand-row .game-card {
-    width: 158px;
-    min-width: 158px;
-  }
-
   .gallery-card {
     width: min(220px, 100%);
     justify-self: center;
@@ -4006,6 +3911,15 @@ button.mat-zone--exile:focus-visible {
   padding: 5px;
 }
 
+/* Écart entre créatures : il couvre exactement les deux débords latéraux du
+   corps (--unit-overhang), sinon deux voisines se chevauchent.
+   updateFieldMetrics() le recalcule à partir de la largeur réellement
+   obtenue ; la valeur ci-dessous ne sert qu'avant le premier rendu. */
+.mat-zone--field .board-row {
+  --field-gap: 10px;
+  gap: var(--field-gap);
+}
+
 .mat-zone--field .board-row {
   overflow: visible;
 }
@@ -4016,11 +3930,13 @@ button.mat-zone--exile:focus-visible {
   overflow-y: hidden;
 }
 
+/* Format d'une carte posée sur le terrain. La hauteur définitive est fixée
+   par polish.css, qui détient le facteur --battlefield-card-scale. */
 .mat-zone--field .board-row .game-card {
   width: auto;
   min-width: 0;
   height: 100%;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   aspect-ratio: 2 / 3;
 }
 
@@ -4304,11 +4220,6 @@ button.mat-zone--exile:focus-visible {
     width: min(330px, 86vw);
     max-height: 190px;
   }
-
-  .topbar-logo {
-    height: 44px;
-  }
-
   .board-stage::before {
     opacity: 0.22;
   }
@@ -5135,10 +5046,7 @@ body.is-dragging {
   margin: 0 auto 12px;
   border: 2px solid #dfbd6a;
   border-radius: 50%;
-  background:
-    linear-gradient(rgba(5, 5, 10, 0.26), rgba(5, 5, 10, 0.4)),
-    var(--handoff-art, var(--hero-avatar)) var(--handoff-art-x) var(--handoff-art-y) / cover no-repeat,
-    linear-gradient(145deg, #263c5b, #170d18);
+  background: linear-gradient(145deg, #263c5b, #170d18);
   box-shadow: 0 0 24px rgba(86, 150, 255, 0.28);
 }
 
@@ -5157,7 +5065,9 @@ body.is-dragging {
 }
 
 .turn-handoff-avatar::after {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 48%, rgba(3, 3, 8, 0.45));
+  background:
+    linear-gradient(rgba(5, 5, 10, 0.26), rgba(5, 5, 10, 0.4)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 48%, rgba(3, 3, 8, 0.45));
   box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.52);
 }
 

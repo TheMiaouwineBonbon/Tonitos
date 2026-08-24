@@ -224,7 +224,65 @@ export const SOUND_LIBRARY = {
       { at: 0.13, freq: 988, type: "triangle", dur: 0.34, gain: 0.1 },
       { at: 0.24, freq: 1318, type: "sine", dur: 0.4, gain: 0.08 }
     ]);
-  } }
+  } },
+
+  // --- Cinématique « Les légendes d'Aetheria » ---------------------------
+  // Tous synthétisés, comme le reste : la cinématique n'ajoute donc aucun
+  // fichier à charger, et ne peut pas produire de 404.
+  "histoire.feu": { bus: "sfx", render: (c, d, t) =>
+    noise(c, d, t, { dur: 1.6, gain: 0.045, filter: "lowpass", freq: 620, sweepTo: 300, q: 0.5 }) },
+  "histoire.page": { bus: "sfx", render: (c, d, t) =>
+    noise(c, d, t, { dur: 0.34, gain: 0.11, filter: "highpass", freq: 1800, sweepTo: 900 }) },
+  "histoire.presage": { bus: "sfx", render: (c, d, t) => {
+    tone(c, d, t, { freq: 62, type: "sine", dur: 1.5, gain: 0.16 });
+    return tone(c, d, t + 0.1, { freq: 93, type: "triangle", dur: 1.3, gain: 0.07, sweepTo: 62 });
+  } },
+  "histoire.impact": { bus: "sfx", render: (c, d, t) => {
+    noise(c, d, t, { dur: 0.7, gain: 0.24, filter: "lowpass", freq: 1600, sweepTo: 90 });
+    return tone(c, d, t, { freq: 110, type: "sawtooth", dur: 0.6, gain: 0.2, sweepTo: 40 });
+  } },
+  "histoire.foudre": { bus: "sfx", render: (c, d, t) => {
+    noise(c, d, t, { dur: 0.16, gain: 0.2, filter: "highpass", freq: 3200 });
+    return noise(c, d, t + 0.08, { dur: 0.9, gain: 0.17, filter: "lowpass", freq: 900, sweepTo: 70 });
+  } },
+  "histoire.fissure": { bus: "sfx", render: (c, d, t) => {
+    noise(c, d, t, { dur: 0.9, gain: 0.13, filter: "bandpass", freq: 260, sweepTo: 80, q: 1.6 });
+    return tone(c, d, t, { freq: 74, type: "sawtooth", dur: 0.8, gain: 0.1, sweepTo: 38 });
+  } },
+  "histoire.mutation": { bus: "sfx", render: (c, d, t) => {
+    tone(c, d, t, { freq: 180, type: "sawtooth", dur: 0.5, gain: 0.12, sweepTo: 720 });
+    return noise(c, d, t + 0.05, { dur: 0.4, gain: 0.1, filter: "bandpass", freq: 1400, sweepTo: 3000, q: 1.2 });
+  } },
+  // Révélation d'un monstre : coup grave, puis souffle qui s'ouvre.
+  "histoire.revelation": { bus: "sfx", render: (c, d, t) => {
+    tone(c, d, t, { freq: 128, type: "sawtooth", dur: 0.42, gain: 0.16, sweepTo: 62 });
+    return noise(c, d, t, { dur: 0.5, gain: 0.13, filter: "bandpass", freq: 700, sweepTo: 2400, q: 0.8 });
+  } },
+  // Arrivée d'un héros : quinte montante, claire.
+  "histoire.heros": { bus: "sfx", render: (c, d, t) => sequence(c, d, t, [
+    { at: 0, freq: 523, type: "triangle", dur: 0.22, gain: 0.09 },
+    { at: 0.09, freq: 784, type: "triangle", dur: 0.28, gain: 0.08 }
+  ]) },
+  // Une légende devient une carte : éclat cristallin puis pose.
+  "histoire.legende": { bus: "sfx", render: (c, d, t) => {
+    noise(c, d, t, { dur: 0.3, gain: 0.12, filter: "highpass", freq: 2600, sweepTo: 6000 });
+    return sequence(c, d, t, [
+      { at: 0.02, freq: 1046, type: "sine", dur: 0.26, gain: 0.08 },
+      { at: 0.12, freq: 1568, type: "sine", dur: 0.34, gain: 0.06 }
+    ]);
+  } },
+  "histoire.logo": { bus: "sfx", render: (c, d, t) => {
+    noise(c, d, t, { dur: 0.6, gain: 0.1, filter: "bandpass", freq: 1200, sweepTo: 5200, q: 0.6 });
+    return sequence(c, d, t, [
+      { at: 0, freq: 392, type: "triangle", dur: 0.4, gain: 0.11 },
+      { at: 0.14, freq: 587, type: "triangle", dur: 0.44, gain: 0.1 },
+      { at: 0.28, freq: 784, type: "sine", dur: 0.7, gain: 0.09 }
+    ]);
+  } },
+  // Voix de Rena : une ponctuation discrète à chaque réplique, pas une
+  // syllabe par lettre — répété quarante fois, ce serait insupportable.
+  "histoire.voix": { bus: "sfx", render: (c, d, t) =>
+    tone(c, d, t, { freq: 430, type: "triangle", dur: 0.1, gain: 0.045, sweepTo: 520 }) }
 };
 
 // --- Gestionnaire ------------------------------------------------------
@@ -398,24 +456,24 @@ export const MUSIC_TRACKS = [
   { id: "monde-englouti", nom: "Monde englouti", scenes: ["menu", "game"] },
   { id: "amour-d-aldia", nom: "Amour d'Aldia", scenes: ["menu", "game"] },
   { id: "cite-aethran", nom: "Cité Aethran", scenes: ["game"] },
-  { id: "balade-de-rena", nom: "Balade de Rena", scenes: ["game"] },
+  { id: "balade-de-rena", nom: "Balade de Rena", scenes: ["game", "histoire-rena"] },
   { id: "elfe-theme", nom: "Elfe", scenes: ["game"] },
   { id: "argonien-theme", nom: "Argonien", scenes: ["game"] },
-  { id: "tristesse-d-umi", nom: "Tristesse d'UMI", scenes: ["game"] },
+  { id: "tristesse-d-umi", nom: "Tristesse d'UMI", scenes: ["game", "histoire-sombre"] },
   { id: "khajiit-theme", nom: "Khajiit", scenes: ["game"] },
-  { id: "mystery", nom: "Mystery", scenes: ["game"] },
-  { id: "danse-malefique", nom: "Danse Maléfique", scenes: ["game"] },
+  { id: "mystery", nom: "Mystery", scenes: ["game", "histoire-mystere"] },
+  { id: "danse-malefique", nom: "Danse Maléfique", scenes: ["game", "histoire-guerre"] },
   { id: "danse-de-la-magicienne", nom: "Danse de la magicienne", scenes: ["game"] },
   { id: "marche-du-robot", nom: "Marche du robot", scenes: ["game"] },
   { id: "le-gardien", nom: "Le Gardien", scenes: ["game"] },
   { id: "parasite-theme", nom: "Parasite", scenes: ["game"] },
   { id: "secret-de-daemond", nom: "Secret de Daemond", scenes: ["game"] },
-  { id: "ranch-des-chevaliers", nom: "Ranch des Chevaliers", scenes: ["game"] },
+  { id: "ranch-des-chevaliers", nom: "Ranch des Chevaliers", scenes: ["game", "histoire-taverne"] },
   { id: "marinehote-theme", nom: "Marinéhote", scenes: ["game"] },
   { id: "l-amour-du-guerrier", nom: "L'amour du Guerrier", scenes: ["game"] },
   { id: "le-chevalier-errant", nom: "Le Chevalier Errant", scenes: ["game"] },
   { id: "le-p-tit-robot", nom: "Le p'tit Robot", scenes: ["game"] },
-  { id: "retour-du-hero", nom: "Retour du héros", scenes: ["game"] }
+  { id: "retour-du-hero", nom: "Retour du héros", scenes: ["game", "histoire-final"] }
 ];
 
 class MusicPlayer {

@@ -15,6 +15,15 @@
    ===================================================================== */
 
 .home {
+  /* Encoche et Dynamic Island de l'iPhone. En paysage la caméra mord sur
+     un bord de l'écran, et elle change de côté selon le sens de rotation :
+     une marge fixe serait juste d'un côté et fausse de l'autre. Chaque
+     bande de l'accueil réserve donc au moins la zone sûre, comme le fait
+     déjà le plateau de jeu. Le repli à 0 couvre les navigateurs qui
+     n'exposent pas env() — sur un écran sans encoche, rien ne bouge. */
+  --home-safe-left: env(safe-area-inset-left, 0px);
+  --home-safe-right: env(safe-area-inset-right, 0px);
+
   --or: var(--gold, #e1ad4b);
   --or-clair: var(--amber, #ffd47a);
   --encre: var(--text, #fff2d5);
@@ -150,7 +159,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: clamp(10px, 2.2vh, 22px) clamp(14px, 3vw, 34px);
+  padding-block: clamp(10px, 2.2vh, 22px);
+  padding-inline:
+    max(clamp(14px, 3vw, 34px), var(--home-safe-left))
+    max(clamp(14px, 3vw, 34px), var(--home-safe-right));
 }
 
 .home-brand {
@@ -240,18 +252,48 @@
   align-content: center;
   justify-items: center;
   gap: clamp(18px, 4vh, 46px);
-  padding: clamp(8px, 2vh, 24px) clamp(14px, 4vw, 40px);
+  padding-block: clamp(8px, 2vh, 24px);
+  padding-inline:
+    max(clamp(14px, 4vw, 40px), var(--home-safe-left))
+    max(clamp(14px, 4vw, 40px), var(--home-safe-right));
   min-height: 0;
 }
 
 /* --- Le portail ------------------------------------------------------ */
 
 .home-portal {
+  /* Diamètre de référence du portail. Tout en découle : la boîte, le rayon
+     des orbites et le débord décoratif. Une seule valeur, donc les anneaux
+     ne peuvent plus se désaccorder de leur boîte. */
+  --portal-size: clamp(210px, 34vh, 330px);
+  /* Géométrie du système d'orbites. Déclarée ici et non sur .home-energies
+     parce que c'est elle qui fixe l'encombrement réel du portail : les
+     enfants en héritent telle quelle. */
+  --base: var(--portal-size);
+  /* Diamètre du disque central, repris à l'identique de `.home-play` :
+     la première orbite part de son bord, jamais de dessous. La boule
+     Lumière, la plus intérieure, tournait sinon derrière l'or et ne se
+     voyait pas — on croyait à une énergie manquante. */
+  --bouton: clamp(132px, 21vh, 194px);
+  --depart: calc(var(--bouton) / 2 + 18px);
+  --pas: calc(var(--base) * 0.072);
+  /* L'orbite la plus large sort de la boîte du portail. Le débord se déduit
+     donc du système lui-même — rayon de la cinquième orbite plus le demi-
+     diamètre de la plus grosse orbe (14px) — et jamais d'un pourcentage
+     recopié : le pas et le départ changent entre bureau et paysage, si bien
+     que le même portail déborde de 14 % ici et de 33 % là.
+     La mise en page réserve ce débord ; sans lui le bord de l'écran rogne
+     le portail, ce que masquait jusqu'ici un décalage de 13 vw en transform. */
+  --portal-bleed: max(
+    0px,
+    calc(var(--depart) + var(--pas) * 4 + 7px - var(--portal-size) / 2)
+  );
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(210px, 34vh, 330px);
-  height: clamp(210px, 34vh, 330px);
+  width: var(--portal-size);
+  height: var(--portal-size);
+  margin-inline: var(--portal-bleed);
   animation: home-entree-portail 0.75s 0.1s both cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
@@ -310,20 +352,12 @@
 
    L'anneau porte la rotation, l'élément interne porte l'orbe. Cette
    séparation évite qu'un `transform` n'écrase l'autre. */
+/* Rayons et pas viennent de .home-portal : une seule géométrie, dont le
+   débord réservé par la mise en page est lui aussi déduit. */
 .home-energies {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* Base commune : tous les rayons en découlent, donc l'écart entre deux
-     orbites reste proportionnel quelle que soit la taille de l'écran. */
-  --base: clamp(210px, 34vh, 330px);
-  /* Diamètre du disque central, repris à l'identique de `.home-play` :
-     la première orbite part de son bord, jamais de dessous. La boule
-     Lumière, la plus intérieure, tournait sinon derrière l'or et ne se
-     voyait pas — on croyait à une énergie manquante. */
-  --bouton: clamp(132px, 21vh, 194px);
-  --depart: calc(var(--bouton) / 2 + 18px);
-  --pas: calc(var(--base) * 0.072);
 }
 
 .home-orbite {
@@ -546,7 +580,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: clamp(8px, 1.6vh, 16px) clamp(14px, 3vw, 34px);
+  padding-block: clamp(8px, 1.6vh, 16px);
+  padding-inline:
+    max(clamp(14px, 3vw, 34px), var(--home-safe-left))
+    max(clamp(14px, 3vw, 34px), var(--home-safe-right));
   font-size: 12px;
   color: var(--encre-douce);
 }
@@ -596,7 +633,10 @@
   gap: clamp(10px, 2vh, 18px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: clamp(14px, 3vh, 30px) clamp(14px, 4vw, 48px) clamp(20px, 4vh, 44px);
+  padding-block: clamp(14px, 3vh, 30px) clamp(20px, 4vh, 44px);
+  padding-inline:
+    max(clamp(14px, 4vw, 48px), var(--home-safe-left))
+    max(clamp(14px, 4vw, 48px), var(--home-safe-right));
   background:
     radial-gradient(ellipse 90% 60% at 50% 0%, rgba(120, 70, 26, 0.4), transparent 62%),
     rgba(8, 5, 4, 0.94);
@@ -1402,29 +1442,42 @@
 @media (max-height: 560px) and (orientation: landscape) {
   .home-stage {
     grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
     align-items: center;
     gap: clamp(12px, 3vw, 30px);
   }
 
+  /* Chaque bloc nomme sa case. Le placement automatique dépendait de
+     l'ordre du DOM ET du nombre de blocs visibles : dès que « Reprendre la
+     partie » s'affichait, il occupait la ligne 1 de la colonne 2 et
+     renvoyait les tuiles sous le portail, laissant la moitié droite de
+     l'écran vide. L'accueil semblait donc casser une fois sur deux, selon
+     qu'une partie était en cours ou non.
+     Le portail traverse les deux lignes, les tuiles tiennent la première,
+     le bandeau de reprise se glisse dessous. Masqué il est en display:none,
+     donc sa ligne se referme d'elle-même. */
+  /* Écran bas : le système se resserre par sa base, mais le pas est
+     ÉLARGI (9,5 % au lieu de 7,2 %) et les orbes réduites. Un pas
+     simplement proportionnel retombait à 12 px pour des orbes de 12 à
+     15 px, et deux énergies alignées se recouvraient à nouveau.
+     --portal-bleed se recalcule seul à partir de ces valeurs. */
   .home-portal {
-    width: clamp(150px, 40vh, 210px);
-    height: clamp(150px, 40vh, 210px);
+    --portal-size: clamp(150px, 40vh, 210px);
+    --bouton: clamp(100px, 26vh, 132px);
+    --depart: calc(var(--bouton) / 2 + 14px);
+    --pas: calc(var(--base) * 0.095);
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .home-menu {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   .home-play {
     width: clamp(100px, 26vh, 132px);
     height: clamp(100px, 26vh, 132px);
-  }
-
-  /* Écran bas : le système se resserre par sa base, mais le pas est
-     ÉLARGI (9,5 % au lieu de 7,2 %) et les orbes réduites. Un pas
-     simplement proportionnel retombait à 12 px pour des orbes de 12 à
-     15 px, et deux énergies alignées se recouvraient à nouveau. */
-  .home-energies {
-    --base: clamp(150px, 40vh, 210px);
-    --bouton: clamp(100px, 26vh, 132px);
-    --depart: calc(var(--bouton) / 2 + 14px);
-    --pas: calc(var(--base) * 0.095);
   }
 
   .home-orbite[data-energy="Blanc"] { --taille: 8px; }
@@ -2035,60 +2088,20 @@
 }
 
 /* =====================================================================
-   Téléphone — recentrage de la scène d'accueil
+   Téléphone — centrage de la scène d'accueil
    ---------------------------------------------------------------------
-   Sur téléphone, le portail et la rangée de tuiles tiraient l'ensemble
-   vers la gauche. On les décale vers la droite : 13 % de la largeur de
-   l'écran pour le portail — qui porte le bouton Jouer — et 10 % pour les
-   tuiles.
+   Le portail et les tuiles portaient ici un décalage vers la droite de
+   13 % et 10 % de la largeur d'écran, plus une copie de l'animation
+   d'entrée pour que celle-ci ne l'efface pas. Ils compensaient un
+   placement en grille erroné : en paysage, « Reprendre la partie » prenait
+   la ligne 1 de la colonne 2 et renvoyait les tuiles sous le portail, si
+   bien que toute la scène semblait tirée vers la gauche.
 
-   Le décalage passe par `transform`, jamais par une marge : il ne
-   participe pas au calcul de mise en page, donc il ne peut pas allonger
-   le document ni provoquer de défilement horizontal. La valeur est
-   plafonnée par `min()` avec la place réellement disponible à droite,
-   sinon un écran étroit pousserait les tuiles hors du cadre.
+   Les cases sont désormais nommées (voir la règle .home-portal /
+   .home-menu plus haut), donc la scène est centrée par construction. La
+   compensation, elle, désalignait : en portrait elle poussait le portail à
+   44 px du centre alors que le bandeau de reprise restait, lui, centré.
    ===================================================================== */
-
-/* Téléphone en paysage — le mode de jeu. */
-@media (max-width: 960px) and (max-height: 560px) {
-  .home-portal {
-    transform: translateX(min(13vw, calc((100vw - 100%) / 2 - 8px)));
-  }
-
-  .home-menu {
-    transform: translateX(min(10vw, calc((100vw - 100%) / 2 - 8px)));
-  }
-}
-
-/* Téléphone en portrait. */
-@media (max-width: 560px) {
-  .home-portal {
-    transform: translateX(min(13vw, calc((100vw - 100%) / 2 - 8px)));
-  }
-
-  .home-menu {
-    transform: translateX(min(10vw, calc((100vw - 100%) / 2 - 8px)));
-  }
-}
-
-/* L'animation d'entrée du portail utilise elle aussi `transform` : sans
-   cette reprise, elle écraserait le décalage à l'arrivée sur l'écran. */
-@media (max-width: 960px) and (max-height: 560px), (max-width: 560px) {
-  .home-portal {
-    animation-name: home-entree-portail-decale;
-  }
-
-  @keyframes home-entree-portail-decale {
-    from {
-      opacity: 0;
-      transform: translateX(min(13vw, calc((100vw - 100%) / 2 - 8px))) scale(0.82);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(min(13vw, calc((100vw - 100%) / 2 - 8px)));
-    }
-  }
-}
 
 /* =====================================================================
    Écran « Mon compte »
@@ -2534,9 +2547,11 @@
 
 @media (max-height: 560px) and (orientation: landscape) {
   /* Écran bas : la scène est déjà en deux colonnes, le bandeau se glisse
-     sous les tuiles sans repousser le portail. */
+     sous les tuiles sans repousser le portail. La ligne est nommée : sans
+     elle, le placement automatique le remontait devant elles. */
   .home-reprendre {
     grid-column: 2;
+    grid-row: 2;
     min-height: 40px;
     padding: 6px 14px 6px 8px;
   }
@@ -2585,4 +2600,21 @@
   border-color: rgba(126, 220, 130, 0.45);
   background: rgba(30, 74, 36, 0.32);
   color: #c9edcb;
+}
+
+/* Signature du studio, posée contre « Crédits ». Un simple libellé, pas un
+   bouton : il ne mène nulle part et ne doit donc pas se comporter comme un
+   lien. Le groupe garde les deux ensemble à gauche, la version reste à
+   droite. */
+.home-bottom-gauche {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1.2vw, 14px);
+}
+
+.home-studio {
+  color: rgba(206, 184, 145, 0.6);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
 }

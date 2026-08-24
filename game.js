@@ -459,6 +459,10 @@ function bindEvents() {
     updatePhoneOrientation();
     scheduleCardDetailFit();
     if (!state.started) return;
+    // La part revenant à une créature dépend de la largeur de la rangée :
+    // elle se recalcule au redimensionnement, sans redessiner le plateau.
+    updateFieldMetrics(els.playerBoard, state.player.board.length);
+    updateFieldMetrics(els.enemyBoard, state.enemy.board.length);
     if (dragState.pending) {
       handRenderPending = true;
       return;
@@ -2670,7 +2674,7 @@ function applySpellEffect(card, side) {
     const degats = faces * 2;
     animerPieceStellaire(faces, LANCERS);
     if (degats > 0) {
-      for (const target of opponent.board) target.currentLife -= degats;
+      for (const target of [...opponent.board]) damageCreature(target, degats, card.id);
       pushVisualEffect("hit", opponent.side, `-${degats}`);
     }
     debugEvent("EFFECT_TRIGGERED", { source: card.id, effect: "impactStellaire", faces, degats });
@@ -4807,17 +4811,15 @@ function renderHand() {
   ].join("|");
   if (zoneInchangee(els.playerHand, empreinte)) return;
 
-  els.playerHand.innerHTML = "";
-  if (state.handoffPending) {
-    els.playerHand.append(emptySlot("Main masquée"));
-    return;
-  }
-  if (side.hand.length === 0) {
-    els.playerHand.append(emptySlot("Main vide"));
+  const fragment = document.createDocumentFragment();
+  if (state.handoffPending || side.hand.length === 0) {
+    fragment.append(emptySlot(state.handoffPending ? "Main masquée" : "Main vide"));
+    els.playerHand.innerHTML = "";
+    els.playerHand.append(fragment);
+    marquerZone(els.playerHand, empreinte);
     return;
   }
 
-  const fragment = document.createDocumentFragment();
   const handCenter = (side.hand.length - 1) / 2;
   const handWidth = mobileLandscape
     ? Math.max(220, measuredHandWidth)
@@ -4862,7 +4864,9 @@ function renderHand() {
     if (side.side === state.currentTurn && isCurrentSideHuman()) attachPlayDrag(node, card, side);
     fragment.append(node);
   }
+  els.playerHand.innerHTML = "";
   els.playerHand.append(fragment);
+  marquerZone(els.playerHand, empreinte);
 }
 
 function isPlayableFromHand(side, card) {
@@ -4971,20 +4975,23 @@ function renderLands(container, lands, sideName) {
   const empreinte = lands.map((land) => `${land.uid || land.id}:${land.tapped}`).join("|");
   if (zoneInchangee(container, empreinte)) return;
 
-  container.innerHTML = "";
-  if (lands.length === 0) {
-    container.append(emptySlot("Aucun terrain"));
-    return;
-  }
-
+  // Le fragment se construit AVANT d'effacer : une carte qui refuse de se
+  // dessiner ne laisse plus la zone vide, et l'empreinte n'est posée qu'une
+  // fois le contenu réellement en place.
   const fragment = document.createDocumentFragment();
-  for (const land of lands) {
-    const node = renderLandPermanent(land);
-    if (land.tapped) node.classList.add("is-tapped");
-    node.addEventListener("click", () => openCardDetail(land, { zone: `${sideName}-lands` }));
-    fragment.append(node);
+  if (lands.length === 0) {
+    fragment.append(emptySlot("Aucun terrain"));
+  } else {
+    for (const land of lands) {
+      const node = renderLandPermanent(land);
+      if (land.tapped) node.classList.add("is-tapped");
+      node.addEventListener("click", () => openCardDetail(land, { zone: `${sideName}-lands` }));
+      fragment.append(node);
+    }
   }
+  container.innerHTML = "";
   container.append(fragment);
+  marquerZone(container, empreinte);
 }
 
 // Chaque carte represente environ 11 Ko de SVG et 119 noeuds : la
@@ -4995,9 +5002,14 @@ function renderLands(container, lands, sideName) {
 // perimee : elle est donc construite a partir des memes calculs.
 function zoneInchangee(container, empreinte) {
   if (!container) return false;
-  if (container.dataset.empreinte === empreinte) return true;
-  container.dataset.empreinte = empreinte;
-  return false;
+  return container.dataset.empreinte === empreinte;
+}
+
+// Posée seulement une fois le dessin terminé. Marquer la zone dès la lecture
+// revenait à retenir un échec : si le dessin levait, la zone restait vide ET
+// réputée à jour, donc plus jamais redessinée de la partie.
+function marquerZone(container, empreinte) {
+  if (container?.dataset) container.dataset.empreinte = empreinte;
 }
 
 // Changement de partie ou etat recu du reseau : on oublie les empreintes,
@@ -5006,6 +5018,27 @@ function reinitialiserEmpreintes() {
   for (const container of [els.playerHand, els.playerBoard, els.enemyBoard, els.playerLands, els.enemyLands]) {
     if (container?.dataset) delete container.dataset.empreinte;
   }
+}
+
+// Largeur qui revient à une créature une fois les écarts retirés. Le CSS s'en
+// sert pour plafonner la HAUTEUR de la carte, jamais sa largeur : le format
+// reste alors exact, alors qu'une largeur contrainte à hauteur figée rendait
+// les cartes filiformes dès six créatures.
+// L'écart, lui, reste au CSS : il doit couvrir deux fois le débord latéral du
+// corps de la créature (--unit-overhang), et le déduire ici de la largeur
+// qu'il contribue lui-même à fixer serait circulaire.
+// La rangée est positionnée en absolu par ses bords : sa largeur ne dépend pas
+// de son contenu, donc la mesure peut précéder le remplacement sans forcer de
+// calcul de mise en page supplémentaire.
+function updateFieldMetrics(container, count) {
+  if (!container) return;
+  const style = window.getComputedStyle(container);
+  const px = (value) => Number.parseFloat(value) || 0;
+  const inner = container.clientWidth - px(style.paddingLeft) - px(style.paddingRight);
+  const gap = px(style.columnGap);
+  const units = Math.max(1, count);
+  const share = (inner - (units - 1) * gap) / units;
+  container.style.setProperty("--field-card-share", `${Math.max(0, share)}px`);
 }
 
 function renderBoard(container, board, sideName) {
@@ -5038,15 +5071,11 @@ function renderBoard(container, board, sideName) {
       node.getBoundingClientRect()
     ])
   );
-  container.innerHTML = "";
-  container.dataset.unitCount = String(board.length);
-  container.dataset.density = board.length >= 6 ? "crowded" : board.length >= 4 ? "compact" : "open";
-  if (board.length === 0) {
-    container.append(emptySlot(sideName === "player" ? "Ton champ de bataille" : "Champ adverse"));
-    return;
-  }
-
+  updateFieldMetrics(container, board.length);
   const fragment = document.createDocumentFragment();
+  if (board.length === 0) {
+    fragment.append(emptySlot(sideName === "player" ? "Ton champ de bataille" : "Champ adverse"));
+  }
   for (const unit of board) {
     const node = renderCard(unit, { mode: "board", side: sideName });
     node.dataset.uid = unit.uid;
@@ -5095,7 +5124,14 @@ function renderBoard(container, board, sideName) {
     if (monTour && canAttack(unit)) attachAttackDrag(node, unit);
     fragment.append(node);
   }
+  // Échange atomique : le plateau n'est effacé qu'une fois toutes ses
+  // créatures dessinées, et l'empreinte ne vaut que pour ce contenu-là.
+  container.innerHTML = "";
+  container.dataset.unitCount = String(board.length);
+  container.dataset.density = board.length >= 6 ? "crowded" : board.length >= 4 ? "compact" : "open";
+
   container.append(fragment);
+  marquerZone(container, empreinte);
   animateBoardReflow(container, previousRects);
 }
 
@@ -5238,11 +5274,10 @@ function decorateBattlefieldUnit(article, unit, { summoningSick = false } = {}) 
   applyArtworkFraming(portrait, "unit", artworkFraming(unit.id, "battlefield"));
   presence.append(portrait);
 
-  const name = document.createElement("strong");
-  name.className = "unit-name";
-  name.textContent = unit.name;
-  presence.append(name);
-
+  // Pas de bandeau de nom sur le terrain : à cette taille il ne tenait pas
+  // entre les deux médaillons et se faisait tronquer à trois lettres. La
+  // créature se reconnaît à son illustration, et l'aperçu donne le nom en
+  // entier. Le nom reste porté par le libellé accessible du bouton.
   const attackOrb = document.createElement("span");
   attackOrb.className = "unit-stat unit-stat--attack";
   attackOrb.textContent = String(attack);

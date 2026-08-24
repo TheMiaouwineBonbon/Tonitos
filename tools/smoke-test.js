@@ -4,6 +4,7 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import pathModule from "node:path";
+import { surchargesNeutralisees } from "./cascade-css.mjs";
 
 const require = createRequire(import.meta.url);
 const __dirname = pathModule.dirname(fileURLToPath(import.meta.url));
@@ -167,6 +168,88 @@ function verifierClassesDuBody() {
   }
 }
 
+// Sur téléphone en paysage, la scène de l'accueil passe en deux colonnes. Les
+// trois blocs qu'elle contient — portail, tuiles, bandeau « Reprendre la
+// partie » — doivent y nommer LEUR case. Avec un placement automatique, le
+// résultat dépendait du nombre de blocs visibles : dès qu'une partie était en
+// cours, le bandeau prenait la ligne 1 de la colonne 2 et renvoyait les tuiles
+// sous le portail, laissant la moitié droite de l'écran vide. L'accueil
+// semblait donc casser une fois sur deux. Rien dans la console ne le signale :
+// d'où cette vérification statique.
+function verifierPlacementAccueilPaysage() {
+  const css = fs.readFileSync(path.join(__dirname, "..", "accueil.css"), "utf8");
+  const debut = css.indexOf("@media (max-height: 560px) and (orientation: landscape)");
+  check(
+    "l'accueil possède une mise en page dédiée au paysage",
+    debut !== -1,
+    "media query (max-height: 560px) and (orientation: landscape) introuvable"
+  );
+  if (debut === -1) return;
+
+  for (const selecteur of [".home-portal", ".home-menu", ".home-reprendre"]) {
+    // Une règle qui nomme À LA FOIS la colonne et la ligne suffit : sans les
+    // deux, l'ordre du DOM et le nombre de blocs visibles décident du résultat.
+    // Extraction sans expression régulière : le sélecteur, son accolade
+    // ouvrante, puis le corps jusqu'à la fermante.
+    const corps = [];
+    for (let i = css.indexOf(selecteur); i !== -1; i = css.indexOf(selecteur, i + 1)) {
+      const suite = css.slice(i + selecteur.length);
+      const ouvrante = suite.search(/\S/);
+      if (suite[ouvrante] !== "{") continue;
+      const fermante = suite.indexOf("}");
+      if (fermante !== -1) corps.push(suite.slice(ouvrante + 1, fermante));
+    }
+    const place = corps.some(
+      (regle) => /grid-column\s*:/.test(regle) && /grid-row\s*:/.test(regle)
+    );
+    check(
+      selecteur + " nomme sa colonne ET sa ligne pour l'accueil en paysage",
+      place,
+      "placement automatique : l'ordre des blocs dépendrait de ceux qui sont affichés"
+    );
+  }
+
+  // Les anneaux et orbites sortent de la boîte du portail : la mise en page
+  // doit leur réserver la place, sinon le bord de l'écran les rogne.
+  check(
+    "le portail réserve le débord de ses orbites (--portal-bleed)",
+    /--portal-bleed\s*:/.test(css) && /margin-inline\s*:\s*var\(--portal-bleed\)/.test(css),
+    "sans réservation, le bord de l'écran rogne les anneaux du portail"
+  );
+
+  // Zone sûre iOS : en paysage la caméra mord sur un bord, et change de côté
+  // selon le sens de rotation. Le plateau la respecte déjà ; l'accueil aussi.
+  check(
+    "l'accueil respecte la zone sûre de l'écran (encoche iPhone)",
+    /--home-safe-left\s*:\s*env\(safe-area-inset-left/.test(css) &&
+      /var\(--home-safe-left\)/.test(css) &&
+      /var\(--home-safe-right\)/.test(css),
+    "le bouton Jouer passerait sous la caméra sur iPhone en paysage"
+  );
+}
+
+// Une surcharge responsive placée AVANT une règle globale qui redéclare la même
+// propriété, avec le même sélecteur, ne s'applique jamais : la media query
+// n'ajoute aucune spécificité, donc c'est l'ordre du fichier qui tranche. Rien
+// ne le signale — ni erreur, ni avertissement — et on en avait accumulé 22 au
+// fil des passes. Elles sont supprimées ; cette vérification refuse leur retour.
+function verifierCascadeResponsive() {
+  const racine = path.join(__dirname, "..");
+  const feuilles = fs.readdirSync(racine).filter((nom) => nom.endsWith(".css"));
+  for (const feuille of feuilles) {
+    const mortes = surchargesNeutralisees(fs.readFileSync(path.join(racine, feuille), "utf8"));
+    const premiere = mortes[0];
+    check(
+      `${feuille} : aucune surcharge responsive neutralisée par une règle globale`,
+      mortes.length === 0,
+      premiere
+        ? `${mortes.length} trouvée(s), dont ligne ${premiere.ligne} « ${premiere.media} » ` +
+          `${premiere.selecteur} { ${premiere.propriete} }, écrasée ligne ${premiere.ecraseeLigne}`
+        : ""
+    );
+  }
+}
+
 // Le garde anti-version périmée d'`index.html` compare le `meta` de la page
 // à `version.json`. Si les deux divergent, il déclenche un rechargement à
 // chaque visite — exactement la boucle qu'il est censé éviter. Les deux
@@ -216,6 +299,8 @@ async function main() {
   verifierClesDeCache();
   verifierVersionPubliee();
   verifierClassesDuBody();
+  verifierPlacementAccueilPaysage();
+  verifierCascadeResponsive();
   await waitForServer();
 
   let res = await fetch(`${base}/`);

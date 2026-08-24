@@ -18,6 +18,25 @@ petit serveur statique et l'API du salon multijoueur.
   tapis, camp actif qui respire, ligne de front, orbes teintées, créature prête
   à frapper. Rien n'y est ajouté au flux : les effets vivent en pseudo-éléments
   et en ombres, donc aucune cible tactile ne bouge.
+- `histoire.js` / `histoire.css` : onglet **Histoire** et moteur de la
+  cinématique. Le moteur ne connaît aucune scène : il déroule le tableau que
+  lui donne `histoire-scenes.mjs`, piloté par une seule horloge et une seule
+  boucle `requestAnimationFrame`. C'est ce qui rend « passer », « rejouer » et
+  « quitter » sûrs — il n'y a qu'une variable à remettre à zéro.
+- `histoire-scenes.mjs` : les quatorze scènes du prologue *Les légendes
+  d'Aetheria* et le texte de Rena. Une scène est une donnée : durée, ambiance
+  musicale, répliques horodatées, fonction de dessin. Ajouter un chapitre 2 se
+  fait ici, sans toucher au moteur.
+- `histoire-art.mjs` : palette 16 bits, tramage, décors procéduraux
+  (montagnes, forêts, cités, océans), particules recyclées et cache des
+  couches statiques. Le ciel tramé coûte 129 600 rectangles : il est peint une
+  fois hors écran puis recopié, faute de quoi la cinématique plafonnait à une
+  douzaine d'images par seconde.
+- `histoire-sprites.mjs` : les sprites, écrits pixel par pixel. Héros,
+  monstres, décors et silhouettes divines.
+- `histoire-fonte.mjs` : fonte bitmap 5 × 7 pour les cartons dans l'image
+  (AETHERIA, SPELLAHO, noms de créatures). Les sous-titres, eux, restent du
+  texte HTML : lisibles sans le son et restitués par un lecteur d'écran.
 - `collection.js` : navigateur de cartes partagé par l'accueil et le menu en
   partie — grille, filtres, recherche et aperçu plein écran.
 - `comptes.js` : inscription, connexion et session. Détient les identifiants

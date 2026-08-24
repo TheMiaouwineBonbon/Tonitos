@@ -693,7 +693,10 @@
     height: var(--row-field-height);
     align-items: center;
     justify-content: center;
-    gap: clamp(2px, 0.45dvw, 4px);
+    /* L'écart vient de updateFieldMetrics(), qui le déduit du débord réel
+       du corps des créatures. Le repli ne sert qu'avant le premier rendu. */
+    --field-gap: clamp(6px, 1dvw, 8px);
+    gap: var(--field-gap);
   }
 
   /* Terrains : géométrie définie UNE SEULE FOIS pour les deux camps.
@@ -714,12 +717,22 @@
     bottom: auto;
   }
 
+  /* Les cartes du terrain sont 5 % plus petites que la mesure de reference du
+     telephone. Le facteur vit ici, avec les variables qu il multiplie : le
+     declarer dans une media query plus large invalidait les calc() partout ou
+     --phone-board-card-height n existe pas. */
   body.game-running[data-mobile-view="board"] .mat-zone--field .board-row .game-card {
-    flex: 0 1 var(--phone-board-card-width);
-    width: var(--phone-board-card-width);
+    flex: 0 1 calc(var(--phone-board-card-width) * var(--battlefield-card-scale));
+    width: calc(var(--phone-board-card-width) * var(--battlefield-card-scale));
     min-width: 46px;
-    max-width: var(--phone-board-card-width);
-    height: var(--phone-board-card-height);
+    max-width: calc(var(--phone-board-card-width) * var(--battlefield-card-scale));
+    height: calc(var(--phone-board-card-height) * var(--battlefield-card-scale));
+    max-height: calc(100% * var(--battlefield-card-scale));
+  }
+
+  body.game-running[data-mobile-view="board"] .mat-zone--field .board-row .game-card .card-content {
+    width: 100%;
+    height: 100%;
   }
 
   body.game-running[data-mobile-view="board"] .mat-zone--field .land-row {
@@ -1629,11 +1642,28 @@ body.game-running .land-permanent {
   pointer-events: none;
 }
 
-.mat-zone--field .board-row .game-card {
+/* Les cartes du terrain sont 5 % plus petites que leur emplacement. Le
+   facteur est déclaré sur la RANGÉE : les cartes en héritent, et
+   updateFieldMetrics() le relit depuis le même endroit. Une seule valeur,
+   donc aucune dérive possible entre la feuille de style et la mesure. */
+.mat-zone--field .board-row {
   --battlefield-card-scale: 0.95;
+}
+
+.mat-zone--field .board-row .game-card {
   position: relative;
   z-index: 1;
-  height: calc(100% * var(--battlefield-card-scale));
+  /* La hauteur pilote le format : la largeur en découle par aspect-ratio,
+     donc une carte du terrain ne se déforme jamais. Elle vaut la hauteur de
+     la rangée moins 5 %, sauf quand la place en largeur ne suffit plus —
+     auquel cas elle descend à ce que permet la part réellement disponible
+     (--field-card-share, mesurée par renderBoard). Contraindre la largeur à
+     la place, hauteur figée, donnait des cartes de ratio 0,36 à sept
+     créatures. */
+  height: min(
+    calc(100% * var(--battlefield-card-scale)),
+    calc(var(--field-card-share, 100vw) * 3 / 2)
+  );
   max-height: calc(100% * var(--battlefield-card-scale));
   isolation: isolate;
   cursor: pointer;
@@ -1669,9 +1699,17 @@ body.game-running .land-permanent {
 }
 
 .mat-zone--field .board-row .unit-presence {
+  /* Débord latéral du corps de la créature hors de son emplacement.
+     L'écart entre emplacements doit toujours en couvrir le double. */
+  --unit-overhang: 5%;
+  /* Emprise d'un médaillon de statistique. Le bandeau de nom s'appuie
+     dessus pour se placer : une valeur recopiée à la main les faisait se
+     recouvrir, et les noms se retrouvaient tronqués sous les médaillons. */
+  --unit-stat-size: clamp(19px, 29%, 32px);
+  --unit-stat-inset: 1%;
   position: absolute;
   z-index: 4;
-  inset: -3% -5% -5%;
+  inset: -3% calc(-1 * var(--unit-overhang)) -5%;
   overflow: visible;
   filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.72));
 }
@@ -1688,6 +1726,7 @@ body.game-running .land-permanent {
     inset 0 0 0 1px rgba(9, 7, 13, 0.84),
     inset 0 -12px 18px rgba(5, 5, 9, 0.72),
     0 0 11px color-mix(in srgb, var(--tone) 30%, transparent);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
 }
 
 .mat-zone--field .board-row .unit-portrait {
@@ -1700,12 +1739,30 @@ body.game-running .land-permanent {
   overflow: hidden;
   border: 2px solid color-mix(in srgb, var(--tone-2) 82%, #f7db94);
   clip-path: polygon(50% 0, 88% 9%, 100% 33%, 95% 79%, 76% 100%, 24% 100%, 5% 79%, 0 33%, 12% 9%);
-  background:
-    linear-gradient(rgba(7, 6, 10, 0.34), rgba(7, 6, 10, 0.46)),
-    var(--unit-art, none) var(--unit-art-x) var(--unit-art-y) / cover no-repeat,
-    linear-gradient(145deg, var(--tone), var(--tone-deep));
+  /* Une seule couche porte l’illustration : le ::before, seul à connaître le
+     cadrage. Le fond de l’élément ne garde que la teinte de repli, sinon une
+     copie non mise à l’échelle débordait autour des cartes cadrées sous 1. */
+  background: linear-gradient(145deg, var(--tone), var(--tone-deep));
   filter: brightness(1.12) saturate(1.08);
   transition: filter 160ms ease, transform 160ms cubic-bezier(0.2, 0.72, 0.24, 1);
+}
+
+/* Camp actif : ses créatures s'éclairent légèrement, pour qu'on voie d'un
+   coup d'œil quel côté de la table joue. Le repère est `is-active-turn`,
+   celui-là même qui allume le portrait du commandant : un seul état décrit
+   « c'est ton tour », et les deux signaux ne peuvent pas se contredire.
+   Volontairement discret : la lueur franche reste réservée aux créatures
+   qui peuvent frapper (.can-attack), sinon tout le plateau clignote. */
+.mat-side:has(.mat-zone--commander.is-active-turn) .mat-zone--field .board-row .unit-portrait {
+  filter: brightness(1.26) saturate(1.16);
+}
+
+.mat-side:has(.mat-zone--commander.is-active-turn) .mat-zone--field .board-row .unit-presence::before {
+  border-color: color-mix(in srgb, var(--tone-2) 92%, #fff3c8);
+  box-shadow:
+    inset 0 0 0 1px rgba(9, 7, 13, 0.84),
+    inset 0 -12px 18px rgba(5, 5, 9, 0.72),
+    0 0 15px color-mix(in srgb, var(--tone) 48%, transparent);
 }
 
 .mat-zone--field .board-row .unit-portrait::before,
@@ -1725,43 +1782,10 @@ body.game-running .land-permanent {
 
 .mat-zone--field .board-row .unit-portrait::after {
   z-index: 1;
-  background: linear-gradient(180deg, transparent 48%, rgba(7, 6, 10, 0.82) 100%);
+  background:
+    linear-gradient(rgba(7, 6, 10, 0.34), rgba(7, 6, 10, 0.46)),
+    linear-gradient(180deg, transparent 48%, rgba(7, 6, 10, 0.82) 100%);
   box-shadow: inset 0 -18px 22px rgba(0, 0, 0, 0.56);
-}
-
-@media (max-width: 960px) and (max-height: 620px), (max-width: 620px) {
-  body.game-running[data-mobile-view="board"] .mat-zone--field .board-row .game-card {
-    flex-basis: calc(var(--phone-board-card-width) * var(--battlefield-card-scale));
-    width: calc(var(--phone-board-card-width) * var(--battlefield-card-scale));
-    max-width: calc(var(--phone-board-card-width) * var(--battlefield-card-scale));
-    height: calc(var(--phone-board-card-height) * var(--battlefield-card-scale));
-    max-height: calc(100% * var(--battlefield-card-scale));
-  }
-
-  body.game-running[data-mobile-view="board"] .mat-zone--field .board-row .game-card .card-content {
-    width: 100%;
-    height: 100%;
-  }
-}
-
-.mat-zone--field .board-row .unit-name {
-  position: absolute;
-  z-index: 5;
-  right: 15%;
-  bottom: 8.5%;
-  left: 15%;
-  overflow: hidden;
-  border: 1px solid rgba(245, 215, 143, 0.48);
-  border-radius: 999px;
-  padding: 2px 4px 3px;
-  color: #fff6da;
-  background: linear-gradient(180deg, rgba(46, 35, 36, 0.96), rgba(8, 7, 12, 0.96));
-  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08), 0 2px 5px rgba(0, 0, 0, 0.75);
-  font: 850 clamp(7px, 0.64vw, 11px)/1.08 Georgia, "Times New Roman", serif;
-  text-align: center;
-  text-overflow: ellipsis;
-  text-shadow: 0 1px 2px #000;
-  white-space: nowrap;
 }
 
 .mat-zone--field .board-row .unit-stat {
@@ -1769,7 +1793,7 @@ body.game-running .land-permanent {
   z-index: 7;
   bottom: 0;
   display: grid;
-  width: clamp(19px, 29%, 32px);
+  width: var(--unit-stat-size);
   aspect-ratio: 1;
   place-items: center;
   border: 2px solid rgba(255, 230, 170, 0.9);
@@ -1780,13 +1804,13 @@ body.game-running .land-permanent {
 }
 
 .mat-zone--field .board-row .unit-stat--attack {
-  left: 1%;
+  left: var(--unit-stat-inset);
   clip-path: polygon(50% 0, 90% 20%, 100% 65%, 50% 100%, 0 65%, 10% 20%);
   background: radial-gradient(circle at 36% 28%, #ffdc8d, #c95922 44%, #40100b 76%);
 }
 
 .mat-zone--field .board-row .unit-stat--life {
-  right: 1%;
+  right: var(--unit-stat-inset);
   border-radius: 56% 56% 62% 62% / 54% 54% 72% 72%;
   background: radial-gradient(circle at 36% 28%, #ffa6a6, #c82d49 46%, #510d21 78%);
 }
@@ -1859,13 +1883,6 @@ body.game-running .land-permanent {
   animation: spellaho-board-flip 0.3s cubic-bezier(0.2, 0.72, 0.24, 1) both;
 }
 
-.board-row[data-density="compact"] .unit-name,
-.board-row[data-density="crowded"] .unit-name {
-  right: 12%;
-  left: 12%;
-  font-size: clamp(6px, 0.58vw, 9px);
-}
-
 .board-row[data-density="crowded"] .unit-status:nth-child(n + 3) {
   display: none;
 }
@@ -1881,14 +1898,6 @@ body.game-running .land-permanent {
 }
 
 @media (max-width: 960px) {
-  .mat-zone--field .board-row .unit-name {
-    right: 10%;
-    left: 10%;
-    bottom: 7%;
-    padding: 1px 2px 2px;
-    font-size: clamp(6px, 1.25vw, 9px);
-  }
-
   .mat-zone--field .board-row .unit-stat {
     width: clamp(17px, 30%, 24px);
     border-width: 1px;
@@ -2200,10 +2209,7 @@ body.game-running .land-permanent {
   aspect-ratio: 1;
   border: 2px solid color-mix(in srgb, var(--fx-secondary) 78%, #d9af5e);
   border-radius: 50%;
-  background:
-    linear-gradient(rgba(5, 5, 10, 0.28), rgba(5, 5, 10, 0.42)),
-    var(--announcement-art, none) var(--announcement-art-x) var(--announcement-art-y) / cover no-repeat,
-    color-mix(in srgb, var(--fx-primary) 30%, #090a10);
+  background: color-mix(in srgb, var(--fx-primary) 30%, #090a10);
   box-shadow: 0 0 0 2px rgba(8, 7, 12, 0.78), 0 0 24px color-mix(in srgb, var(--fx-primary) 52%, transparent);
 }
 
@@ -2222,7 +2228,9 @@ body.game-running .land-permanent {
 }
 
 .fx-announcement-art::after {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 48%, rgba(3, 3, 8, 0.42));
+  background:
+    linear-gradient(rgba(5, 5, 10, 0.28), rgba(5, 5, 10, 0.42)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 48%, rgba(3, 3, 8, 0.42));
   box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.5);
 }
 

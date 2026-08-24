@@ -53,7 +53,7 @@ import {
   VOLUME_BUSES
 } from "./reglages.js?v=20260823-ulgod-musique-1";
 
-const SECTIONS = ["hub", "play", "compte", "decks", "collection", "rules", "settings", "credits"];
+const SECTIONS = ["hub", "play", "compte", "histoire", "decks", "collection", "rules", "settings", "credits"];
 
 // Modes proposes par l'ecran « Nouvelle partie ». Les identifiants sont
 // exactement ceux qu'attend le `select` du formulaire de lancement : le
@@ -69,7 +69,7 @@ const MODES = [
 // Le hub est la seule section qu'on ne restaure pas : rouvrir le jeu sur
 // un panneau de reglages serait deroutant. Seules les vraies destinations
 // de consultation sont memorisees.
-const SECTIONS_RESTAURABLES = ["decks", "collection", "rules"];
+const SECTIONS_RESTAURABLES = ["histoire", "decks", "collection", "rules"];
 
 
 const el = {};
@@ -95,6 +95,7 @@ function capter() {
   el.profileGrade = document.querySelector("#home-profile-grade");
   el.profileXp = document.querySelector("#home-profile-xp-fill");
   el.version = document.querySelector("#home-version");
+  el.chapitres = document.querySelector("#home-chapitres");
   el.panels = [...document.querySelectorAll(".home-panel")];
   el.deckGrid = document.querySelector("#home-deck-grid");
   el.deckHint = document.querySelector("#home-tile-deck-hint");
@@ -217,6 +218,7 @@ function allerA(section, { animer = true, silencieux = false } = {}) {
   if (section === "compte") rafraichirCompte();
   if (section === "collection") ouvrirCollection();
   if (section === "credits") remplirCredits();
+  if (section === "histoire") remplirHistoire();
   // Chaque panneau reprend la lecture en haut, et le premier element
   // actionnable prend le focus : la navigation clavier reste continue.
   const panneau = el.panels.find((p) => p.dataset.panel === section);
@@ -1228,4 +1230,104 @@ function brancherSauvegarde() {
     await demanderPersistance();
     decrireStockage();
   });
+}
+
+// =====================================================================
+// Histoire
+// ---------------------------------------------------------------------
+// Le panneau liste les chapitres ; la cinématique vit dans son propre
+// calque plein écran. Le moteur n'est chargé qu'au premier lancement :
+// tant que le joueur n'ouvre pas l'Histoire, il ne télécharge ni le
+// moteur, ni les scènes, ni les sprites.
+// =====================================================================
+
+let cinematique = null;
+let chargementCinematique = null;
+
+async function chargerCinematique() {
+  if (cinematique) return cinematique;
+  if (!chargementCinematique) {
+    chargementCinematique = (async () => {
+      const { Cinematique, CHAPITRES, prechargerHistoire } = await import("./histoire.js?v=20260824-histoire-2");
+      await prechargerHistoire();
+      const racine = document.querySelector("#story");
+      const moteur = new Cinematique(racine, {
+        chapitre: CHAPITRES[0],
+        onQuitter: () => fermerCinematique()
+      });
+      // Les boutons de fin sont branchés une seule fois, à la construction :
+      // rejouer dix fois n'accumule donc aucun écouteur.
+      racine.querySelector("[data-story-skip]").addEventListener("click", () => moteur.passer());
+      racine.querySelector("[data-story-replay]").addEventListener("click", () => {
+        playUi("ui.click");
+        moteur.demarrer();
+      });
+      racine.querySelector("[data-story-back]").addEventListener("click", () => {
+        playUi("ui.menuClose");
+        fermerCinematique();
+      });
+      racine.querySelector("[data-story-play]").addEventListener("click", () => {
+        playUi("ui.launch");
+        fermerCinematique();
+        ouvrirPreparation();
+      });
+      cinematique = moteur;
+      return moteur;
+    })();
+  }
+  return chargementCinematique;
+}
+
+async function lancerCinematique() {
+  const racine = document.querySelector("#story");
+  if (!racine) return;
+  racine.hidden = false;
+  racine.dataset.etat = "chargement";
+  const moteur = await chargerCinematique();
+  racine.dataset.etat = "lecture";
+  document.body.classList.add("story-open");
+  moteur.demarrer();
+}
+
+function fermerCinematique() {
+  const racine = document.querySelector("#story");
+  cinematique?.arreter();
+  if (racine) {
+    racine.hidden = true;
+    delete racine.dataset.etat;
+  }
+  document.body.classList.remove("story-open");
+  // On revient à l'écran Histoire, pas au hub : le joueur vient d'en sortir.
+  allerA("histoire", { silencieux: true });
+}
+
+// Les chapitres sont rendus à partir des données du moteur, jamais écrits en
+// dur : ajouter un chapitre 2 le fera apparaître ici sans toucher à l'écran.
+async function remplirHistoire() {
+  if (!el.chapitres || el.chapitres.dataset.pret === "1") return;
+  const { CHAPITRES, dureeChapitre } = await import("./histoire.js?v=20260824-histoire-2");
+  el.chapitres.textContent = "";
+  for (const chapitre of CHAPITRES) {
+    const duree = Math.round(dureeChapitre(chapitre) / 60 * 10) / 10;
+    const carte = document.createElement("article");
+    carte.className = "home-chapitre";
+    const titre = document.createElement("h3");
+    titre.textContent = chapitre.titre;
+    const resume = document.createElement("p");
+    resume.textContent = chapitre.resume;
+    const meta = document.createElement("p");
+    meta.className = "home-chapitre-meta";
+    meta.textContent = `${chapitre.scenes.length} scènes · environ ${String(duree).replace(".", ",")} min`;
+    const action = document.createElement("button");
+    action.className = "home-chapitre-action";
+    action.type = "button";
+    action.textContent = "Commencer";
+    action.addEventListener("click", () => {
+      playUi("ui.launch");
+      lancerCinematique();
+    });
+    carte.append(titre, resume, meta, action);
+    el.chapitres.append(carte);
+  }
+  el.chapitres.dataset.pret = "1";
 }

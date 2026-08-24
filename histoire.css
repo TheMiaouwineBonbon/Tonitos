@@ -1,0 +1,530 @@
+/* =====================================================================
+   Histoire — bouton d'accès, écran des chapitres, cinématique
+   ---------------------------------------------------------------------
+   Deux registres cohabitent volontairement :
+     • l'accès et l'écran des chapitres reprennent EXACTEMENT la matière de
+       l'accueil (or, parchemin, cadres fins). Ils appartiennent au menu ;
+     • la cinématique bascule en 16 bits assumé — bandes noires, cadre
+       pixel, texte serré. Elle appartient à Aetheria.
+   Le passage de l'un à l'autre est le moment où le joueur entre dans
+   l'univers : le rendre franc est délibéré.
+   ===================================================================== */
+
+/* --- Accès depuis l'accueil ------------------------------------------- */
+/* Volontairement discret et posé contre le logo : c'est une porte vers
+   l'univers, pas une cinquième destination du menu. Le rythme de la grille
+   de tuiles reste donc intact. */
+
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 16px);
+}
+
+.home-lore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 11px 5px 8px;
+  border: 1px solid rgba(225, 173, 75, 0.44);
+  border-radius: 999px;
+  color: var(--or-clair, #ffd47a);
+  background: linear-gradient(180deg, rgba(63, 44, 26, 0.7), rgba(24, 16, 12, 0.72));
+  box-shadow: inset 0 1px rgba(255, 235, 190, 0.14);
+  font-size: clamp(11px, 1.05vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.2, 0.72, 0.24, 1),
+    border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+}
+
+.home-lore-mark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--or, #e1ad4b);
+}
+
+.home-lore-mark svg {
+  display: block;
+}
+
+.home-lore:hover,
+.home-lore:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(255, 212, 122, 0.9);
+  color: #fff3d2;
+  box-shadow:
+    inset 0 1px rgba(255, 235, 190, 0.2),
+    0 0 14px rgba(225, 173, 75, 0.3);
+}
+
+.home-lore:active {
+  transform: translateY(0);
+}
+
+/* Écran étroit : le mot disparaît, le glyphe suffit. Garder le libellé
+   entier repoussait le portrait de profil hors du cadre. */
+@media (max-width: 560px), (max-height: 420px) {
+  .home-lore-text {
+    display: none;
+  }
+
+  .home-lore {
+    padding: 5px 8px;
+  }
+}
+
+/* --- Écran des chapitres ---------------------------------------------- */
+
+.home-chapitres {
+  display: grid;
+  gap: clamp(10px, 2vh, 16px);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-content: start;
+}
+
+.home-chapitre {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: clamp(14px, 2.4vh, 20px);
+  border: 1px solid rgba(225, 173, 75, 0.34);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 120% 90% at 20% 0%, rgba(120, 70, 26, 0.34), transparent 62%),
+    rgba(16, 11, 9, 0.72);
+}
+
+.home-chapitre h3 {
+  margin: 0;
+  color: var(--or-clair, #ffd47a);
+  font-size: clamp(15px, 1.5vw, 19px);
+}
+
+.home-chapitre p {
+  margin: 0;
+  color: var(--encre-douce, #ceb891);
+  font-size: clamp(12px, 1.15vw, 14px);
+  line-height: 1.45;
+}
+
+.home-chapitre-meta {
+  color: rgba(206, 184, 145, 0.62) !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.04em;
+}
+
+.home-chapitre-action {
+  justify-self: start;
+  margin-top: 6px;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid rgba(225, 173, 75, 0.7);
+  border-radius: 8px;
+  color: #1b1109;
+  background: linear-gradient(180deg, #ffd47a, #d3982f);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.2, 0.72, 0.24, 1), box-shadow 160ms ease;
+}
+
+.home-chapitre-action:hover,
+.home-chapitre-action:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 212, 122, 0.34);
+}
+
+/* --- Cinématique ------------------------------------------------------- */
+
+.story {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  background: #000;
+  /* Aucun geste natif pendant la lecture : ni sélection, ni menu d'image,
+     ni défilement au doigt. La cinématique n'a qu'une seule interaction. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.story[hidden] {
+  display: none;
+}
+
+/* Le cadre tient le format 16:9 et centre l'image. Le reste de l'écran
+   reste noir : ce sont les bandes, jamais une déformation du pixel art. */
+.story-frame {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.story-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Sans cette ligne, l'agrandissement lisse les pixels et tout le travail
+     de pixel art se transforme en flou. */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  transition: opacity 220ms ease;
+}
+
+/* Chargement différé des quatre portraits. Le texte n'apparaît que pendant
+   ce bref état ; en lecture il ne reste aucun calque invisible au-dessus du
+   canvas. */
+.story-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: #f6ecd8;
+  background: #0b0713;
+  font-size: clamp(12px, 1.35vw, 17px);
+  letter-spacing: 0.08em;
+}
+
+.story[data-etat="chargement"] .story-loading {
+  display: grid;
+}
+
+.story[data-etat="chargement"] .story-canvas,
+.story[data-etat="chargement"] .story-hud,
+.story[data-etat="chargement"] .story-skip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.story-loading-glyph {
+  color: #ffd98a;
+  font-size: clamp(20px, 3vw, 34px);
+  animation: story-loading 1.1s steps(8, end) infinite;
+}
+
+@keyframes story-loading {
+  to { transform: rotate(360deg); }
+}
+
+/* Indication discrète du chapitre : elle donne un repère pendant une
+   séquence de trois minutes sans transformer l'image en lecteur vidéo. */
+.story-hud {
+  position: absolute;
+  z-index: 3;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(176px, calc(env(safe-area-inset-right) + 154px));
+  left: max(4%, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 5px 12px;
+  color: rgba(246, 236, 216, 0.72);
+  font-size: clamp(9px, 0.92vw, 12px);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 2px #000;
+  pointer-events: none;
+}
+
+.story-hud > :nth-child(2) {
+  justify-self: end;
+  color: #ffd98a;
+}
+
+.story-progress-rail {
+  grid-column: 1 / -1;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(246, 236, 216, 0.16);
+}
+
+.story-progress-rail i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #9b5de5, #ffd98a);
+  box-shadow: 0 0 7px rgba(255, 217, 138, 0.6);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* --- Sous-titres ------------------------------------------------------- */
+/* Du texte HTML, pas du canvas : net à toute taille, lisible sans le son,
+   et restitué par un lecteur d'écran. Le cadre, lui, est en pixel. */
+
+.story-dialogue {
+  position: absolute;
+  right: 4%;
+  bottom: 5%;
+  left: 4%;
+  padding: clamp(9px, 1.7vh, 15px) clamp(14px, 2.2vw, 23px);
+  border: 2px solid #e0a355;
+  /* Coins carrés et double liseré : le cadre de boîte de dialogue des RPG
+     16 bits. Un border-radius casserait immédiatement la référence. */
+  box-shadow:
+    inset 0 0 0 2px #1a1224,
+    inset 0 0 0 4px #48354f,
+    0 8px 24px rgba(0, 0, 0, 0.8),
+    -4px 0 0 rgba(155, 93, 229, 0.48);
+  background:
+    linear-gradient(90deg, rgba(42, 17, 71, 0.94), rgba(11, 7, 19, 0.93) 22%, rgba(11, 7, 19, 0.9));
+  pointer-events: none;
+}
+
+.story-dialogue[hidden] {
+  display: none;
+}
+
+.story-speaker {
+  margin: 0 0 4px;
+  color: #ffd98a;
+  font-size: clamp(10px, 1.3vw, 13px);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.story-speaker::before {
+  content: "✦";
+  display: inline-block;
+  margin-right: 7px;
+  color: #d9a7ff;
+}
+
+.story-line {
+  margin: 0;
+  min-height: 2.6em;
+  color: #f6ecd8;
+  font-size: clamp(12px, 1.7vw, 19px);
+  line-height: 1.36;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.75);
+}
+
+.story-dialogue-hint {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  margin: 0;
+  color: rgba(216, 195, 180, 0.48);
+  font-size: clamp(8px, 0.82vw, 10px);
+  letter-spacing: 0.05em;
+}
+
+/* Le chevron ne clignote qu'une fois la réplique entièrement écrite : il
+   signale « tu peux lire la suite », jamais « attends ». */
+.story-dialogue[data-complet="true"]::after {
+  content: "▾";
+  position: absolute;
+  right: clamp(10px, 1.8vw, 18px);
+  bottom: clamp(6px, 1.2vh, 12px);
+  color: #e0a355;
+  font-size: clamp(10px, 1.3vw, 14px);
+  animation: story-chevron 1.1s steps(2, end) infinite;
+}
+
+@keyframes story-chevron {
+  0%, 49% { opacity: 0.15; transform: translateY(0); }
+  50%, 100% { opacity: 1; transform: translateY(2px); }
+}
+
+/* --- Contrôles --------------------------------------------------------- */
+
+.story-skip {
+  position: absolute;
+  top: clamp(8px, 2vh, 18px);
+  right: clamp(8px, 2vw, 18px);
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid rgba(224, 163, 85, 0.5);
+  border-radius: 6px;
+  color: rgba(246, 236, 216, 0.82);
+  background: rgba(11, 7, 19, 0.66);
+  font-size: clamp(11px, 1.3vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.story-skip[hidden] {
+  display: none;
+}
+
+.story-skip:hover,
+.story-skip:focus-visible {
+  color: #fff3c4;
+  border-color: #e0a355;
+  background: rgba(45, 32, 56, 0.86);
+}
+
+/* --- Écran de fin ------------------------------------------------------ */
+
+.story-end {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: clamp(14px, 3vh, 26px);
+  justify-items: center;
+  background: rgba(4, 3, 8, 0.86);
+}
+
+.story-end[hidden] {
+  display: none;
+}
+
+.story-end-title {
+  margin: 0;
+  color: #ffd98a;
+  font-size: clamp(16px, 2.6vw, 28px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.8);
+}
+
+.story-end-copy {
+  margin: -10px 0 0;
+  color: rgba(246, 236, 216, 0.72);
+  font-size: clamp(11px, 1.2vw, 15px);
+  letter-spacing: 0.04em;
+}
+
+.story-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1.6vw, 14px);
+  justify-content: center;
+}
+
+.story-button {
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1px solid rgba(224, 163, 85, 0.62);
+  border-radius: 8px;
+  color: #f6ecd8;
+  background: rgba(26, 18, 36, 0.9);
+  font-size: clamp(12px, 1.4vw, 15px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.2, 0.72, 0.24, 1),
+    border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.story-button:hover,
+.story-button:focus-visible {
+  transform: translateY(-1px);
+  border-color: #ffd47a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 212, 122, 0.26);
+}
+
+.story-button--primary {
+  color: #1b1109;
+  background: linear-gradient(180deg, #ffd47a, #d3982f);
+  border-color: rgba(255, 212, 122, 0.9);
+}
+
+/* --- Téléphone en paysage ---------------------------------------------- */
+/* Format prioritaire du jeu. Le cadre occupe tout l'écran, et les contrôles
+   restent hors de la zone de l'encoche. */
+
+@media (max-height: 460px) {
+  .story-frame {
+    width: 100vw;
+    height: 100dvh;
+  }
+
+  .story-dialogue {
+    right: max(3%, env(safe-area-inset-right));
+    bottom: 4%;
+    left: max(3%, env(safe-area-inset-left));
+    padding: 7px 12px;
+  }
+
+  .story-line {
+    min-height: 2.4em;
+    font-size: clamp(11px, 2.6vw, 15px);
+  }
+
+  .story-dialogue-hint {
+    display: none;
+  }
+
+  .story-hud {
+    top: max(7px, env(safe-area-inset-top));
+    right: max(144px, calc(env(safe-area-inset-right) + 130px));
+    left: max(3%, env(safe-area-inset-left));
+    font-size: 8px;
+  }
+
+  .story-skip {
+    top: max(6px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 720px) and (min-height: 461px) {
+  .story-dialogue {
+    right: 3%;
+    left: 3%;
+  }
+
+  .story-dialogue-hint {
+    display: none;
+  }
+
+  .story-hud {
+    right: 132px;
+    left: 3%;
+  }
+
+  .story-skip {
+    padding-inline: 11px;
+  }
+}
+
+/* --- Animations réduites ------------------------------------------------ */
+/* Le moteur coupe déjà secousses et particules ; il reste à calmer le
+   chevron. La cinématique se regarde toujours en entier : on n'ampute pas
+   le contenu, seulement le mouvement gratuit. */
+
+@media (prefers-reduced-motion: reduce) {
+  .story-dialogue[data-complet="true"]::after {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .home-lore,
+  .home-chapitre-action,
+  .story-button {
+    transition: none;
+  }
+
+  .story-loading-glyph {
+    animation: none;
+  }
+}
