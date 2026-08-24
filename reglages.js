@@ -11,7 +11,7 @@
 // et on les ecrit a travers son API, sans quoi deux sources de verite
 // finiraient par diverger.
 // =====================================================================
-import { music, sound } from "./audio.js?v=20260823-ulgod-musique-1";
+import { music, sound } from "./audio.js?v=20260824-daemon-1";
 
 const STORAGE_KEY = "spellaho-reglages";
 // Toute rupture de format incremente ce numero. Une sauvegarde d'une autre

@@ -1713,11 +1713,53 @@
       "Immortel"
     ],
     "abilityName": "Malédiction d'éternité",
-    "abilityText": "Quand Daemon est vaincu, il revient automatiquement du cimetière après 3 de tes tours. S'il n'y a pas de place, il attend ton prochain tour.",
-    "flavor": "À cause de sa soif de connaissance, il fut maudit à ne jamais mourir et à errer éternellement.",
+    "abilityText": "Quand Daemon est vaincu, il revient du cimetière après 2 de tes tours sous sa forme suivante avec +1/+1, puis inflige 1 blessure à chaque créature adverse. La forme 3 est la limite et ne revient plus lorsqu'elle est vaincue.",
+    "flavor": "La mort n'est qu'un détour sur le chemin de l'éternité.",
     "image": "Images/Aventurier Mythique Daemon.JPEG",
     "video": "Images/Vidéos/aventurier-mythique-daemon.mp4",
-    "returnDelayTurns": 3,
+    "returnDelayTurns": 2,
+    "returnDamage": 1,
+    "daemonForms": [
+      {
+        "level": 1,
+        "name": "Aventurier Mythique Daemon",
+        "subtitle": "L'Éternel errant",
+        "abilityName": "Malédiction d'éternité",
+        "phrase": "La mort n'est qu'un détour sur le chemin de l'éternité.",
+        "image": "Images/Aventurier Mythique Daemon.JPEG",
+        "video": "Images/Vidéos/aventurier-mythique-daemon.mp4",
+        "art": {
+          "fit": "cover",
+          "position": "66% 46%"
+        }
+      },
+      {
+        "level": 2,
+        "tokenId": "daemon-forme-2",
+        "name": "Daemon, l'Éveillé solaire",
+        "subtitle": "La Flamme renaissante",
+        "abilityName": "Renaissance solaire",
+        "phrase": "Chaque retour embrase un peu plus le ciel.",
+        "image": "Images/Daemon 2eme Forme.jpeg",
+        "art": {
+          "fit": "cover",
+          "position": "50% 40%"
+        }
+      },
+      {
+        "level": 3,
+        "tokenId": "daemon-forme-3",
+        "name": "Daemon, l'Ascendant antique",
+        "subtitle": "La Forme transcendée",
+        "abilityName": "Transcendance antique",
+        "phrase": "Le temps lui-même se brise sous mes pas.",
+        "image": "Images/Daemon 3eme forme.jpeg",
+        "art": {
+          "fit": "cover",
+          "position": "50% 42%"
+        }
+      }
+    ],
     "palette": {
       "primary": "#d8c48e",
       "secondary": "#73b9ff",
@@ -1728,6 +1770,7 @@
       "fit": "cover",
       "position": "66% 46%"
     },
+    "texteEchelle": 0.9,
     "numero": "053/206"
   },
   {

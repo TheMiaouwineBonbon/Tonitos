@@ -277,12 +277,10 @@ test("les morts sont séparées du plateau en une seule passe", () => {
   assert.deepEqual(result.dead.map((unit) => unit.uid), ["dead-a", "dead-b"]);
 });
 
-test("Daemon revient au troisième tour de son propriétaire", () => {
-  const daemon = { id: "aventurier-mythique-daemon", uid: "daemon-grave", returnInTurns: 3 };
+test("Daemon revient au deuxième tour de son propriétaire", () => {
+  const daemon = { id: "aventurier-mythique-daemon", uid: "daemon-grave", returnInTurns: 2 };
   const ordinary = { id: "soldat", uid: "soldat-grave", returnInTurns: null };
   const graveyard = [daemon, ordinary];
-  assert.deepEqual(tickDelayedReturns(graveyard), []);
-  assert.equal(daemon.returnInTurns, 2);
   assert.deepEqual(tickDelayedReturns(graveyard), []);
   assert.equal(daemon.returnInTurns, 1);
   assert.deepEqual(tickDelayedReturns(graveyard).map((card) => card.id), ["aventurier-mythique-daemon"]);

@@ -2298,6 +2298,69 @@ body.game-running .land-permanent {
 .fx-debuff,
 .fx-death { outline: 2px solid rgba(177, 108, 226, 0.84); outline-offset: 2px; }
 
+.fx-daemon-death {
+  isolation: isolate;
+  outline: 2px solid rgba(103, 224, 255, 0.96);
+  outline-offset: 3px;
+  animation: spellaho-daemon-death-pulse 0.68s cubic-bezier(0.2, 0.76, 0.3, 1) both !important;
+}
+
+.fx-daemon-smoke-cloud {
+  position: fixed;
+  z-index: 8;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.fx-daemon-smoke-cloud::before,
+.fx-daemon-smoke-cloud::after {
+  content: "";
+  position: absolute;
+  inset: 18% 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(221, 251, 255, 0.98) 0 8%, rgba(63, 211, 255, 0.88) 24%, rgba(30, 95, 204, 0.44) 48%, transparent 72%);
+  mix-blend-mode: screen;
+  animation: spellaho-daemon-blue-explosion 0.78s ease-out both;
+}
+
+.fx-daemon-smoke-cloud::after {
+  inset: 6% -8%;
+  animation-delay: 90ms;
+  filter: blur(5px);
+}
+
+.fx-daemon-smoke {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle at 42% 36%, rgba(165, 232, 255, 0.74), rgba(43, 96, 151, 0.58) 46%, rgba(11, 23, 45, 0.16) 68%, transparent 74%);
+  filter: blur(4px);
+  animation: spellaho-daemon-smoke-rise 1.05s ease-out var(--smoke-delay) both;
+}
+
+@keyframes spellaho-daemon-death-pulse {
+  0% { translate: 0 0; filter: brightness(1) saturate(1); }
+  24% { translate: -3px 1px; filter: brightness(2.7) saturate(1.8) drop-shadow(0 0 10px #49d9ff); }
+  46% { translate: 3px -1px; filter: brightness(1.8) saturate(1.5) drop-shadow(0 0 20px #2d8fff); }
+  100% { translate: 0 0; filter: brightness(0.34) saturate(0.6) blur(2px); }
+}
+
+@keyframes spellaho-daemon-blue-explosion {
+  0% { opacity: 0; transform: scale(0.12); }
+  24% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.62); }
+}
+
+@keyframes spellaho-daemon-smoke-rise {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.35); }
+  24% { opacity: 0.82; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--smoke-x)), var(--smoke-y)) scale(var(--smoke-scale)); }
+}
+
 @keyframes spellaho-float-text {
   0% { opacity: 0; transform: translate(-50%, -25%) scale(0.66); }
   18% { opacity: 1; transform: translate(-50%, -56%) scale(1.14); }
