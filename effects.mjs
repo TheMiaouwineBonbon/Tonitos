@@ -357,6 +357,33 @@ export function createEffectDirector(options = {}) {
     retireNode(node, important ? 1080 : 760);
   }
 
+  function daemonDeath(target) {
+    pulse(target, "daemon-death", true);
+    ring(target, "water", true);
+    burst(target, { element: "water", intensity: 1.9 });
+    if (isReduced() || !globalThis.document) return;
+
+    const point = centerOf(target);
+    if (!point || !ensureLayer()) return;
+    const cloud = document.createElement("span");
+    cloud.className = "fx-daemon-smoke-cloud";
+    cloud.style.left = `${point.x}px`;
+    cloud.style.top = `${point.y}px`;
+    cloud.style.width = `${Math.max(64, point.width * 1.2)}px`;
+    cloud.style.height = `${Math.max(84, point.height * 1.08)}px`;
+    for (let index = 0; index < 8; index += 1) {
+      const smoke = document.createElement("i");
+      smoke.className = "fx-daemon-smoke";
+      smoke.style.setProperty("--smoke-x", `${(index - 3.5) * 9 + (index % 2 ? 6 : -4)}px`);
+      smoke.style.setProperty("--smoke-y", `${-52 - (index % 3) * 18}px`);
+      smoke.style.setProperty("--smoke-delay", `${index * 42}ms`);
+      smoke.style.setProperty("--smoke-scale", String(0.72 + (index % 4) * 0.16));
+      cloud.append(smoke);
+    }
+    addNode(cloud);
+    retireNode(cloud, 1250);
+  }
+
   function projectile(source, target, element = "neutral", important = false, onImpact) {
     const from = centerOf(source);
     const to = centerOf(target);
@@ -458,6 +485,10 @@ export function createEffectDirector(options = {}) {
       if (text) floatingText(target, text, name === "resurrect" ? "dark" : "buff");
       return;
     }
+    if (name === "daemon-death") {
+      daemonDeath(target);
+      return;
+    }
     if (name === "damage" || name === "impact" || name === "death") {
       pulse(target, name === "death" ? "death" : "impact", important);
       burst(target, { element: name === "damage" ? (options.element || "fire") : element, intensity: important ? 1.45 : 0.9 });
@@ -493,7 +524,7 @@ export function createEffectDirector(options = {}) {
     for (const node of nodes) node.remove?.();
     nodes.clear();
     for (const target of touched) {
-      target.classList?.remove("fx-impact", "fx-impact-strong", "fx-heal", "fx-buff", "fx-debuff", "fx-freeze", "fx-death", "fx-mana", "fx-summon");
+      target.classList?.remove("fx-impact", "fx-impact-strong", "fx-heal", "fx-buff", "fx-debuff", "fx-freeze", "fx-death", "fx-daemon-death", "fx-mana", "fx-summon");
     }
     touched.clear();
   }

@@ -62,7 +62,7 @@ const elements = {
 };
 
 const svgCards = new WeakMap();
-const SVG_ASSET_VERSION = "20260823-ulgod-musique-1";
+const SVG_ASSET_VERSION = "20260824-daemon-1";
 
 const svgObserver = "IntersectionObserver" in window
   ? new IntersectionObserver((entries) => {

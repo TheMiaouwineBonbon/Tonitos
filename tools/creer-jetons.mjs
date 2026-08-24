@@ -125,20 +125,53 @@ const definitions = [
     flavor: "Il se souvient vaguement d'avoir été redoutable.",
     image: "Images/Mouton.png",
     palette: { primary: "#7b776c", secondary: "#f4e7c5", deep: "#24211d" }
+  },
+  {
+    id: "daemon-forme-2",
+    name: "Daemon, l'Éveillé solaire",
+    subtitle: "La Flamme renaissante",
+    family: "Blanc",
+    type: "Jeton légendaire - Daemon",
+    attack: 4,
+    life: 5,
+    keywords: ["Immortel", "Jeton"],
+    abilityName: "Renaissance solaire",
+    abilityText: "Quand cette forme arrive, elle inflige 1 blessure à chaque créature adverse. Quand elle est vaincue, elle revient après 2 de tes tours sous sa forme ultime avec +1/+1.",
+    flavor: "Chaque retour embrase un peu plus le ciel.",
+    image: "Images/Daemon 2eme Forme.jpeg",
+    palette: { primary: "#e1b754", secondary: "#66dcff", deep: "#18203a" },
+    artPosition: "50% 40%"
+  },
+  {
+    id: "daemon-forme-3",
+    name: "Daemon, l'Ascendant antique",
+    subtitle: "La Forme transcendée",
+    family: "Blanc",
+    type: "Jeton légendaire - Daemon",
+    attack: 5,
+    life: 6,
+    keywords: ["Jeton", "Forme ultime"],
+    abilityName: "Transcendance antique",
+    abilityText: "Quand cette forme arrive, elle inflige 1 blessure à chaque créature adverse. Il s'agit de la forme ultime : quand elle est vaincue, elle ne revient plus.",
+    flavor: "Le temps lui-même se brise sous mes pas.",
+    image: "Images/Daemon 3eme forme.jpeg",
+    palette: { primary: "#d0aa58", secondary: "#43d5ff", deep: "#161b2e" },
+    artPosition: "50% 42%"
   }
 ];
 
 const jetons = [];
 for (const [index, brut] of definitions.entries()) {
   const dimensions = await mesurer(brut.image);
+  const { artPosition, ...carte } = brut;
   jetons.push({
-    ...brut,
+    ...carte,
     kind: "creature",
     // Un jeton n'est jamais paye : il arrive par une autre carte.
     cost: 0,
     manaCost: { generic: 0 },
     token: true,
-    art: { fit: "cover", position: "50% 45%", ...(dimensions ? { dimensions } : {}) },
+    art: { fit: "cover", position: artPosition || "50% 45%", ...(dimensions ? { dimensions } : {}) },
     numero: `J${index + 1}/${definitions.length}`
   });
 }

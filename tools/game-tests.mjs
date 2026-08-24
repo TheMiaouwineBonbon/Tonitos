@@ -1487,6 +1487,104 @@ section("Éclosion de la ruche");
 }
 
 // ======================================================================
+section("Cycle des trois formes de Daemon");
+{
+  await lancerPartie("pvp", { playerDeckId: "blanc-bleu" });
+  const modeleDaemon = jeu().cards.find((carte) => carte.id === "aventurier-mythique-daemon");
+  const terrainBlanc = jeu().lands.find(
+    (terrain) => (terrain.manaProduction?.colors || []).length === 1 && terrain.manaProduction.colors[0] === "Blanc"
+  );
+  const sortDeclencheur = jeu().spells.find((sort) => sort.id === "intervention-aldia");
+
+  const fournirDeclencheur = (suffixe) => {
+    jeu().player.lands.length = 0;
+    for (let index = 0; index < 3; index += 1) {
+      jeu().player.lands.push({ ...terrainBlanc, uid: `terrain-daemon-${suffixe}-${index}`, tapped: false });
+    }
+    jeu().player.hand.push({ ...sortDeclencheur, uid: `sort-daemon-${suffixe}` });
+    rendre();
+    jouerParFiche(`sort-daemon-${suffixe}`);
+  };
+
+  const passerTourLocal = async () => {
+    clic(els.endTurn);
+    await attendre(70);
+    if (jeu().handoffPending) {
+      clic(els.turnHandoffConfirm);
+      await attendre(50);
+    }
+  };
+
+  jeu().player.board = [{
+    ...modeleDaemon,
+    uid: "daemon-forme-1",
+    owner: "player",
+    daemonFormLevel: 1,
+    maxLife: 4,
+    currentLife: 0,
+    attack: 3,
+    tapped: false,
+    stunTurns: 0,
+    survivedTurns: 0
+  }];
+  jeu().player.graveyard.length = 0;
+  jeu().enemy.graveyard.length = 0;
+  const modeleTemoinSolide = jeu().cards.find((carte) => carte.id === "bebe-dragon");
+  const modeleTemoinFragile = jeu().cards.find((carte) => carte.id === "golem-pierre");
+  jeu().enemy.board = [
+    { ...modeleTemoinSolide, uid: "temoin-solide", name: "Témoin solide", owner: "enemy", attack: 1, life: 3, maxLife: 3, currentLife: 3, tapped: false, stunTurns: 0 },
+    { ...modeleTemoinFragile, uid: "temoin-fragile", name: "Témoin fragile", owner: "enemy", attack: 1, life: 1, maxLife: 1, currentLife: 1, tapped: false, stunTurns: 0 }
+  ];
+  fournirDeclencheur("forme-1");
+  await attendre(100);
+  const daemonEnterre1 = jeu().player.graveyard.find((carte) => carte.id === modeleDaemon.id);
+  verifier(daemonEnterre1?.returnInTurns === 2, "La forme 1 attend exactement deux tours au cimetière", daemonEnterre1?.returnInTurns);
+
+  await passerTourLocal();
+  await passerTourLocal();
+  verifier(daemonEnterre1?.returnInTurns === 1, "Le compteur baisse au premier tour de son propriétaire", daemonEnterre1?.returnInTurns);
+  await passerTourLocal();
+  await passerTourLocal();
+
+  const forme2 = jeu().player.board.find((carte) => carte.daemonBaseId === modeleDaemon.id);
+  verifier(forme2?.daemonFormLevel === 2, "Daemon revient sous sa deuxième forme", forme2?.daemonFormLevel);
+  verifier(forme2?.attack === 4 && forme2?.maxLife === 5, "La deuxième forme gagne +1/+1", `${forme2?.attack}/${forme2?.maxLife}`);
+  verifier(forme2?.token === true && forme2?.cost === 0, "La deuxième forme est une carte-jeton à 0 mana");
+  verifier(forme2?.image === "Images/Daemon 2eme Forme.jpeg", "La deuxième forme utilise sa nouvelle illustration", forme2?.image);
+  verifier(forme2?.flavor === "Chaque retour embrase un peu plus le ciel.", "La deuxième forme affiche sa phrase signature", forme2?.flavor);
+  verifier(jeu().enemy.board.find((carte) => carte.uid === "temoin-solide")?.currentLife === 2, "Le retour inflige 1 dégât à chaque créature adverse");
+  verifier(!jeu().enemy.board.some((carte) => carte.uid === "temoin-fragile"), "Le dégât de retour peut vaincre une créature adverse");
+
+  forme2.currentLife = 0;
+  fournirDeclencheur("forme-2");
+  await attendre(100);
+  await passerTourLocal();
+  await passerTourLocal();
+  await passerTourLocal();
+  await passerTourLocal();
+
+  const forme3 = jeu().player.board.find((carte) => carte.daemonBaseId === modeleDaemon.id);
+  verifier(forme3?.daemonFormLevel === 3, "Daemon revient sous sa troisième forme", forme3?.daemonFormLevel);
+  verifier(forme3?.attack === 5 && forme3?.maxLife === 6, "La troisième forme cumule +2/+2", `${forme3?.attack}/${forme3?.maxLife}`);
+  verifier(forme3?.token === true && forme3?.cost === 0, "La troisième forme est une carte-jeton à 0 mana");
+  verifier(forme3?.image === "Images/Daemon 3eme forme.jpeg", "La troisième forme utilise sa nouvelle illustration", forme3?.image);
+  verifier(forme3?.flavor === "Le temps lui-même se brise sous mes pas.", "La troisième forme affiche sa phrase signature", forme3?.flavor);
+  verifier(forme3?.returnDelayTurns === null, "La troisième forme est la limite et ne prépare aucun retour", forme3?.returnDelayTurns);
+
+  forme3.currentLife = 0;
+  fournirDeclencheur("forme-3");
+  await attendre(100);
+  const formeUltimeEnterree = jeu().player.graveyard.find((carte) => carte.id === "daemon-forme-3");
+  verifier(formeUltimeEnterree?.returnInTurns === null, "La troisième forme morte reste définitivement au cimetière", formeUltimeEnterree?.returnInTurns);
+  await passerTourLocal();
+  await passerTourLocal();
+  await passerTourLocal();
+  await passerTourLocal();
+  verifier(!jeu().player.board.some((carte) => carte.daemonBaseId === modeleDaemon.id), "La troisième forme ne revient pas après deux tours");
+  verifier(debug.validate().length === 0, "L'état reste valide pendant le cycle de Daemon", debug.validate().join(" / "));
+}
+
+// ======================================================================
 section("Mode local à deux joueurs");
 {
   await lancerPartie("pvp");

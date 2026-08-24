@@ -426,6 +426,16 @@ async function main() {
       cardTitleStyles.includes("paint-order: stroke fill") &&
       !cardTitleStyles.includes(".card-title-lockup::after")
   );
+  res = await fetch(`${base}/polish.css`);
+  const daemonPolishStyles = await res.text();
+  check(
+    "La mort de Daemon combine explosion bleue et fumée ascendante",
+    effectsSource.includes('name === "daemon-death"') &&
+      effectsSource.includes("fx-daemon-smoke-cloud") &&
+      daemonPolishStyles.includes("spellaho-daemon-blue-explosion") &&
+      daemonPolishStyles.includes("spellaho-daemon-smoke-rise") &&
+      cardTitleStyles.includes("daemon-card-blue-death")
+  );
   check(
     "Le lancement reste verrouillé jusqu'à la fin du chargement",
     html.includes('id="start-game"') &&
@@ -1094,15 +1104,22 @@ async function main() {
   );
   const daemon = cards.find((card) => card.id === "aventurier-mythique-daemon");
   check(
-    "Aventurier Mythique Daemon = Blanc 3/4 immortel à 3 terrains",
+    "Daemon évolue deux fois et revient après 2 tours avec une onde à 1 dégât",
     daemon?.family === "Blanc" &&
       daemon.cost === 3 &&
       daemon.attack === 3 &&
       daemon.life === 4 &&
-      daemon.returnDelayTurns === 3 &&
+      daemon.returnDelayTurns === 2 &&
+      daemon.returnDamage === 1 &&
+      daemon.daemonForms?.length === 3 &&
+      daemon.daemonForms.every((form) => form.name && form.phrase && form.image) &&
+      daemon.daemonForms[1].image === "Images/Daemon 2eme Forme.jpeg" &&
+      daemon.daemonForms[2].image === "Images/Daemon 3eme forme.jpeg" &&
       daemon.video === "Images/Vidéos/aventurier-mythique-daemon.mp4" &&
       gameSource.includes("advanceDelayedReturns") &&
-      gameSource.includes("tickDelayedReturns")
+      gameSource.includes("tickDelayedReturns") &&
+      gameSource.includes('"daemon-death"') &&
+      gameSource.includes("isDaemonCard")
   );
   check(
     "Les 25 nouvelles créatures respectent leur identité",
@@ -1384,13 +1401,24 @@ async function main() {
   // sont imprimes comme les autres : leur SVG doit exister lui aussi.
   const tokens = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "tokens.json"), "utf8"));
   const mouton = tokens.find((token) => token.id === "mouton-jeton");
+  const daemonForme2 = tokens.find((token) => token.id === "daemon-forme-2");
+  const daemonForme3 = tokens.find((token) => token.id === "daemon-forme-3");
   check(
-    "Le Mouton est un jeton 1/1 séparé des decks",
-    tokens.length === 5 &&
+    "Le Mouton et les deux formes de Daemon sont des jetons séparés des decks",
+    tokens.length === 7 &&
       mouton?.token === true &&
       mouton?.attack === 1 &&
       mouton?.life === 1 &&
-      mouton?.image === "Images/Mouton.png"
+      mouton?.image === "Images/Mouton.png" &&
+      daemonForme2?.token === true &&
+      daemonForme2?.cost === 0 &&
+      daemonForme2?.attack === 4 &&
+      daemonForme2?.life === 5 &&
+      daemonForme3?.token === true &&
+      daemonForme3?.cost === 0 &&
+      daemonForme3?.attack === 5 &&
+      daemonForme3?.life === 6 &&
+      daemonForme3?.abilityText.includes("ne revient plus")
   );
   const allCards = [...cards, ...lands, ...spells, ...tokens];
   const svgFileName = (name) => `${name}.svg`.replace(/[<>:"/\\|?*]/g, "-");

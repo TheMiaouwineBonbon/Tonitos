@@ -9,7 +9,7 @@ import {
   setActiveAccountId,
   updateAccount
 } from "./progression.js?v=20260823-visual-1";
-import { sound, music } from "./audio.js?v=20260823-ulgod-musique-1";
+import { sound, music } from "./audio.js?v=20260824-daemon-1";
 import {
   applyDamage,
   buffUnits,
@@ -54,10 +54,10 @@ import {
   getDeckComposition as composerDeck,
   getPlayableDeckSpec,
   isDeckPlayable
-} from "./decks.mjs?v=20260823-ulgod-musique-1";
+} from "./decks.mjs?v=20260824-daemon-1";
 import { cardSvg, ZONE_ART, RAYON_CARTE, G as GRILLE_CARTE } from "./carte-gabarit.mjs?v=20260820-couts-1";
-import { DATA_VERSION } from "./version.mjs?v=20260823-ulgod-musique-1";
-import { createEffectDirector, effectProfileForCard } from "./effects.mjs?v=20260823-battlefield-framing-1";
+import { DATA_VERSION } from "./version.mjs?v=20260824-daemon-1";
+import { createEffectDirector, effectProfileForCard } from "./effects.mjs?v=20260824-daemon-1";
 
 const COLORS = ["Blanc", "Bleu", "Noir", "Rouge", "Vert"];
 const PHASES = {
@@ -71,6 +71,7 @@ const PLAYER_ID_KEY = "spellaho-player-id";
 const LEGACY_PLAYER_ID_KEY = "tonitos-player-id";
 const PHONE_LANDSCAPE_MAX_WIDTH = 960;
 const PHONE_LANDSCAPE_MAX_HEIGHT = 540;
+const DAEMON_ID = "aventurier-mythique-daemon";
 // Le code n'est plus imposé : chaque partie ouvre le salon de son choix,
 // sans quoi deux tables simultanées s'écrasaient mutuellement.
 // Déclarés ici parce que `state` s'en sert dès sa construction, plus bas.
@@ -1962,13 +1963,56 @@ function advanceDelayedReturns(side) {
     const index = side.graveyard.findIndex((entry) => entry.uid === buried.uid);
     if (index < 0) continue;
     side.graveyard.splice(index, 1);
-    const source = state.cards.find((entry) => entry.id === buried.id) || buried;
-    const unit = createUnit(source, side.side);
+    const returningDaemon = isDaemonCard(buried);
+    const source = returningDaemon
+      ? state.cards.find((entry) => entry.id === DAEMON_ID) || buried
+      : state.cards.find((entry) => entry.id === buried.id) || buried;
+    const previousDaemonForm = Math.max(1, Number(buried.daemonFormLevel) || 1);
+    const nextDaemonForm = returningDaemon
+      ? Math.min(daemonFormCount(source), previousDaemonForm + 1)
+      : 1;
+    const daemonEvolved = returningDaemon && nextDaemonForm > previousDaemonForm;
+    const unit = createUnit(
+      returningDaemon ? { ...source, daemonFormLevel: nextDaemonForm } : source,
+      side.side
+    );
     side.board.push(unit);
     triggerOnPlay(unit, side);
+
+    if (returningDaemon) {
+      const opponent = getOpponent(side);
+      const damage = Math.max(0, Math.trunc(Number(source.returnDamage) || 1));
+      const targets = opponent.board.map((target) => ({
+        target,
+        node: boardCardNode(target.uid, opponent.side)
+      }));
+      for (const { target, node } of targets) {
+        const result = damageCreature(target, damage, unit.id);
+        if (result.status === "applied") {
+          effects.play("damage", { target: node, element: "water", text: `-${result.applied}` });
+        }
+      }
+      if (targets.length > 0) {
+        logEvent(`${unit.name} inflige ${damage} blessure à chaque créature adverse.`);
+      }
+      debugEvent("EFFECT_TRIGGERED", {
+        source: unit.id,
+        trigger: "daemonReturnDamage",
+        controller: side.side,
+        targets: targets.map(({ target }) => target.uid),
+        damage
+      });
+    }
+
     cleanupBoards();
-    pushVisualEffect("summon", side.side, "Retour éternel");
-    logEvent(`${unit.name} revient de sa malédiction après trois tours.`);
+    pushVisualEffect("summon", side.side, returningDaemon ? `Forme ${unit.daemonFormLevel}` : "Retour éternel");
+    logEvent(
+      returningDaemon
+        ? daemonEvolved
+          ? `${unit.name} revient après deux tours sous sa forme ${unit.daemonFormLevel} avec +1/+1.`
+          : `${unit.name} revient après deux tours sous sa forme ultime.`
+        : `${unit.name} revient de sa malédiction.`
+    );
     debugEvent("EFFECT_TRIGGERED", { source: unit.id, trigger: "delayedReturn", controller: side.side });
     scheduleGameTask(() => animateSummonArrival(unit, false), 80);
   }
@@ -2249,8 +2293,61 @@ function manaPaymentError(side, card, suffix = "") {
   return `Mana insuffisant${suffix} : il faut ${parts.join(" + ")}.`;
 }
 
+function daemonFormCount(card) {
+  return Math.max(1, Array.isArray(card?.daemonForms) ? card.daemonForms.length : 1);
+}
+
+function isDaemonCard(card) {
+  return card?.id === DAEMON_ID || card?.daemonBaseId === DAEMON_ID;
+}
+
+function hasDelayedReturn(card) {
+  const delay = card?.returnDelayTurns;
+  return delay !== null && delay !== undefined && delay !== "" && Number.isFinite(Number(delay));
+}
+
+function applyDaemonForm(unit, card) {
+  const forms = Array.isArray(card.daemonForms) ? card.daemonForms : [];
+  const level = Math.min(
+    Math.max(1, forms.length),
+    Math.max(1, Math.trunc(Number(card.daemonFormLevel) || 1))
+  );
+  const formReference = forms[level - 1] || {};
+  const tokenForm = level > 1
+    ? state.tokens.find((token) => token.id === formReference.tokenId)
+    : null;
+  const form = { ...formReference, ...(tokenForm || {}) };
+  const bonus = level - 1;
+  const baseAttack = finiteNumber(card.attack);
+  const baseLife = finiteNumber(card.life);
+
+  unit.id = form.id || unit.id;
+  unit.daemonBaseId = DAEMON_ID;
+  unit.daemonFormLevel = level;
+  unit.name = form.name || unit.name;
+  unit.subtitle = form.subtitle || unit.subtitle;
+  unit.abilityName = form.abilityName || unit.abilityName;
+  unit.abilityText = form.abilityText || unit.abilityText;
+  unit.flavor = form.flavor || form.phrase || unit.flavor;
+  unit.image = form.image || unit.image;
+  unit.video = form.video || "";
+  unit.art = form.art || unit.art;
+  unit.type = form.type || unit.type;
+  unit.keywords = form.keywords || unit.keywords;
+  unit.palette = form.palette || unit.palette;
+  unit.cost = level > 1 ? 0 : unit.cost;
+  unit.manaCost = level > 1 ? { generic: 0 } : unit.manaCost;
+  unit.token = level > 1;
+  unit.returnDelayTurns = level >= daemonFormCount(card) ? null : unit.returnDelayTurns;
+  unit.attack = finiteNumber(form.attack, baseAttack + bonus);
+  unit.life = finiteNumber(form.life, baseLife + bonus);
+  unit.maxLife = unit.life;
+  unit.currentLife = unit.life;
+  return unit;
+}
+
 function createUnit(card, owner) {
-  return {
+  const unit = {
     ...card,
     owner,
     uid: `${owner}-unit-${card.id}-${crypto.randomUUID()}`,
@@ -2267,6 +2364,7 @@ function createUnit(card, owner) {
     blockedBy: null,
     token: false
   };
+  return isDaemonCard(card) ? applyDaemonForm(unit, card) : unit;
 }
 
 // Fabrique commune aux jetons : leur fiche vit dans data/tokens.json, comme
@@ -4309,13 +4407,14 @@ function cleanupBoards() {
     side.board = living;
     for (const unit of dead) {
       const destination = unit.exiled ? side.exile : side.graveyard;
-      effects.play("death", {
+      const daemonDeath = isDaemonCard(unit) && !unit.exiled;
+      effects.play(daemonDeath ? "daemon-death" : "death", {
         target: boardCardNode(unit.uid, side.side),
-        element: unit.family,
-        important: finiteNumber(unit.cost) >= 7
+        element: daemonDeath ? "water" : unit.family,
+        important: daemonDeath || finiteNumber(unit.cost) >= 7
       });
       if (!unit.invocationSacrifice) {
-        animateCardDeparture(unit, side.side, unit.exiled ? "exile" : "death");
+        animateCardDeparture(unit, side.side, unit.exiled ? "exile" : daemonDeath ? "daemon-death" : "death");
       }
       if (!unit.exiled) {
         animateGraveyardArrival(side.side, unit, unit.invocationSacrifice ? 520 : 620);
@@ -4323,7 +4422,7 @@ function cleanupBoards() {
       destination.push({
         ...unit,
         invocationSacrifice: false,
-        returnInTurns: !unit.exiled && Number.isFinite(Number(unit.returnDelayTurns))
+        returnInTurns: !unit.exiled && hasDelayedReturn(unit)
           ? Math.max(1, Math.trunc(Number(unit.returnDelayTurns)))
           : null,
         returnBlockedNotified: false,
@@ -4335,7 +4434,7 @@ function cleanupBoards() {
       });
       pushVisualEffect(unit.exiled ? "exile" : "death", side.side, unit.exiled ? "Exil" : "Cimetière");
       logEvent(`${unit.name} va ${unit.exiled ? "en exil" : "au cimetière"}.`);
-      if (!unit.exiled && Number.isFinite(Number(unit.returnDelayTurns))) {
+      if (!unit.exiled && hasDelayedReturn(unit)) {
         logEvent(`${unit.name} reviendra après ${Math.max(1, Math.trunc(Number(unit.returnDelayTurns)))} de ses tours.`);
       }
       debugEvent("DEATH", { side: side.side, cardId: unit.id, uid: unit.uid, exiled: Boolean(unit.exiled) });
@@ -6653,15 +6752,19 @@ function animateCardDeparture(unit, sideName, mode) {
   ensureCinematicFxLayer().append(copy);
 
   spawnCardParticles(source, mode, unit.palette?.secondary);
-  window.setTimeout(() => copy.remove(), mode === "decompose" ? 1150 : 1000);
+  window.setTimeout(() => copy.remove(), mode === "decompose" || mode === "daemon-death" ? 1150 : 1000);
 }
 
 function spawnCardParticles(rect, mode, color) {
   const layer = ensureCinematicFxLayer();
   const quality = document.body.dataset.effectQuality || "normal";
   const baseCount = quality === "low" ? 6 : quality === "high" ? 18 : 11;
-  const count = mode === "decompose" ? Math.round(baseCount * 1.45) : baseCount;
-  const tone = color || (mode === "death" ? "#a697c4" : "#f2d17a");
+  const count = mode === "decompose"
+    ? Math.round(baseCount * 1.45)
+    : mode === "daemon-death"
+      ? Math.round(baseCount * 1.8)
+      : baseCount;
+  const tone = mode === "daemon-death" ? "#55d9ff" : color || (mode === "death" ? "#a697c4" : "#f2d17a");
 
   for (let i = 0; i < count; i += 1) {
     const angle = (Math.PI * 2 * i) / count + (i % 3) * 0.19;
@@ -6671,7 +6774,10 @@ function spawnCardParticles(rect, mode, color) {
     particle.style.left = `${rect.left + rect.width * (0.25 + ((i * 37) % 50) / 100)}px`;
     particle.style.top = `${rect.top + rect.height * (0.2 + ((i * 23) % 60) / 100)}px`;
     particle.style.setProperty("--particle-x", `${Math.cos(angle) * distance}px`);
-    particle.style.setProperty("--particle-y", `${Math.sin(angle) * distance - (mode === "decompose" ? 30 : 0)}px`);
+    particle.style.setProperty(
+      "--particle-y",
+      `${Math.sin(angle) * distance - (mode === "decompose" ? 30 : mode === "daemon-death" ? 58 : 0)}px`
+    );
     particle.style.setProperty("--particle-delay", `${(i % 6) * 28}ms`);
     particle.style.setProperty("--particle-tone", tone);
     layer.append(particle);
