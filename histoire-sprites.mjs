@@ -10,7 +10,7 @@
 // de corps, un point de lumière. C'est ce triplet qui fait « 16 bits » plutôt
 // que « aplat coloré ».
 
-import { decodeSprite } from "./histoire-art.mjs?v=20260824-histoire-5";
+import { decodeSprite } from "./histoire-art.mjs?v=20260824-histoire-6";
 
 const S = (lignes) => decodeSprite(lignes);
 

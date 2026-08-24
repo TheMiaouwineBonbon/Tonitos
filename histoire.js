@@ -13,9 +13,9 @@
 // Une seule boucle `requestAnimationFrame`, un seul canvas, un seul champ de
 // particules recyclé. À l'arrêt, tout est relâché.
 
-import { ParticleField, PALETTE, clearLayerCache, makeRandom } from "./histoire-art.mjs?v=20260824-histoire-5";
-import { CHAPITRES } from "./histoire-scenes.mjs?v=20260824-histoire-5";
-import { prechargerHistoire, storyAssetsStats } from "./histoire-assets.mjs?v=20260824-histoire-5";
+import { ParticleField, PALETTE, clearLayerCache, makeRandom } from "./histoire-art.mjs?v=20260824-histoire-6";
+import { CHAPITRES } from "./histoire-scenes.mjs?v=20260824-histoire-6";
+import { prechargerHistoire, storyAssetsStats } from "./histoire-assets.mjs?v=20260824-histoire-6";
 import { sound, music } from "./audio.js?v=20260824-daemon-1";
 
 const LARGEUR = 480;

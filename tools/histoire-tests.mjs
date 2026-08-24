@@ -23,7 +23,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 import { PROLOGUE, CHAPITRES } from "../histoire-scenes.mjs";
 import { ParticleField, makeRandom, drawRidge } from "../histoire-art.mjs";
-import { STORY_ASSETS } from "../histoire-assets.mjs";
+import { STORY_ASSETS, STORY_ASSETS_ESSENTIELS } from "../histoire-assets.mjs";
 import { mesurerTexte } from "../histoire-fonte.mjs";
 import * as SPRITES from "../histoire-sprites.mjs";
 import { HEROS_AETHERIA } from "../histoire-heros.mjs";
@@ -158,6 +158,17 @@ test("les illustrations réelles de la cinématique existent toutes", () => {
     assert.ok(fs.existsSync(fichier), `${cle} : illustration introuvable (${source})`);
     assert.ok(fs.statSync(fichier).size > 10_000, `${cle} : illustration vide ou corrompue`);
   }
+});
+
+test("le démarrage ne bloque que sur les arts essentiels", () => {
+  assert.ok(STORY_ASSETS_ESSENTIELS.includes("rena"), "Rena doit être prête à l'ouverture");
+  for (const heros of HEROS_AETHERIA) {
+    assert.ok(STORY_ASSETS_ESSENTIELS.includes(heros.asset), `${heros.nom} n'est pas essentiel`);
+  }
+  assert.ok(
+    STORY_ASSETS_ESSENTIELS.length < Object.keys(STORY_ASSETS).length,
+    "tous les arts bloquent encore le lancement"
+  );
 });
 
 // --- Rendu ----------------------------------------------------------------

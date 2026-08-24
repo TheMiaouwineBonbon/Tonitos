@@ -22,16 +22,16 @@ import {
   PALETTE, drawSkyGradient, drawRidge, drawForest, drawCity, drawSea,
   drawGround, drawSprite, drawLightning, drawCardFrame, drawSpellahoCard, drawVignette,
   ditherFill, makeRandom, spriteWidth, spriteHeight
-} from "./histoire-art.mjs?v=20260824-histoire-5";
-import { getStoryImage } from "./histoire-assets.mjs?v=20260824-histoire-5";
-import { drawText, mesurerTexte } from "./histoire-fonte.mjs?v=20260824-histoire-5";
+} from "./histoire-art.mjs?v=20260824-histoire-6";
+import { getStoryImage } from "./histoire-assets.mjs?v=20260824-histoire-6";
+import { drawText, mesurerTexte } from "./histoire-fonte.mjs?v=20260824-histoire-6";
 import {
   MONSTRES, HEROS, CHATEAU, TAVERNE, LIVRE, DECK, CHOPE,
   DIEU_SILHOUETTE, MAIN_DIVINE, OEIL_DIVIN, FIGURANT, SOLDAT,
   MINI_CREATURE, CHEVALIER, MAGE, DRAGON, DEMON, JOUEUR_DOS
-} from "./histoire-sprites.mjs?v=20260824-histoire-5";
-import { HEROS_AETHERIA, DUREE_PLAN_HEROS } from "./histoire-heros.mjs?v=20260824-histoire-5";
-import { Monde, COUCHES } from "./histoire-monde.mjs?v=20260824-histoire-5";
+} from "./histoire-sprites.mjs?v=20260824-histoire-6";
+import { HEROS_AETHERIA, DUREE_PLAN_HEROS } from "./histoire-heros.mjs?v=20260824-histoire-6";
+import { Monde, COUCHES } from "./histoire-monde.mjs?v=20260824-histoire-6";
 
 // --- Petites fonctions de rythme -----------------------------------------
 // Un fondu qui commence à `debut` et dure `duree`, borné à [0, 1].

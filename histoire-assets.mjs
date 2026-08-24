@@ -28,8 +28,21 @@ export const STORY_ASSETS = Object.freeze({
   johanna: "./Images/Johanna Bordeciel.png"
 });
 
+// Seuls les arts vus dès l'ouverture ou indispensables au grand plan des
+// héros bloquent « Commencer ». Les illustrations de cartes, utilisées plus
+// d'une minute après, partent ensuite en arrière-plan ; un réseau lent garde
+// de toute façon les sprites de repli.
+export const STORY_ASSETS_ESSENTIELS = Object.freeze([
+  "rena",
+  "heroMarinehote",
+  "heroConnor",
+  "heroDaemon",
+  "heroDyklanne"
+]);
+
 const images = new Map();
-let chargement = null;
+let chargementEssentiel = null;
+let chargementComplet = null;
 
 function chargerImage(cle, source) {
   return new Promise((resolve) => {
@@ -53,16 +66,32 @@ function chargerImage(cle, source) {
   });
 }
 
-export function prechargerHistoire() {
-  if (chargement) return chargement;
-  if (typeof Image === "undefined") {
-    chargement = Promise.resolve([]);
-    return chargement;
-  }
-  chargement = Promise.all(
-    Object.entries(STORY_ASSETS).map(([cle, source]) => chargerImage(cle, source))
+function chargerToutEnArrierePlan() {
+  if (chargementComplet) return chargementComplet;
+  const restantes = Object.entries(STORY_ASSETS)
+    .filter(([cle]) => !images.has(cle));
+  chargementComplet = Promise.all(
+    restantes.map(([cle, source]) => chargerImage(cle, source))
   );
-  return chargement;
+  return chargementComplet;
+}
+
+export function prechargerHistoire({ complet = false } = {}) {
+  if (typeof Image === "undefined") {
+    return Promise.resolve([]);
+  }
+  if (complet) return chargerToutEnArrierePlan();
+  if (!chargementEssentiel) {
+    chargementEssentiel = Promise.all(
+      STORY_ASSETS_ESSENTIELS.map((cle) => chargerImage(cle, STORY_ASSETS[cle]))
+    ).then((resultats) => {
+      // Ne pas await : l'écran de chargement disparaît dès que l'essentiel
+      // est prêt, tandis que les vraies cartes arrivent en tâche de fond.
+      chargerToutEnArrierePlan();
+      return resultats;
+    });
+  }
+  return chargementEssentiel;
 }
 
 export function getStoryImage(cle) {

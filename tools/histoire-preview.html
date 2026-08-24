@@ -12,9 +12,9 @@
   <body>
     <canvas width="480" height="270" aria-label="Aperçu d'une scène Histoire"></canvas>
     <script type="module">
-      import { PROLOGUE } from "../histoire-scenes.mjs?v=20260824-histoire-5";
-      import { ParticleField, PALETTE } from "../histoire-art.mjs?v=20260824-histoire-5";
-      import { prechargerHistoire } from "../histoire-assets.mjs?v=20260824-histoire-5";
+      import { PROLOGUE } from "../histoire-scenes.mjs?v=20260824-histoire-6";
+      import { ParticleField, PALETTE } from "../histoire-art.mjs?v=20260824-histoire-6";
+      import { prechargerHistoire } from "../histoire-assets.mjs?v=20260824-histoire-6";
 
       const params = new URLSearchParams(location.search);
       const index = Math.max(0, Math.min(PROLOGUE.scenes.length - 1, Number(params.get("scene")) || 0));
@@ -23,7 +23,7 @@
       const canvas = document.querySelector("canvas");
       const ctx = canvas.getContext("2d", { alpha: false });
       ctx.imageSmoothingEnabled = false;
-      const chargements = await prechargerHistoire();
+      const chargements = await prechargerHistoire({ complet: true });
       ctx.fillStyle = PALETTE["0"];
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       scene.dessiner(ctx, {
