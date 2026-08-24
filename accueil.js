@@ -14,13 +14,13 @@
 // Sans ce decouplage, le menu et le moteur finiraient par s'appeler l'un
 // l'autre et aucune des deux moities ne serait testable seule.
 // =====================================================================
-import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260824-daemon-1";
+import { chargerCatalogue, echapper, monterCollection, TEINTES, urlSvg } from "./collection.js?v=20260824-aetheria-5";
 import {
   DECKS,
   PLAYABLE_DECKS,
   getDeckComposition,
   isDeckPlayable
-} from "./decks.mjs?v=20260824-daemon-1";
+} from "./decks.mjs?v=20260824-aetheria-5";
 import {
   changerAvatar,
   compteConnecte,
@@ -34,9 +34,9 @@ import {
   inscrire,
   renommer,
   stockageDisponible
-} from "./comptes.js?v=20260823-sauvegarde-2";
-import { getAccount, getActiveAccountId, getGrade, getLevelProgress } from "./progression.js?v=20260823-visual-1";
-import { GAME_VERSION } from "./version.mjs?v=20260824-daemon-1";
+} from "./comptes.js?v=20260824-aetheria-5";
+import { getAccount, getActiveAccountId, getGrade, getLevelProgress } from "./progression.js?v=20260824-aetheria-5";
+import { GAME_VERSION } from "./version.mjs?v=20260824-aetheria-5";
 import {
   applyPrefs,
   effectiveAnimations,
@@ -51,7 +51,7 @@ import {
   setVolume,
   toggleFullscreen,
   VOLUME_BUSES
-} from "./reglages.js?v=20260824-daemon-1";
+} from "./reglages.js?v=20260824-aetheria-5";
 
 const SECTIONS = ["hub", "play", "compte", "histoire", "decks", "collection", "rules", "settings", "credits"];
 
@@ -1248,7 +1248,7 @@ async function chargerCinematique() {
   if (cinematique) return cinematique;
   if (!chargementCinematique) {
     chargementCinematique = (async () => {
-      const { Cinematique, CHAPITRES, prechargerHistoire } = await import("./histoire.js?v=20260824-histoire-6");
+      const { Cinematique, CHAPITRES, prechargerHistoire } = await import("./histoire.js?v=20260824-aetheria-5");
       await prechargerHistoire();
       const racine = document.querySelector("#story");
       const moteur = new Cinematique(racine, {
@@ -1305,7 +1305,7 @@ function fermerCinematique() {
 // dur : ajouter un chapitre 2 le fera apparaître ici sans toucher à l'écran.
 async function remplirHistoire() {
   if (!el.chapitres || el.chapitres.dataset.pret === "1") return;
-  const { CHAPITRES, dureeChapitre } = await import("./histoire.js?v=20260824-histoire-6");
+  const { CHAPITRES, dureeChapitre } = await import("./histoire.js?v=20260824-aetheria-5");
   el.chapitres.textContent = "";
   for (const chapitre of CHAPITRES) {
     const duree = Math.round(dureeChapitre(chapitre) / 60 * 10) / 10;

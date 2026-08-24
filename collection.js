@@ -13,7 +13,7 @@
 // vie y sont deja dessines. Les redessiner au vol pour 200 cartes serait
 // plus lent, et surtout ferait diverger la collection du jeu.
 // =====================================================================
-import { DATA_VERSION, SVG_VERSION } from "./version.mjs?v=20260824-daemon-1";
+import { DATA_VERSION, SVG_VERSION } from "./version.mjs?v=20260824-aetheria-5";
 
 export const FAMILLES = ["Blanc", "Bleu", "Noir", "Rouge", "Vert", "Incolore", "Multicolore"];
 

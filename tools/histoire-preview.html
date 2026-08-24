@@ -6,15 +6,22 @@
     <title>Aperçu Histoire — Spellaho</title>
     <style>
       html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #07040b; }
-      canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+      canvas {
+        display: block;
+        width: min(100vw, calc(100vh * 16 / 9));
+        height: auto;
+        aspect-ratio: 16 / 9;
+        margin: 0 auto;
+        image-rendering: pixelated;
+      }
     </style>
   </head>
   <body>
     <canvas width="480" height="270" aria-label="Aperçu d'une scène Histoire"></canvas>
     <script type="module">
-      import { PROLOGUE } from "../histoire-scenes.mjs?v=20260824-histoire-6";
-      import { ParticleField, PALETTE } from "../histoire-art.mjs?v=20260824-histoire-6";
-      import { prechargerHistoire } from "../histoire-assets.mjs?v=20260824-histoire-6";
+      import { PROLOGUE } from "../histoire-scenes.mjs?v=20260824-aetheria-5";
+      import { ParticleField, PALETTE } from "../histoire-art.mjs?v=20260824-aetheria-5";
+      import { prechargerHistoire } from "../histoire-assets.mjs?v=20260824-aetheria-5";
 
       const params = new URLSearchParams(location.search);
       const index = Math.max(0, Math.min(PROLOGUE.scenes.length - 1, Number(params.get("scene")) || 0));

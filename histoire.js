@@ -13,19 +13,22 @@
 // Une seule boucle `requestAnimationFrame`, un seul canvas, un seul champ de
 // particules recyclé. À l'arrêt, tout est relâché.
 
-import { ParticleField, PALETTE, clearLayerCache, makeRandom } from "./histoire-art.mjs?v=20260824-histoire-6";
-import { CHAPITRES } from "./histoire-scenes.mjs?v=20260824-histoire-6";
-import { prechargerHistoire, storyAssetsStats } from "./histoire-assets.mjs?v=20260824-histoire-6";
-import { sound, music } from "./audio.js?v=20260824-daemon-1";
+import { ParticleField, PALETTE, clearLayerCache, makeRandom } from "./histoire-art.mjs?v=20260824-aetheria-5";
+import { clearSkyCache } from "./histoire-ciel.mjs?v=20260824-aetheria-5";
+import { CHAPITRES } from "./histoire-scenes.mjs?v=20260824-aetheria-5";
+import { prechargerHistoire, storyAssetsStats } from "./histoire-assets.mjs?v=20260824-aetheria-5";
+import {
+  dureeChapitreEffective,
+  dureeSceneEffective,
+  etatDialogue
+} from "./histoire-timeline.mjs?v=20260824-aetheria-5";
+import { sound, music } from "./audio.js?v=20260824-aetheria-5";
 
 const LARGEUR = 480;
 const HAUTEUR = 270;
 // Durée du fondu au noir entre deux scènes. Assez court pour ne pas casser le
 // rythme, assez long pour que la coupe ne soit pas sèche.
 const TRANSITION = 0.55;
-// Vitesse de la machine à écrire, en caractères par seconde. Au-delà, on ne
-// lit plus ; en deçà, on s'impatiente.
-const VITESSE_TEXTE = 58;
 
 export class Cinematique {
   constructor(racine, options = {}) {
@@ -53,6 +56,11 @@ export class Cinematique {
     this.particules = new ParticleField(180);
     this.frame = 0;
     this.enCours = false;
+    const paramsDiagnostic = new URLSearchParams(globalThis.location?.search || "");
+    this.debugActif = options.debug === true || paramsDiagnostic.has("storyDebug");
+    const vitesseDemandee = Number(options.vitesse ?? paramsDiagnostic.get("storySpeed") ?? 1);
+    this.vitesse = [0.25, 0.5, 1].includes(vitesseDemandee) ? vitesseDemandee : 1;
+    this.debugPanneau = null;
 
     // Réduction des animations : on respecte le réglage système, comme le
     // reste du jeu. La cinématique reste lisible, elle perd juste ses
@@ -75,6 +83,8 @@ export class Cinematique {
       scenes: () => this.chapitre.scenes.map((scene) => scene.id),
       aller: (index) => this.allerAScene(index),
       apercu: (index, temps) => this.apercu(index, temps),
+      debug: (actif = true) => this.reglerDebug(actif),
+      vitesse: (facteur = 1) => this.reglerVitesse(facteur),
       arreter: () => this.arreter({ silencieux: true })
     });
   }
@@ -88,7 +98,6 @@ export class Cinematique {
     this.sfxJoues = new Set();
     this.musiqueCourante = null;
     this.indexReplique = -1;
-    this.debutReplique = 0;
     this.repliqueComplete = false;
     this.termine = false;
     this.particules.clear();
@@ -135,6 +144,7 @@ export class Cinematique {
     this.particules.clear();
     this.sfxJoues.clear();
     this.musiqueCourante = null;
+    if (this.debugPanneau) this.debugPanneau.hidden = true;
     this.boiteDialogue.hidden = true;
     // Une musique d'Histoire et un bruitage long ne doivent jamais survivre
     // à Passer, Retour ou Rejouer. `play()` annule le fondu si une nouvelle
@@ -145,6 +155,7 @@ export class Cinematique {
     if (!silencieux) {
       // Retour au menu : les couches hors écran du décor ne servent plus.
       clearLayerCache();
+      clearSkyCache();
       // On rend la main à l'ambiance du menu, sans couper net.
       music.play("menu", { force: true });
     }
@@ -152,8 +163,11 @@ export class Cinematique {
 
   detruire() {
     this.arreter({ silencieux: true });
+    this.debugPanneau?.remove();
+    this.debugPanneau = null;
     this.ctx.clearRect(0, 0, LARGEUR, HAUTEUR);
     clearLayerCache();
+    clearSkyCache();
   }
 
   // --- Contrôles ----------------------------------------------------------
@@ -271,7 +285,8 @@ export class Cinematique {
     if (!this.enCours) return;
     // Le delta est borné : après une pause système, un bond de plusieurs
     // secondes ferait sauter des répliques entières.
-    const dt = Math.min(0.05, (instant - this.dernierInstant) / 1000);
+    const dtReel = Math.min(0.05, (instant - this.dernierInstant) / 1000);
+    const dt = dtReel * this.vitesse;
     this.dernierInstant = instant;
 
     this.tempsScene += dt;
@@ -284,7 +299,8 @@ export class Cinematique {
     }
 
     // Fin de scène : on passe à la suivante, ou on termine.
-    if (this.tempsScene >= scene.duree) {
+    const dureeScene = dureeSceneEffective(scene);
+    if (this.tempsScene >= dureeScene) {
       this.indexScene += 1;
       this.tempsScene = 0;
       this.sfxJoues.clear();
@@ -300,6 +316,7 @@ export class Cinematique {
     this.dessiner(dt);
     this.majDialogue();
     this.majProgression();
+    this.majDebug();
 
     this.frame = requestAnimationFrame(this.boucle);
   }
@@ -327,7 +344,7 @@ export class Cinematique {
 
     const contexte = {
       t: this.tempsScene,
-      k: Math.min(1, this.tempsScene / scene.duree),
+      k: Math.min(1, this.tempsScene / dureeSceneEffective(scene)),
       dt,
       W: LARGEUR,
       H: HAUTEUR,
@@ -348,7 +365,7 @@ export class Cinematique {
 
     // Fondu d'entrée et de sortie de scène, par-dessus tout le reste.
     const entree = Math.min(1, this.tempsScene / TRANSITION);
-    const sortie = Math.min(1, (scene.duree - this.tempsScene) / TRANSITION);
+    const sortie = Math.min(1, (dureeSceneEffective(scene) - this.tempsScene) / TRANSITION);
     const voile = 1 - Math.min(entree, sortie);
     if (voile > 0.01) {
       ctx.globalAlpha = voile;
@@ -365,16 +382,17 @@ export class Cinematique {
     const scene = this.scene;
     if (!scene) return;
 
-    // Quelle réplique correspond à l'instant courant ?
-    let index = -1;
-    for (let i = 0; i < scene.dialogues.length; i += 1) {
-      if (this.tempsScene >= scene.dialogues[i].at) index = i;
-      else break;
-    }
+    // L'état est demandé SANS forçage : `repliqueComplete` appartient encore à
+    // la réplique précédente tant que le changement d'index n'a pas été
+    // constaté. Le lui passer ici affichait la nouvelle réplique ENTIÈRE
+    // pendant une image — puis elle rétrécissait à un caractère et se remettait
+    // à s'écrire. Le clignotement se produisait à chaque changement de
+    // réplique, une trentaine de fois sur l'ensemble du prologue.
+    const etat = etatDialogue(scene, this.tempsScene, false);
+    const index = etat?.index ?? -1;
 
     if (index !== this.indexReplique) {
       this.indexReplique = index;
-      this.debutReplique = this.tempsScene;
       this.repliqueComplete = false;
       if (index >= 0) sound.play("histoire.voix");
     }
@@ -384,15 +402,20 @@ export class Cinematique {
       return;
     }
 
-    const replique = scene.dialogues[index];
-    const ecoule = this.tempsScene - this.debutReplique;
-    const lettres = this.repliqueComplete
-      ? replique.texte.length
-      : Math.floor(ecoule * VITESSE_TEXTE);
-    if (lettres >= replique.texte.length) this.repliqueComplete = true;
+    const replique = etat.replique;
+    // L'AVANCEMENT DE LA FRAPPE SE DÉDUIT DU TEMPS DE SCÈNE, et de rien
+    // d'autre. Il partait auparavant de l'instant où la boucle avait
+    // *remarqué* que la réplique changeait : sur un saut de temps — aperçu,
+    // reprise après un onglet en arrière-plan, changement de scène — cet
+    // instant valait le temps courant, l'écoulé tombait à zéro, et la boîte
+    // s'affichait VIDE sous le nom de Rena. C'est le défaut qu'on voyait sur
+    // presque toutes les captures.
+    if (etat.complete) this.repliqueComplete = true;
 
     this.boiteDialogue.hidden = false;
-    const visible = replique.texte.slice(0, Math.min(lettres, replique.texte.length));
+    // Le forçage — clic ou Entrée pour accélérer — ne s'applique qu'une fois
+    // l'index à jour, donc jamais à la réplique précédente.
+    const visible = this.repliqueComplete ? replique.texte : etat.texte;
     // On n'écrit que si le texte a changé : sinon on repeint le DOM soixante
     // fois par seconde pour rien.
     if (this.texteDialogue.textContent !== visible) {
@@ -404,7 +427,7 @@ export class Cinematique {
   majProgression() {
     const avant = this.chapitre.scenes
       .slice(0, this.indexScene)
-      .reduce((total, scene) => total + scene.duree, 0);
+      .reduce((total, scene) => total + dureeSceneEffective(scene), 0);
     const total = dureeChapitre(this.chapitre);
     const progression = total > 0 ? Math.min(1, (avant + this.tempsScene) / total) : 0;
     if (this.barreProgression) {
@@ -428,6 +451,7 @@ export class Cinematique {
     this.dessiner(1 / 60);
     this.majDialogue();
     this.majProgression();
+    this.majDebug();
     return { scene: this.scene?.id || null, temps: this.tempsScene };
   }
 
@@ -446,6 +470,55 @@ export class Cinematique {
     return this.scene?.id || null;
   }
 
+  // --- Mode storyDebug ---------------------------------------------------
+  // Ce panneau n'existe que sur demande (`?storyDebug=1` ou console). Il est
+  // volontairement en DOM et non dans le canvas : aucune capture normale ne
+  // peut donc embarquer accidentellement un cadre de débogage dans le monde.
+  reglerDebug(actif = true) {
+    this.debugActif = Boolean(actif);
+    this.majDebug();
+    return this.debugActif;
+  }
+
+  reglerVitesse(facteur = 1) {
+    const valeur = Number(facteur);
+    if (![0.25, 0.5, 1].includes(valeur)) return this.vitesse;
+    this.vitesse = valeur;
+    this.majDebug();
+    return this.vitesse;
+  }
+
+  majDebug() {
+    if (!this.debugActif) {
+      if (this.debugPanneau) this.debugPanneau.hidden = true;
+      return;
+    }
+    if (!this.debugPanneau) {
+      const panneau = document.createElement("pre");
+      panneau.dataset.storyDebug = "";
+      panneau.setAttribute("aria-hidden", "true");
+      Object.assign(panneau.style, {
+        position: "absolute", left: "10px", top: "52px", zIndex: "9",
+        margin: "0", padding: "7px 9px", pointerEvents: "none",
+        color: "#e8f0ff", background: "rgba(7,4,11,.86)",
+        border: "1px solid #9b5de5", font: "11px/1.35 monospace",
+        whiteSpace: "pre"
+      });
+      this.racine.appendChild(panneau);
+      this.debugPanneau = panneau;
+    }
+    this.debugPanneau.hidden = false;
+    this.debugPanneau.textContent = [
+      `scene       ${this.indexScene + 1}/${this.chapitre.scenes.length} ${this.scene?.id || "—"}`,
+      `sceneTime   ${this.tempsScene.toFixed(3)} s`,
+      `clock       1 RAF · x${this.vitesse}`,
+      "camera      pilotée par la scène / Monde",
+      "space       WORLD → SCREEN",
+      "layers      CIEL · LOINTAIN · PROCHE · SOL · PERSONNAGES · EFFETS · HUD",
+      `bounds      [0,0]–[${LARGEUR},${HAUTEUR}]`
+    ].join("\n");
+  }
+
   // --- Diagnostic ---------------------------------------------------------
   // Lu par les tests : permet d'affirmer qu'aucune boucle, minuterie ni
   // particule ne survit à un arrêt.
@@ -455,7 +528,13 @@ export class Cinematique {
       termine: this.termine,
       scene: this.scene?.id || null,
       indexScene: this.indexScene,
+      tempsScene: Math.round(this.tempsScene * 100) / 100,
       tempsTotal: Math.round(this.tempsTotal * 10) / 10,
+      indexReplique: this.indexReplique,
+      texteDialogue: this.texteDialogue?.textContent || "",
+      repliqueComplete: this.repliqueComplete,
+      vitesse: this.vitesse,
+      debug: this.debugActif,
       frame: this.frame,
       particules: this.particules.actives,
       assets: storyAssetsStats()
@@ -464,7 +543,7 @@ export class Cinematique {
 }
 
 export function dureeChapitre(chapitre = CHAPITRES[0]) {
-  return chapitre.scenes.reduce((total, scene) => total + scene.duree, 0);
+  return dureeChapitreEffective(chapitre);
 }
 
 export { CHAPITRES };

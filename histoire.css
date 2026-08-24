@@ -464,10 +464,17 @@ html:has(body.story-open) {
    restent hors de la zone de l'encoche. */
 
 @media (max-height: 460px) {
-  .story-frame {
-    width: 100vw;
-    height: 100dvh;
-  }
+  /* LE CADRE GARDE SON FORMAT. Il était forcé à `100vw` par `100dvh`, ce qui
+     étirait l'image dès que l'écran n'était pas exactement en 16/9 — sur un
+     téléphone en 844 × 390, soit 2,16/1, toute la scène sortait 22 % trop
+     large : le château déformé, et surtout des pixels rectangulaires, ce qui
+     annule `crisp-edges` et donne une trame irrégulière. Le format est donc
+     tenu par la règle de base, et `.story` (grille centrée sur fond noir)
+     place les bandes de part et d'autre. Un liseré noir vaut mieux qu'un
+     monde déformé.
+
+     Il reste ici de quoi respecter l'encoche : c'est ce que la règle visait
+     réellement. */
 
   .story-dialogue {
     right: max(3%, env(safe-area-inset-right));

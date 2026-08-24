@@ -87,20 +87,32 @@ function verifierClesDeCache() {
     "apercu-sprites.html",
     "index.html",
     "cartes.html",
-    "impression.html"
+    "impression.html",
+    // Les pages d'outillage comptent aussi : une clé oubliée y fait relire une
+    // version périmée des modules, et on juge alors un rendu qui n'est plus
+    // celui du jeu.
+    "tools/histoire-preview.html"
   ];
   // Couvre les imports ES (`from "./x.mjs?v=..."`) comme les attributs des
   // pages (`src=` / `href=`), et les feuilles de style autant que les scripts.
-  const motif = /["'`]\.\/([A-Za-z0-9_.-]+\.(?:m?js|css))\?v=(\d{8})[^"'`]*["'`]/g;
+  // Le troisième groupe capture la clé ENTIÈRE, suffixe compris. Le contrôle
+  // d'unicité ne comparait que la date : deux imports d'un même module écrits
+  // `?v=20260824-aetheria-5` et `?v=20260824-aetheria-5` passaient sans un
+  // mot, alors que le navigateur les traite comme deux URL distinctes et
+  // charge bel et bien deux copies du module.
+  const motif = /["'`](\.{1,2}\/[A-Za-z0-9_.-]+\.(?:m?js|css))\?v=((\d{8})[^"'`]*)["'`]/g;
   const clesParModule = new Map();
 
   for (const fichier of fichiers) {
     const chemin = path.join(racine, fichier);
     if (!fs.existsSync(chemin)) continue;
     const source = fs.readFileSync(chemin, "utf8");
-    for (const [, module, date] of source.matchAll(motif)) {
-      const cible = path.join(racine, module);
-      if (!fs.existsSync(cible)) continue;
+    for (const [, reference, cle, date] of source.matchAll(motif)) {
+      // Le chemin importé est relatif au FICHIER qui l'écrit, pas à la racine :
+      // les pages d'outillage vivent dans `tools/` et remontent d'un cran.
+      const cible = path.resolve(path.dirname(chemin), reference);
+      if (!fs.existsSync(cible) || !cible.startsWith(racine)) continue;
+      const module = path.relative(racine, cible).split(path.sep).join("/");
       const modifie = execSync(`git log -1 --format=%cd --date=format:%Y%m%d -- ${module}`, {
         cwd: racine
       })
@@ -112,7 +124,7 @@ function verifierClesDeCache() {
         `clé ${date}, module modifié le ${modifie} — incrémente le \`?v=\` de ${module} dans ${fichier}`
       );
       const connues = clesParModule.get(module) || new Set();
-      connues.add(date);
+      connues.add(cle);
       clesParModule.set(module, connues);
     }
   }

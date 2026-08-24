@@ -8,8 +8,8 @@ import {
   loadAccounts,
   setActiveAccountId,
   updateAccount
-} from "./progression.js?v=20260823-visual-1";
-import { sound, music } from "./audio.js?v=20260824-daemon-1";
+} from "./progression.js?v=20260824-aetheria-5";
+import { sound, music } from "./audio.js?v=20260824-aetheria-5";
 import {
   applyDamage,
   buffUnits,
@@ -40,7 +40,7 @@ import {
   unitHasKeyword,
   untappedLandsForCard,
   validateGameState
-} from "./engine-core.mjs?v=20260823-sauvegarde-2";
+} from "./engine-core.mjs?v=20260824-aetheria-5";
 import { debugCheckpoint, debugEvent, installDebugApi } from "./game-debug.mjs?v=20260823-visual-1";
 import {
   DECKS,
@@ -54,9 +54,9 @@ import {
   getDeckComposition as composerDeck,
   getPlayableDeckSpec,
   isDeckPlayable
-} from "./decks.mjs?v=20260824-daemon-1";
+} from "./decks.mjs?v=20260824-aetheria-5";
 import { cardSvg, ZONE_ART, RAYON_CARTE, G as GRILLE_CARTE } from "./carte-gabarit.mjs?v=20260820-couts-1";
-import { DATA_VERSION } from "./version.mjs?v=20260824-daemon-1";
+import { DATA_VERSION } from "./version.mjs?v=20260824-aetheria-5";
 import { createEffectDirector, effectProfileForCard } from "./effects.mjs?v=20260824-daemon-1";
 
 const COLORS = ["Blanc", "Bleu", "Noir", "Rouge", "Vert"];

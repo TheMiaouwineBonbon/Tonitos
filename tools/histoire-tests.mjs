@@ -22,11 +22,20 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 import { PROLOGUE, CHAPITRES } from "../histoire-scenes.mjs";
-import { ParticleField, makeRandom, drawRidge } from "../histoire-art.mjs";
+import { ParticleField, makeRandom, drawRidge, PALETTE } from "../histoire-art.mjs";
 import { STORY_ASSETS, STORY_ASSETS_ESSENTIELS } from "../histoire-assets.mjs";
 import { mesurerTexte } from "../histoire-fonte.mjs";
 import * as SPRITES from "../histoire-sprites.mjs";
 import { HEROS_AETHERIA } from "../histoire-heros.mjs";
+import { DIEUX_AETHERIA } from "../histoire-dieux.mjs";
+import {
+  PAUSE_LECTURE,
+  VITESSE_TEXTE,
+  dureeChapitreEffective,
+  dureeSceneEffective,
+  etatDialogue,
+  texteTypewriter
+} from "../histoire-timeline.mjs";
 import { Camera, Monde, COUCHES, taille } from "../histoire-monde.mjs";
 
 // --- Contexte 2D factice --------------------------------------------------
@@ -88,7 +97,7 @@ test("le prologue expose quatorze scènes nommées et non vides", () => {
 });
 
 test("la cinématique tient entre deux minutes trente et trois minutes trente", () => {
-  const total = PROLOGUE.scenes.reduce((n, scene) => n + scene.duree, 0);
+  const total = dureeChapitreEffective(PROLOGUE);
   assert.ok(total >= 150, `trop courte : ${total}s`);
   assert.ok(total <= 210, `trop longue : ${total}s`);
 });
@@ -96,8 +105,6 @@ test("la cinématique tient entre deux minutes trente et trois minutes trente", 
 // --- Narration ------------------------------------------------------------
 
 test("chaque réplique tient dans sa scène et laisse le temps d'être lue", () => {
-  // 58 caractères par seconde, la vitesse de la machine à écrire du moteur.
-  const VITESSE = 58;
   for (const scene of PROLOGUE.scenes) {
     let precedente = -1;
     for (const replique of scene.dialogues) {
@@ -113,8 +120,8 @@ test("chaque réplique tient dans sa scène et laisse le temps d'être lue", () 
       // La réplique doit pouvoir s'écrire ET rester affichée un instant avant
       // que la suivante — ou la fin de la scène — ne la remplace.
       const suite = scene.dialogues.find((autre) => autre.at > replique.at);
-      const fin = suite ? suite.at : scene.duree;
-      const necessaire = replique.texte.length / VITESSE;
+      const fin = suite ? suite.at : dureeSceneEffective(scene);
+      const necessaire = replique.texte.length / VITESSE_TEXTE;
       assert.ok(
         fin - replique.at >= necessaire,
         `${scene.id} : « ${replique.texte.slice(0, 40)}… » a besoin de ${necessaire.toFixed(1)}s ` +
@@ -169,6 +176,63 @@ test("le démarrage ne bloque que sur les arts essentiels", () => {
     STORY_ASSETS_ESSENTIELS.length < Object.keys(STORY_ASSETS).length,
     "tous les arts bloquent encore le lancement"
   );
+});
+
+// --- Boîte de dialogue ----------------------------------------------------
+
+function repliqueVisible(scene, tempsScene) {
+  return etatDialogue(scene, tempsScene);
+}
+
+test("la boîte de Rena n'est jamais visible et vide", () => {
+  // LE BUG QUE CE TEST PROTÈGE : l'avancement de la frappe partait de
+  // l'instant où la boucle avait remarqué le changement de réplique. Sur un
+  // saut de temps — aperçu, changement de scène, retour d'un onglet en
+  // arrière-plan — cet instant valait le temps courant, l'écoulé tombait à
+  // zéro, et le cadre « RENA » s'affichait sans un seul caractère.
+  //
+  // On balaie donc les quatorze scènes au 1/20 de seconde, y compris
+  // exactement sur chaque top de réplique, là où le défaut se produisait.
+  for (const scene of PROLOGUE.scenes) {
+    const instants = [];
+    for (let t = 0; t <= dureeSceneEffective(scene); t += 0.05) instants.push(Math.round(t * 1000) / 1000);
+    // Les tops de réplique, à la milliseconde près, et juste après.
+    for (const replique of scene.dialogues) {
+      instants.push(replique.at, replique.at + 0.001, replique.at + 1 / 60);
+    }
+    for (const t of instants) {
+      const visible = repliqueVisible(scene, t);
+      if (visible === null) continue; // silence volontaire avant la 1re réplique
+      assert.ok(
+        visible.texte.length > 0,
+        `${scene.id} à t=${t}s : la boîte de Rena est affichée sans texte ` +
+          `(réplique ${visible.index})`
+      );
+    }
+  }
+});
+
+test("chaque réplique est entièrement écrite avant que sa scène ne s'achève", () => {
+  // Une phrase coupée en plein milieu par un changement de plan est un défaut
+  // visible : la timeline ne doit jamais partir sans sa narration.
+  for (const scene of PROLOGUE.scenes) {
+    for (const replique of scene.dialogues) {
+      const fin = replique.at + replique.texte.length / VITESSE_TEXTE;
+      assert.ok(
+        fin + PAUSE_LECTURE <= dureeSceneEffective(scene) || replique !== scene.dialogues.at(-1),
+        `${scene.id} : « ${replique.texte.slice(0, 36)}… » finit de s'écrire à ` +
+          `${fin.toFixed(1)}s alors que la scène s'arrête à ${dureeSceneEffective(scene)}s`
+      );
+    }
+  }
+});
+
+test("la machine à écrire ne laisse jamais une contraction française isolée", () => {
+  const phrase = "Dans les tavernes, on rejoua d'abord les vieilles batailles.";
+  for (let caracteres = 1; caracteres < phrase.length; caracteres += 1) {
+    const visible = texteTypewriter(phrase, caracteres);
+    assert.notEqual(visible.at(-1), "'", `coupe disgracieuse après ${caracteres} caractères : ${visible}`);
+  }
 });
 
 // --- Rendu ----------------------------------------------------------------
@@ -257,6 +321,52 @@ test("la caméra conserve ensemble les objets d'une même couche", () => {
   assert.ok(taille("dragon") > taille("humain"));
 });
 
+test("tout ce qui repose sur le sol partage exactement la même parallaxe", () => {
+  // C'EST LE BUG D'ORIGINE. Dans le panorama, la mer défilait à 0,6, la forêt
+  // et la cité à 0,72, et le volcan restait cloué à 0. Trois objets posés sur
+  // le MÊME sol avançaient donc à trois vitesses : la forêt glissait sur le
+  // terrain qui la portait, et les braises du volcan partaient sans lui.
+  // Tant que ces couches gardent le même facteur, la faute est impossible.
+  const solidaires = ["SOL", "BATIMENTS", "PERSONNAGES", "EFFETS_MONDE"];
+  for (const couche of solidaires) {
+    assert.equal(
+      COUCHES[couche], 1,
+      `${couche} ne défile plus à la vitesse du sol : les objets vont se désynchroniser`
+    );
+  }
+  // Les couches d'arrière-plan doivent, elles, rester plus lentes — sinon il
+  // n'y a plus de profondeur du tout.
+  assert.ok(COUCHES.CIEL < COUCHES.FOND_LOINTAIN);
+  assert.ok(COUCHES.FOND_LOINTAIN < COUCHES.FOND_PROCHE);
+  assert.ok(COUCHES.FOND_PROCHE < COUCHES.SOL);
+  assert.ok(COUCHES.PREMIER_PLAN > COUCHES.SOL);
+
+  // Et la conversion doit être une pure translation : deux objets d'une même
+  // couche gardent leur écart, quelle que soit la position de la caméra.
+  const monde = new Monde(480, 270);
+  for (const camera of [0, 37, -212, 1043.5]) {
+    monde.camera.x = camera;
+    for (const couche of solidaires) {
+      assert.equal(
+        monde.x(260, couche) - monde.x(180, couche), 80,
+        `${couche} : l'écart entre deux objets change avec la caméra`
+      );
+    }
+  }
+});
+
+test("aucune scène ne recalcule la caméra à la main", () => {
+  // Le décalage doit passer par `monde.x(...)`, jamais par une multiplication
+  // écrite sur place : c'est en recopiant « camera * 0.72 » d'un appel à
+  // l'autre qu'on avait obtenu trois vitesses différentes.
+  const source = fs.readFileSync(path.join(__dirname, "..", "histoire-scenes.mjs"), "utf8");
+  const fautes = [...source.matchAll(/camera\s*\*\s*[\d.]+/g)].map((trouve) => trouve[0]);
+  assert.deepEqual(
+    fautes, [],
+    `parallaxe recalculée à la main : ${fautes.join(", ")} — passer par monde.x()`
+  );
+});
+
 // --- Sprites --------------------------------------------------------------
 
 test("tous les sprites sont rectangulaires", () => {
@@ -305,6 +415,38 @@ test("les quatre héros sont décrits, reliés à leur carte et à l'échelle", 
       dyklanne.echelle < humain.echelle * 0.9,
       `Dyklanne (${dyklanne.echelle}) doit rester nettement plus bas que ${humain.nom} (${humain.echelle})`
     );
+  }
+});
+
+test("les six dieux utilisent chacun leur sprite 16-bit officiel", () => {
+  assert.deepEqual(
+    DIEUX_AETHERIA.map((dieu) => dieu.id),
+    ["ulgod", "umi", "aldia", "nilith", "rena", "bhaal"]
+  );
+  assert.equal(new Set(DIEUX_AETHERIA.map((dieu) => dieu.asset)).size, 6);
+  assert.equal(new Set(DIEUX_AETHERIA.map((dieu) => dieu.source)).size, 6);
+  for (const dieu of DIEUX_AETHERIA) {
+    assert.ok(STORY_ASSETS[dieu.asset], `${dieu.nom} n'a pas d'asset déclaré`);
+    assert.ok(STORY_ASSETS_ESSENTIELS.includes(dieu.asset), `${dieu.nom} peut apparaître après son halo`);
+    assert.ok(dieu.traits.length >= 4, `${dieu.nom} n'a pas assez de signes distinctifs`);
+    assert.match(dieu.source, /(?:16-bits\.png|Nilith\.png)$/i);
+  }
+});
+
+test("tous les duels divins partagent le rendu de bataille sans cartes", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "histoire-scenes.mjs"), "utf8");
+  const debut = source.indexOf('id: "guerre"');
+  const fin = source.indexOf('id: "consequences"', debut);
+  const bataille = source.slice(debut, fin);
+  assert.ok(debut >= 0 && fin > debut, "la scène de bataille est introuvable");
+  assert.match(bataille, /dessinerConfrontationDivine/);
+  assert.doesNotMatch(bataille, /drawSpellahoCard|drawCardFrame|getStoryImage|imageCouverte/,
+    "une carte ou une vignette illustrée est revenue sur le champ de bataille");
+  for (const dieu of ["ulgod", "umi", "aldia", "nilith", "rena", "bhaal"]) {
+    assert.match(source, new RegExp(`(?:gauche|droite): "${dieu}"`), `${dieu} n'est rattaché à aucun duel`);
+  }
+  for (const variante of ["EPEISTE", "LANCIER", "PORTE_ETENDARD"]) {
+    assert.ok(Object.keys(SPRITES).some((nom) => nom.startsWith(variante)), `${variante} absent des armées`);
   }
 });
 
@@ -378,4 +520,358 @@ test("l'aléatoire des décors est reproductible", () => {
   for (let i = 0; i < 50; i += 1) {
     assert.equal(a(), b(), "deux tirages de même graine divergent : le décor changerait à chaque lecture");
   }
+});
+
+// --- Colorimétrie d'Aetheria ----------------------------------------------
+//
+// Ces vérifications rendent de VRAIES images, hors navigateur, et mesurent
+// leurs pixels (voir tools/histoire-rendu.mjs). Les autres tests comptent les
+// appels de dessin ; ceux-ci regardent le résultat.
+//
+// CE QU'ILS PROTÈGENT. Tout le décor tirait ses couleurs d'une gamme unique
+// dont les sept valeurs neutres sont teintées de violet. Montagnes, château,
+// remparts, toitures et ciel nocturne en sortaient donc tous, et l'image se
+// lisait comme une seule masse gris-violet : aucune hiérarchie, aucun point
+// focal, aucune profondeur. Trois garde-fous, dans l'ordre où l'œil les
+// remarque : la richesse chromatique, la hiérarchie de VALEURS, et le fait que
+// la nuit reste une nuit et non un filtre violet posé sur le jour.
+
+function luminance(r, v, b) {
+  return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+}
+
+function mesurerZone(surface, [x0, y0, x1, y1]) {
+  let lum = 0;
+  let r = 0;
+  let v = 0;
+  let b = 0;
+  let n = 0;
+  for (let y = y0; y < y1; y += 1) {
+    for (let x = x0; x < x1; x += 1) {
+      const i = (y * surface.width + x) * 4;
+      r += surface.data[i];
+      v += surface.data[i + 1];
+      b += surface.data[i + 2];
+      lum += luminance(surface.data[i], surface.data[i + 1], surface.data[i + 2]);
+      n += 1;
+    }
+  }
+  return { lum: lum / n, r: r / n, v: v / n, b: b / n };
+}
+
+// Part de pixels quasi neutres : c'est la mesure directe du « tout est gris ».
+function partNeutre(surface) {
+  let neutres = 0;
+  let total = 0;
+  for (let i = 0; i < surface.data.length; i += 4) {
+    const r = surface.data[i];
+    const v = surface.data[i + 1];
+    const b = surface.data[i + 2];
+    const max = Math.max(r, v, b);
+    const min = Math.min(r, v, b);
+    if (max > 0 && (max - min) / max < 0.16) neutres += 1;
+    total += 1;
+  }
+  return neutres / total;
+}
+
+// Les zones suivent la COMPOSITION de chaque plan, et la caméra n'y est pas la
+// même : la scène des dieux regarde la cité depuis 190 unités plus loin. Si la
+// composition bouge, ces rectangles doivent bouger avec elle — le message
+// d'échec le rappelle.
+const PLANS = Object.freeze({
+  jour: {
+    scene: 2,
+    temps: 6.5,
+    zones: {
+      ciel: [0, 6, 480, 44],
+      montagnes: [10, 86, 120, 116],
+      chateau: [300, 70, 440, 150],
+      village: [30, 132, 190, 168],
+      prairie: [40, 205, 440, 245]
+    }
+  },
+  nuit: {
+    scene: 3,
+    temps: 7,
+    zones: {
+      ciel: [300, 6, 480, 44],
+      montagnes: [300, 96, 470, 130],
+      chateau: [110, 80, 250, 160],
+      village: [10, 130, 80, 168],
+      prairie: [40, 205, 440, 245]
+    }
+  }
+});
+
+test("Aetheria de jour n'est pas un monde gris", async () => {
+  const { rendreScene } = await import("./histoire-rendu.mjs");
+  const { surface } = await rendreScene(PLANS.jour.scene, PLANS.jour.temps);
+  const neutre = partNeutre(surface);
+  assert.ok(
+    neutre < 0.16,
+    `${(neutre * 100).toFixed(1)} % de l'image est quasi neutre : Aetheria ` +
+      `redevient une ville grise. Le monde doit être beau AVANT que les dieux ` +
+      `ne le détruisent, sans quoi la désaturation de la guerre ne raconte rien.`
+  );
+});
+
+test("les plans se distinguent en niveaux de gris", async () => {
+  // LE TEST DE VALEUR. Une image dont on retire la couleur doit encore laisser
+  // lire ciel, montagnes, château, village et premier plan. Séparer les plans
+  // par la seule TEINTE ne suffit pas : à luminance égale, ils refusionnent dès
+  // qu'on plisse les yeux, sur un petit écran ou pour un daltonien.
+  //
+  // Le seuil est volontairement modeste (8 niveaux sur 255) : il ne réclame pas
+  // un contraste spectaculaire, seulement qu'aucun couple de plans voisins ne
+  // retombe sur la même valeur, comme c'était le cas avec 159 / 155 / 152 pour
+  // montagnes / château / village.
+  const ECART_MINIMAL = 8;
+  const { rendreScene } = await import("./histoire-rendu.mjs");
+  for (const [nom, plan] of Object.entries(PLANS)) {
+    const { surface } = await rendreScene(plan.scene, plan.temps);
+    const valeurs = {};
+    for (const [zone, boite] of Object.entries(plan.zones)) {
+      valeurs[zone] = mesurerZone(surface, boite).lum;
+    }
+    const noms = Object.keys(valeurs);
+    for (let i = 0; i < noms.length; i += 1) {
+      for (let j = i + 1; j < noms.length; j += 1) {
+        const ecart = Math.abs(valeurs[noms[i]] - valeurs[noms[j]]);
+        assert.ok(
+          ecart >= ECART_MINIMAL,
+          `${nom} : « ${noms[i]} » (${valeurs[noms[i]].toFixed(1)}) et ` +
+            `« ${noms[j]} » (${valeurs[noms[j]].toFixed(1)}) ont la même valeur ` +
+            `(écart ${ecart.toFixed(1)}). En niveaux de gris, ces deux plans ` +
+            `fusionnent. Si la composition a bougé, corrige aussi les zones de ` +
+            `PLANS dans ce fichier.`
+        );
+      }
+    }
+  }
+});
+
+test("le château est la masse la plus claire du décor", async () => {
+  // Le point focal doit se détacher de tout ce qui n'est pas le ciel. Le ciel
+  // est exclu : il est lumineux par nature et ne concurrence aucun volume.
+  const { rendreScene } = await import("./histoire-rendu.mjs");
+  const { surface } = await rendreScene(PLANS.nuit.scene, PLANS.nuit.temps);
+  const zones = PLANS.nuit.zones;
+  const chateau = mesurerZone(surface, zones.chateau).lum;
+  for (const zone of ["montagnes", "village", "prairie"]) {
+    const autre = mesurerZone(surface, zones[zone]).lum;
+    assert.ok(
+      chateau > autre,
+      `de nuit, « ${zone} » (${autre.toFixed(1)}) est plus clair que le château ` +
+        `(${chateau.toFixed(1)}) : le regard n'a plus de point focal.`
+    );
+  }
+});
+
+test("la nuit n'est pas un filtre violet posé sur le jour", async () => {
+  // Une nuit obtenue en teintant l'image entière en violet perd les couleurs
+  // LOCALES : les toits cessent d'être rouges, l'herbe cesse d'être verte, et
+  // tout converge vers la même teinte. On vérifie donc que chaque matière garde
+  // sa dominante, refroidie mais reconnaissable — et que les fenêtres, elles,
+  // restent CHAUDES : c'est ce contraste chaud/froid qui fait une belle nuit.
+  const { rendreScene } = await import("./histoire-rendu.mjs");
+  const { surface } = await rendreScene(PLANS.nuit.scene, PLANS.nuit.temps);
+
+  const prairie = mesurerZone(surface, PLANS.nuit.zones.prairie);
+  assert.ok(
+    prairie.v > prairie.r && prairie.v > prairie.b,
+    `l'herbe nocturne n'est plus verte (r=${prairie.r.toFixed(0)}, ` +
+      `v=${prairie.v.toFixed(0)}, b=${prairie.b.toFixed(0)}) : la nuit a été ` +
+      `obtenue en recolorant le monde au lieu de lui donner ses vraies ` +
+      `couleurs nocturnes.`
+  );
+
+  const ciel = mesurerZone(surface, PLANS.nuit.zones.ciel);
+  assert.ok(
+    ciel.b > ciel.r + 12,
+    `le ciel nocturne n'est pas bleu (r=${ciel.r.toFixed(0)}, ` +
+      `b=${ciel.b.toFixed(0)}) : une nuit vire au violet dès que le rouge ` +
+      `rattrape le bleu.`
+  );
+
+  // Au moins un point franchement chaud doit exister : une fenêtre, une torche.
+  let chaud = 0;
+  for (let i = 0; i < surface.data.length; i += 4) {
+    const r = surface.data[i];
+    const v = surface.data[i + 1];
+    const b = surface.data[i + 2];
+    if (r > 170 && r > b + 60 && v > b) chaud += 1;
+  }
+  assert.ok(
+    chaud > 40,
+    `seulement ${chaud} pixels chauds dans toute la nuit : sans fenêtres ni ` +
+      `torches, il ne reste aucun contraste chaud/froid et la scène s'éteint.`
+  );
+});
+
+test("une réplique ne s'affiche jamais entière avant de s'écrire", () => {
+  // LE DÉFAUT QUE CE TEST PROTÈGE. `etatDialogue` accepte un drapeau
+  // « forcer la réplique complète » — c'est lui qui sert quand le joueur
+  // clique pour accélérer. Le moteur le lisait AVANT d'avoir constaté le
+  // changement de réplique : le drapeau appartenait donc encore à la réplique
+  // PRÉCÉDENTE, qui venait de se terminer. Résultat, chaque nouvelle réplique
+  // s'affichait en entier pendant une image, puis retombait à un caractère et
+  // se remettait à s'écrire — une trentaine de clignotements sur le prologue.
+  //
+  // Les autres vérifications appelaient `etatDialogue` sans drapeau et ne
+  // pouvaient donc pas voir le défaut : celle-ci REJOUE l'enchaînement réel du
+  // moteur, drapeau compris, image par image.
+  let clignotements = 0;
+  const exemples = [];
+  for (const scene of PROLOGUE.scenes) {
+    let indexReplique = -1;
+    let repliqueComplete = false;
+    for (let image = 0; image * (1 / 60) <= dureeSceneEffective(scene); image += 1) {
+      const t = image / 60;
+      const etat = etatDialogue(scene, t, false);
+      const index = etat?.index ?? -1;
+      const changement = index !== indexReplique;
+      if (changement) {
+        indexReplique = index;
+        repliqueComplete = false;
+      }
+      if (index < 0) continue;
+      if (etat.complete) repliqueComplete = true;
+      const visible = repliqueComplete ? etat.replique.texte : etat.texte;
+      // Une réplique qui apparaît d'un bloc à l'image même de son entrée n'a
+      // pas eu le temps de s'écrire.
+      if (changement && visible.length === etat.replique.texte.length && visible.length > 4) {
+        clignotements += 1;
+        if (exemples.length < 3) exemples.push(`${scene.id} à ${t.toFixed(2)}s`);
+      }
+    }
+  }
+  assert.equal(
+    clignotements, 0,
+    `${clignotements} réplique(s) s'affichent en entier dès leur première image ` +
+      `(${exemples.join(", ")}) : la machine à écrire est court-circuitée par le ` +
+      `drapeau de la réplique précédente.`
+  );
+
+  // La boucle ci-dessus REJOUE l'enchaînement du moteur ; elle ne l'observe
+  // pas. Elle cesserait donc de protéger quoi que ce soit si le moteur, lui,
+  // reprenait l'ordre fautif. On vérifie donc aussi la source : l'état du
+  // dialogue doit être demandé sans forçage, le drapeau n'étant applicable
+  // qu'une fois l'index de réplique remis à jour.
+  const moteur = fs.readFileSync(path.join(__dirname, "..", "histoire.js"), "utf8");
+  assert.match(
+    moteur, /etatDialogue\(scene, this\.tempsScene, false\)/,
+    "histoire.js doit appeler etatDialogue sans forçage : le drapeau lu trop " +
+      "tôt appartient encore à la réplique précédente"
+  );
+  assert.doesNotMatch(
+    moteur, /etatDialogue\([^)]*this\.repliqueComplete/,
+    "histoire.js repasse `this.repliqueComplete` à etatDialogue avant d'avoir " +
+      "constaté le changement de réplique : le clignotement va revenir"
+  );
+});
+
+test("le cadre de la cinématique garde son format 16/9", () => {
+  // LE DÉFAUT QUE CE TEST PROTÈGE. Une règle destinée au téléphone en paysage
+  // — « le format prioritaire du jeu » — forçait le cadre à occuper exactement
+  // la fenêtre : `width: 100vw` et `height: 100dvh`. Sur un écran de
+  // 844 × 390, soit 2,16/1, la scène 16/9 sortait 22 % trop large. Le château
+  // était déformé, et surtout les pixels devenaient rectangulaires, ce qui
+  // annule `image-rendering: crisp-edges` et donne une trame irrégulière.
+  //
+  // Rien dans le code ne signale une telle déformation : elle ne se voit qu'en
+  // mesurant le rapport du canvas affiché. D'où cette vérification.
+  const css = fs.readFileSync(path.join(__dirname, "..", "histoire.css"), "utf8");
+  // Corps de chaque bloc `.story-frame { ... }`, où qu'il soit déclaré.
+  const blocs = [...css.matchAll(/\.story-frame\s*\{([^}]*)\}/g)].map((t) => t[1]);
+  assert.ok(blocs.length > 0, ".story-frame n'est plus déclaré");
+  for (const bloc of blocs) {
+    const largeurPleine = /width\s*:\s*100(?:vw|%|dvw)\s*;/.test(bloc);
+    const hauteurPleine = /height\s*:\s*100(?:vh|dvh|%)\s*;/.test(bloc);
+    assert.ok(
+      !(largeurPleine && hauteurPleine),
+      "un bloc .story-frame impose à la fois toute la largeur et toute la " +
+        "hauteur de la fenêtre : le canvas 480 × 270 est alors étiré sur les " +
+        "écrans qui ne sont pas en 16/9, et les pixels cessent d'être carrés. " +
+        "Passer par min(100vw, 100dvh * 16 / 9) et laisser .story centrer."
+    );
+  }
+});
+
+test("aucun sprite n'emploie de caractère hors palette", () => {
+  // LE DÉFAUT QUE CE TEST PROTÈGE. `drawSprite` ignore silencieusement toute
+  // clé absente de la palette : `if (!couleur) continue`. Une coquille — une
+  // ESPACE tapée à la place d'un `c` ou d'un `3` — ne lève rien, ne s'affiche
+  // nulle part dans la console, et laisse simplement un pixel manquant au
+  // milieu du dessin. C'était le cas de deux sprites : le toit et le mur de
+  // TAVERNE étaient percés d'un trou d'un pixel chacun.
+  //
+  // Le test « sprites rectangulaires » ne pouvait pas le voir : une espace
+  // compte dans la longueur de la ligne, donc la grille restait bien
+  // rectangulaire.
+  const autorises = new Set(Object.keys(PALETTE));
+  const fautes = [];
+  for (const [nom, sprite] of Object.entries(SPRITES)) {
+    if (!sprite?.lignes) continue;
+    const inconnus = new Set();
+    for (const ligne of sprite.lignes) {
+      for (const caractere of ligne) {
+        if (!autorises.has(caractere)) inconnus.add(caractere);
+      }
+    }
+    if (inconnus.size) {
+      fautes.push(`${nom} : ${[...inconnus].map((c) => JSON.stringify(c)).join(", ")}`);
+    }
+  }
+  assert.deepEqual(
+    fautes, [],
+    `caractères hors palette (le pixel est sauté sans erreur) — ${fautes.join(" | ")}`
+  );
+});
+
+test("aucune scène ne pose une couleur invalide", () => {
+  // LE DÉFAUT QUE CE TEST PROTÈGE. `ctx.fillStyle = undefined` n'est pas une
+  // erreur en canvas : l'affectation est simplement IGNORÉE, et le dessin
+  // sort avec la dernière couleur posée. C'est arrivé sur toute la cité
+  // assiégée de la scène de guerre : `citePriseAuPiege` passait des
+  // littéraux hexadécimaux à `drawCity`, qui faisait encore `PALETTE[teinte]`
+  // — soit `undefined` pour « #47434e ». Quarante-six mille affectations
+  // muettes par passe, et une ville peinte dans la couleur d'autre chose.
+  //
+  // La règle est donc : toute couleur reçue d'un appelant passe par `teint()`.
+  const invalides = new Map();
+  const sonde = {
+    globalAlpha: 1, _fill: "#000",
+    set fillStyle(v) {
+      const s = String(v);
+      if (!/^#[0-9a-f]{3,8}$/i.test(s) && !/^rgba?\(/i.test(s) && s !== "transparent") {
+        invalides.set(s, (invalides.get(s) || 0) + 1);
+      }
+      this._fill = v;
+    },
+    get fillStyle() { return this._fill; },
+    fillRect() {}, drawImage() {}, clearRect() {}, save() {}, restore() {},
+    translate() {}, scale() {}, beginPath() {}, closePath() {}, moveTo() {},
+    lineTo() {}, arc() {}, stroke() {}, fill() {}, clip() {}, rect() {},
+    fillText() {}, strokeText() {}, setTransform() {}, resetTransform() {},
+    createLinearGradient: () => ({ addColorStop() {} }),
+    measureText: () => ({ width: 0 }),
+    getImageData: (x, y, l, h) => ({ data: new Uint8ClampedArray(l * h * 4), width: l, height: h }),
+    putImageData() {}
+  };
+  const par = new ParticleField(180);
+  for (const scene of PROLOGUE.scenes) {
+    for (let t = 0; t <= dureeSceneEffective(scene); t += 0.25) {
+      scene.dessiner(sonde, {
+        t, k: Math.min(1, t / scene.duree), dt: 1 / 60, W: 480, H: 270,
+        par, reduit: false, sfx: () => {}, shake: () => {}
+      });
+    }
+  }
+  assert.deepEqual(
+    [...invalides.keys()], [],
+    `couleurs que le canvas refusera silencieusement : ${
+      [...invalides].map(([c, n]) => `${JSON.stringify(c)} ×${n}`).join(", ")
+    } — passer la couleur par teint()`
+  );
 });

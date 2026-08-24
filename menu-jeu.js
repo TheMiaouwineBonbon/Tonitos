@@ -17,7 +17,7 @@
 //     c'est exactement le genre de reprise qui laisse des tours
 //     fantomes derriere elle.
 // =====================================================================
-import { monterCollection, urlSvg } from "./collection.js?v=20260824-daemon-1";
+import { monterCollection, urlSvg } from "./collection.js?v=20260824-aetheria-5";
 import {
   fullscreenAvailable,
   getPref,
@@ -28,7 +28,7 @@ import {
   setVolume,
   toggleFullscreen,
   VOLUME_BUSES
-} from "./reglages.js?v=20260824-daemon-1";
+} from "./reglages.js?v=20260824-aetheria-5";
 
 // Niveaux empiles du menu. L'ordre compte : `Echap` et « Retour »
 // depilent toujours le dernier entre.

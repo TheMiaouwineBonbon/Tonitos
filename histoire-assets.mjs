@@ -18,6 +18,23 @@ export const STORY_ASSETS = Object.freeze({
   heroConnor: "./Images/Heros/Connor.png",
   heroDaemon: "./Images/Heros/Daemon.png",
   heroDyklanne: "./Images/Heros/Dyklanne.png",
+  // Bestiaire : les créatures réelles montrées dans le montage des monstres.
+  // Kraken et Tigre Zombie passent par des vignettes réduites (2,4 et 2,9 Mo
+  // d'origine) ; les autres sont des JPEG déjà légers, servis tels quels.
+  dragonRouge: "./Images/Dragon Rouge.jpg",
+  nazar: "./Images/Archidiable Nazar.jpg",
+  kraken: "./Images/Histoire/Kraken.png",
+  robotDivin: "./Images/Robot antique Création divine.jpg",
+  tigreZombie: "./Images/Histoire/Tigre Zombie.png",
+  orcContamine: "./Images/Orc contaminé.jpg",
+  // Six puissances d'Aetheria, toutes issues des sprites 16-bit fournis par
+  // le créateur.
+  dieuUlgod: "./Images/Dieux/Ulgod.png",
+  dieuAldia: "./Images/Dieux/Aldia.png",
+  dieuRena: "./Images/Dieux/Rena.png",
+  dieuUmi: "./Images/Dieux/Umi.png",
+  dieuBhaal: "./Images/Dieux/Bhaal.png",
+  dieuNilith: "./Images/Dieux/Nilith.png",
   // Illustrations de carte, pour les vignettes
   rena: "./Images/Rena Déesse de la nature.PNG",
   marinehote: "./Images/Marinéhote de Elturel.png",
@@ -37,7 +54,13 @@ export const STORY_ASSETS_ESSENTIELS = Object.freeze([
   "heroMarinehote",
   "heroConnor",
   "heroDaemon",
-  "heroDyklanne"
+  "heroDyklanne",
+  "dieuUlgod",
+  "dieuAldia",
+  "dieuRena",
+  "dieuUmi",
+  "dieuBhaal",
+  "dieuNilith"
 ]);
 
 const images = new Map();
@@ -48,14 +71,14 @@ function chargerImage(cle, source) {
   return new Promise((resolve) => {
     const image = new Image();
     image.decoding = "async";
-    image.onload = async () => {
-      try {
-        await image.decode?.();
-      } catch {
-        // `load` suffit : certains Safari refusent decode() sur une image
-        // déjà décodée, sans que l'image soit inutilisable.
-      }
+    image.onload = () => {
       images.set(cle, image);
+      // ON N'ATTEND PAS decode(). Cette promesse ne se résout pas tant que le
+      // document est CACHÉ : si le joueur change d'onglet pendant le
+      // chargement, la cinématique restait bloquée sur « Chargement… » sans
+      // jamais démarrer. Le décodage n'est qu'une optimisation ; `load`
+      // suffit à garantir que l'image est utilisable.
+      image.decode?.().catch(() => {});
       resolve({ cle, chargee: true });
     };
     image.onerror = () => resolve({ cle, chargee: false });
@@ -76,15 +99,27 @@ function chargerToutEnArrierePlan() {
   return chargementComplet;
 }
 
+// Délai au-delà duquel le prologue démarre sans attendre. Les scènes savent
+// se passer d'une image — elles relisent le cache à chaque frame et
+// l'afficheront dès qu'elle arrive. Rester indéfiniment sur un écran de
+// chargement, en revanche, n'est jamais acceptable.
+const DELAI_MAX = 6000;
+
 export function prechargerHistoire({ complet = false } = {}) {
   if (typeof Image === "undefined") {
     return Promise.resolve([]);
   }
   if (complet) return chargerToutEnArrierePlan();
   if (!chargementEssentiel) {
-    chargementEssentiel = Promise.all(
+    const essentiels = Promise.all(
       STORY_ASSETS_ESSENTIELS.map((cle) => chargerImage(cle, STORY_ASSETS[cle]))
-    ).then((resultats) => {
+    );
+    // Course avec un délai maximum : un réseau lent, une image capricieuse ou
+    // un onglet en arrière-plan ne doivent jamais empêcher de commencer.
+    chargementEssentiel = Promise.race([
+      essentiels,
+      new Promise((resolve) => setTimeout(() => resolve([]), DELAI_MAX))
+    ]).then((resultats) => {
       // Ne pas await : l'écran de chargement disparaît dès que l'essentiel
       // est prêt, tandis que les vraies cartes arrivent en tâche de fond.
       chargerToutEnArrierePlan();

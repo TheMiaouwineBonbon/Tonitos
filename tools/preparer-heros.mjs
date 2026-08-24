@@ -263,3 +263,88 @@ for (const { fichier, sortie, tolerance } of SOURCES) {
       `  ->  ${reduit.largeur}x${reduit.hauteur}, ${(apres / 1024).toFixed(0)} Ko${alerte}`
   );
 }
+
+// --- Vignettes de créatures ------------------------------------------------
+// Les monstres ne sont PAS détourés : leurs illustrations sont des scènes
+// peintes entières (le Kraken engloutit un navire, l'Orc surgit d'une forêt),
+// pas des personnages sur fond neutre. Un détourage n'aurait aucun sens. La
+// cinématique les montre donc dans une fenêtre d'illustration, comme sur une
+// carte — ce qui est précisément le propos : ce sont les vraies créatures du
+// jeu.
+// Seule la réduction est nécessaire : à elles huit, les sources pèsent 7,9 Mo,
+// dont 2,4 pour le seul Kraken.
+const LARGEUR_VIGNETTE = 320;
+
+// Seules les sources PNG passent ici : le décodeur du projet est du zlib pur
+// et ne sait pas lire un JPEG. Ce n'est pas gênant — les deux poids lourds
+// sont justement des PNG (Kraken 2,4 Mo, Tigre Zombie 2,9 Mo, soit 5,3 des
+// 7,9 Mo du lot). Les JPEG restants pèsent 240 à 850 Ko et servent tels quels.
+const CREATURES = [
+  { fichier: "Kraken.PNG", sortie: "Kraken" },
+  { fichier: "Tigre Zombie.png", sortie: "Tigre Zombie" }
+];
+
+const dossierCreatures = path.join(process.cwd(), "Images", "Histoire");
+fs.mkdirSync(dossierCreatures, { recursive: true });
+
+console.log("");
+for (const { fichier, sortie } of CREATURES) {
+  const chemin = path.join(process.cwd(), "Images", fichier);
+  if (!fs.existsSync(chemin)) {
+    console.error(`ABSENT ${chemin}`);
+    continue;
+  }
+  if (!/.png$/i.test(fichier)) {
+    console.log(`${sortie.padEnd(30)} JPEG, utilisé tel quel`);
+    continue;
+  }
+  const brut = lirePng(chemin);
+  const hauteurCible = Math.max(1, Math.round((brut.hauteur * LARGEUR_VIGNETTE) / brut.largeur));
+  const reduit = redimensionner(brut, LARGEUR_VIGNETTE, hauteurCible);
+  const cible = path.join(dossierCreatures, `${sortie}.png`);
+  ecrirePng(cible, reduit);
+  const avant = fs.statSync(chemin).size;
+  const apres = fs.statSync(cible).size;
+  console.log(
+    `${sortie.padEnd(30)} ${brut.largeur}x${brut.hauteur} -> ${reduit.largeur}x${reduit.hauteur}` +
+      `  ${(avant / 1024).toFixed(0)} Ko -> ${(apres / 1024).toFixed(0)} Ko`
+  );
+}
+
+// --- Dieux d'Aetheria -----------------------------------------------------
+// Les six formes terrestres ont été fournies comme PNG transparents en
+// très haute définition. Elles sont déjà en pixel art : on ne les détoure pas
+// et on ne les redessine surtout pas. On retire uniquement le vide transparent
+// autour du personnage puis on prépare une version légère pour le canvas.
+//
+const DIEUX_TERRESTRES = [
+  { fichier: "Ulgod Forme Terrestre 16-bits.png", sortie: "Ulgod" },
+  { fichier: "Aldia Forme Terrestre 16-bits.png", sortie: "Aldia" },
+  { fichier: "Rena Forme Terrestre 16-bits.png", sortie: "Rena" },
+  { fichier: "UMI Forme Terrestre 16-bits.png", sortie: "Umi" },
+  { fichier: "Bhaal Forme Terrestre 16-bits.png", sortie: "Bhaal" },
+  { fichier: "Nilith.png", sortie: "Nilith" }
+];
+
+const destinationDieux = path.join(process.cwd(), "Images", "Dieux");
+fs.mkdirSync(destinationDieux, { recursive: true });
+
+console.log("");
+for (const { fichier, sortie } of DIEUX_TERRESTRES) {
+  const chemin = path.join(dossierSource, fichier);
+  if (!fs.existsSync(chemin)) {
+    console.error(`ABSENT ${chemin}`);
+    continue;
+  }
+  const brut = lirePng(chemin);
+  const recadre = recadrer(brut, 4);
+  const hauteurCible = 320;
+  const largeurCible = Math.max(1, Math.round((recadre.largeur * hauteurCible) / recadre.hauteur));
+  const reduit = redimensionner(recadre, largeurCible, hauteurCible);
+  const cible = path.join(destinationDieux, `${sortie}.png`);
+  ecrirePng(cible, reduit);
+  console.log(
+    `${sortie.padEnd(11)} ${brut.largeur}x${brut.hauteur} -> ${reduit.largeur}x${reduit.hauteur}` +
+      `  ${(fs.statSync(cible).size / 1024).toFixed(0)} Ko`
+  );
+}

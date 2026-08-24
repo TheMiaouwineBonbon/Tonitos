@@ -25,7 +25,7 @@
 // L'interface le dit au joueur, en toutes lettres. Le jour ou un vrai
 // serveur existera, seules `inscrire()` et `connecter()` changeront.
 // =====================================================================
-import { createAccount, getAccount, loadAccounts, setActiveAccountId, updateAccount } from "./progression.js?v=20260726-1";
+import { createAccount, getAccount, loadAccounts, setActiveAccountId, updateAccount } from "./progression.js?v=20260824-aetheria-5";
 
 const STORAGE_KEY = "spellaho-comptes";
 const SCHEMA_VERSION = 1;

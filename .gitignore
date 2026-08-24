@@ -3,3 +3,9 @@ Thumbs.db
 *.log
 Images/_backup*/
 .claude/
+
+# Captures de revue produites par tools/histoire-rendu.mjs : ce sont des
+# pièces de travail, pas des ressources du jeu. Rien ne les référence, et
+# elles pèsent plusieurs mégaoctets par passe.
+artifacts/
+rendu/
