@@ -156,6 +156,7 @@ import {cardSvg} from './carte-gabarit.mjs';
 
 export function enlargeCard(app, card, label, action) {
   const full = {...app.catalog.get(card.id), ...card};
+  full.abilityName ??= full.subtitle || "Capacité";
   hideCardInspector();
   const dialog = document.createElement('dialog');
   dialog.className = 'card-loupe';
