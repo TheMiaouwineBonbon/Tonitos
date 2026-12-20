@@ -80,7 +80,7 @@ export const artwork = Object.freeze({
   "protecteurs-nature": "Images/Protécteurs de la nature.webp"
 });
 const tokenArt = new Map([["zombie-ressuscite","morts-vivants"],["gardien-nature","protecteurs-nature"]]);
-export const newArtFocus = new Map([["chasseur-dragons",48],["robot-antique-petit-compagnon",19],["maree-inversee",15],["fureur-divine",66],["archer-bordeciel",16],["familier-aile",53],["gargouille-maudite",60],["pacte-survie",55],["auto-reparation",42],["zombie-ressuscite",10],["gardien-nature",49]]);
+export const newArtFocus = new Map([["chasseur-dragons",48],["robot-antique-petit-compagnon",19],["tourelle-antique",50],["adepte-claudia",57],["maree-inversee",12],["fureur-divine",66],["archer-bordeciel",16],["familier-aile",53],["gargouille-maudite",60],["pacte-survie",55],["auto-reparation",42],["zombie-ressuscite",10],["gardien-nature",49]]);
 export const artPath = key => {
   if(newArtFocus.has(key))return 'infinity/art292/'+key+'.webp';
   const id = tokenArt.get(key) ?? key;
