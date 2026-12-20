@@ -206,7 +206,7 @@ export function arrangeTable(main, game, me, opp) {
     el.style.setProperty('--drop',Math.min(3,Math.abs(t))*.13+'cqw');
     el.style.setProperty('--overlap',Math.min(0,(61-10.4*cards.length)/Math.max(1,cards.length-1))+'cqw');
     if(!data?.image)return;
-    const svg=cardSvg({...data,...card},{elements:game.app.catalog.elements,prefixe:'duel'+i,image:path=>'../'+encodeURI(path)});
+    const svg=cardSvg({...data,...card},{elements:game.app.catalog.elements,prefixe:'duel'+i,image:path=>encodeURI(path.startsWith('../')?path:'../'+path)});
     el.innerHTML=svg;
     el.classList.add('paper');
     el.style.setProperty('--light',String(12*i)+'%');

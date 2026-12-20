@@ -10,7 +10,7 @@ const zones={
 };
 function paint(el,id){
  const [img,tone,title,kind]=zones[id]||zones.aldia;
- el.style.setProperty('--vista','url("..'+migratePath('/Images/'+img+'.webp')+'")');
+ el.style.setProperty('--vista','url("'+new URL('..'+migratePath('/Images/'+img+'.webp'),document.baseURI).href+'")');
  el.style.setProperty('--light',tone);
  el.dataset.sky=kind;
  return title;

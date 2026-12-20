@@ -8,7 +8,7 @@ export function origin(app,screen){
  function select(d){
    selected=d;
    for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.id===d.id));
-   hero.style.setProperty('--cover','url("'+app.catalog.get(d.coverCardId).imageResolved+'")');
+   hero.style.setProperty('--cover','url("'+new URL(app.catalog.get(d.coverCardId).imageResolved,document.baseURI).href+'")');
    hero.querySelector('h2').textContent=d.name;
    hero.querySelector('p').textContent=d.archetype;
    ok.textContent='Choisir ce deck';

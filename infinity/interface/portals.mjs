@@ -112,7 +112,7 @@ export function portals(view,root,portal,daily){
     b.title=pt.name;
     b.innerHTML='<img alt="" src="'+escapeHtml(img)+'"><strong>'+names[i]+'</strong><small>'+(i===0?(daily?'Gratuit ✦':'Déjà reçu'):pt.costSingle+' '+(pt.resource==='sceaux'&&pt.costSingle===1?'sceau':RESOURCES_META[pt.resource].short))+'</small>';
     if(active){
-      stage.style.setProperty('--scene','url("'+img+'")');
+      stage.style.setProperty('--scene','url("'+new URL(img,document.baseURI).href+'")');
       strip.scrollLeft=b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2;
     }
   });

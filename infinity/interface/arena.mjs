@@ -5,7 +5,7 @@ import {TACTICAL_PUZZLES,RAID_BOSSES} from '../engine/puzzles.mjs';
 
 export function arena(main,decks,app){
   const options=list=>list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
-  const tile=(id,title,sub,art)=>`<button id="${id}" class="arena-tile" style="--scene:url('../infinity/art27/${art}.webp')"><strong>${title}</strong><small>${sub}</small></button>`;
+  const tile=(id,title,sub,art)=>`<button id="${id}" class="arena-tile" style="--scene:url('${new URL('../infinity/art27/'+art+'.webp',document.baseURI).href}')"><strong>${title}</strong><small>${sub}</small></button>`;
   main.innerHTML=`<section class="arena">
     <nav aria-label="Mode de duel" class="arena-modes">
       <button data-side="ai" aria-pressed="true">Contre l’IA</button>
