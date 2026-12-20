@@ -1,0 +1,34 @@
+.in-match .battle-row .inf-card{container-type:normal;min-width:0;border-radius:.6cqw;background:#130f21;box-shadow:0 .25cqw .6cqw #030311cc}
+.in-match .battle-row .inf-card.evolvable:after{display:none}
+.in-match .battle-row .card-art-wrap{inset:23% 0;height:54%}
+.duel-name,.in-match .battle-row .card-footer{position:absolute;inset:0 0 auto;height:23%;background:linear-gradient(#352441,#130e20);color:#fff3ce;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 2%;font:bold clamp(7px,.73cqw,16px)/1 Georgia;border-bottom:1px solid #bc9258;pointer-events:none}
+.in-match .battle-row .card-footer{top:auto;bottom:0;justify-content:space-between;border:0;border-top:1px solid #b18f58;background:#100d1c}
+.in-match .battle-row .stat-badge{font-size:clamp(9px,1cqw,21px);min-width:1.35em;padding:0;border-radius:30%}
+.in-match .battle-row .card-kind-tag{display:block;color:#ffdd92;font:bold .64cqw Arial;text-transform:none;letter-spacing:0}
+.in-match .battle-row .can-attack{box-shadow:0 0 .45cqw #54fcd3;border-color:#76ffdc}
+.in-match .battle-row .can-attack .card-footer{background:#08413a}
+.in-match .battle-row .evolvable .card-footer{background:#6927a5}
+.in-match .battle-row :is(.selected,.valid-target){outline:2px solid #fff3a7;outline-offset:1px}
+.in-match .battle-row .valid-target .card-footer{background:#962f25}
+.hand-guide{position:absolute;left:19%;top:50%;transform:translateY(-50%);z-index:11;border:1px solid #d5aa62;border-radius:2em;background:linear-gradient(#362749,#121023);color:#ffe7ae;font:bold 1.24cqw Georgia;padding:.72cqw 1.55cqw;cursor:pointer}
+.hand-guide:hover{border-color:white;color:white}
+.duel-altar:has(.altar-midbar :is(.event-banner,.btn:not(#btn-end-turn,#btn-concede))) .hand-guide{display:none}
+.hand-heading{display:flex;align-items:center;justify-content:space-between;color:#ffe1a8;font:1.3rem Georgia;position:sticky;top:0;background:#141126;z-index:1;padding:6px}
+.hand-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,47%),1fr));gap:12px;padding:12px 0}
+.hand-choice{display:grid;gap:6px;max-width:230px;justify-self:center;width:100%}
+.hand-choice button:first-child{padding:0;background:none;color:white;border:0;cursor:zoom-in}
+.hand-choice svg{display:block;width:100%;height:auto}
+.hand-choice .btn:enabled{background:linear-gradient(#ffe49e,#c99140);color:#231226}
+@media(min-aspect-ratio:6/5){.in-match #my-hand .paper{width:min(9.7cqw,18dvh)}}
+@media(max-aspect-ratio:6/5){.hand-guide{top:22%;left:44%;font-size:2.6cqw;padding:1.3cqw 3cqw}.duel-name{font-size:1.8cqw}.in-match .battle-row .card-kind-tag{font-size:1.6cqw}}
+@media(prefers-reduced-motion:no-preference){.hand-choice{animation:hand-open .2s ease-out}@keyframes hand-open{from{opacity:0;transform:translateY(10px)}}}
+@media(max-height:520px) and (orientation:landscape){
+#modal-box:has(.hand-gallery){padding:6px 12px;max-height:96dvh}
+.hand-heading{padding:0 4px}
+.hand-gallery{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:5px 0}
+.hand-choice{flex:none;width:clamp(98px,43dvh,196px);scroll-snap-align:start;gap:3px}
+.hand-choice .btn,.hand-heading .btn{min-height:34px;padding:4px}
+.in-match .battle-row .inf-card{aspect-ratio:1.04}
+.in-match .battle-row .card-kind-tag{font-size:max(6px,.72cqw)}
+.duel-name{line-height:.95;overflow:hidden}
+}

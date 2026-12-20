@@ -1,0 +1,30 @@
+.dial-rotor{position:absolute;inset:0;transform-origin:center;animation:astral-spin 34s linear infinite;pointer-events:none}
+#home-play-btn .astral-dial{inset:0;pointer-events:none}
+.astral-dial .minutes{animation:none}
+.in-match .hero-identity::after{display:none}
+.domain,.god-scene,.summon-bloom{pointer-events:none;position:absolute;isolation:isolate}
+.domain{left:2%;width:96%;height:47%;overflow:hidden;color:var(--tone);border-radius:1cqw;box-shadow:inset 0 0 5cqw color-mix(in srgb,var(--tone) 45%,transparent);background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--tone) 35%,transparent),transparent 80%)}
+.domain.north{top:2%}.domain.south{bottom:2%;transform:rotate(180deg)}
+.domain-lines{position:absolute;inset:0;width:100%;height:100%;color:var(--tone)}
+.domain .domain-lines{opacity:.42;animation:breathe 5s ease-in-out infinite alternate}
+@keyframes breathe{to{opacity:.72;transform:scale(1.055)}}
+.domain.nilith{background:linear-gradient(#070213ce,#260e41a6)}
+.domain.umi{background:linear-gradient(#00569baa,transparent)}
+.domain.ulgod{background:radial-gradient(#9a240f88,transparent)}
+.god-scene{inset:0;z-index:101;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse,color-mix(in srgb,var(--tone) 32%,#0a0613),#05030de8 77%);color:var(--tone);pointer-events:auto}
+.god-scene .domain-lines{opacity:.79}
+.god-scene img{position:absolute;top:3%;height:77%;width:85%;object-fit:contain;mask-image:linear-gradient(black 74%,transparent);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--tone) 42%,transparent))}
+.god-halo{position:absolute;top:9%;height:61%;aspect-ratio:1;border:4px double currentColor;border-radius:50%;box-shadow:0 0 40px currentColor,inset 0 0 30px currentColor;outline:2px dashed currentColor;outline-offset:10px;animation:astral-spin 14s linear infinite}
+.god-title{position:absolute;bottom:7%;display:grid;gap:6px;justify-items:center;text-align:center;text-shadow:0 3px 6px #000;letter-spacing:.15em;text-transform:uppercase;font:600 clamp(11px,2.4vmin,22px) Georgia;letter-spacing:.15em}
+.god-title strong{color:#fff3d4;font-size:clamp(28px,8vmin,92px);letter-spacing:.14em}
+.god-scene button{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-height:44px;background:#0a081ed9;border:1px solid currentColor;border-radius:30px;padding:0 18px;cursor:pointer}
+.summon-bloom{position:fixed;z-index:929}
+.sigil{position:absolute;inset:0;border:4px double currentColor;outline:2px dashed currentColor;outline-offset:4px;border-radius:50%;box-shadow:0 0 14px currentColor,inset 0 0 22px currentColor;background:repeating-conic-gradient(currentColor 0deg 2deg,transparent 2deg 30deg);mask-image:radial-gradient(circle,transparent 25%,black 58%)}
+.sigil:before,.sigil:after{content:"";position:absolute;inset:14%;border:2px solid currentColor;transform:rotate(45deg)}
+.sigil:after{transform:none}
+.rune-spark{position:absolute;left:49%;top:48%;width:3px;height:10px;background:#fff7d5;box-shadow:0 0 6px 2px currentColor;border-radius:80%}
+.summon-bloom img{position:absolute;left:31%;top:25%;width:38%;height:50%;object-fit:contain;background:#151225;border:1px solid currentColor;border-radius:6px}
+.ritual-label{position:absolute;bottom:84%;width:160%;left:-30%;text-align:center;text-transform:uppercase;letter-spacing:.1em;font:bold clamp(11px,2vmin,20px) Georgia;text-shadow:0 1px 5px #000,0 0 3px #000;letter-spacing:.12em}
+@media(max-width:960px),(max-height:520px){.god-scene img{filter:none}.domain .domain-lines{animation:none}.god-halo{animation:none;box-shadow:0 0 12px currentColor}}
+@media(prefers-reduced-motion:reduce){.astral-dial .dial-rotor,.domain .domain-lines{animation:none}}
+.reduced-motion .dial-rotor,.reduced-motion .domain-lines{animation:none}

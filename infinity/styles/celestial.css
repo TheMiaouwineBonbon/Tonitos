@@ -1,0 +1,83 @@
+body[data-screen=portal] .game-backdrop{background:radial-gradient(ellipse at 42% 0%,#382339 0%,transparent 60%),radial-gradient(ellipse at 72% 96%,#3b2517,transparent 58%),linear-gradient(160deg,#110d13,#160e13 56%,#100c09)}
+body[data-screen=portal] .game-backdrop>*{display:none}
+.home-portal>.home-energies,.home-portal>.home-portal-ring,.home-portal-halo{display:none}
+.home-portal{--portal-size:min(41vw,62dvh,530px)}
+#home-play-btn{background:none;box-shadow:none;filter:drop-shadow(0 10px 24px #06020699);isolation:isolate}
+.astral-dial{position:absolute;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 17px #e0a95033)}
+#home-play-btn .home-play-label{position:relative;bottom:auto;background:none;border:0;box-shadow:none;outline:0;padding:0;color:#361e17;font:700 calc(var(--portal-size)*.093) Georgia;letter-spacing:-.04em}
+.minutes{animation:astral-spin 120s linear infinite;transform-origin:0 0}
+@keyframes astral-spin{to{transform:rotate(360deg)}}
+#home-play-btn:hover .astral-dial{filter:drop-shadow(0 0 18px #ffa64166)}
+#home-play-btn:active{transform:scale(.97)}
+@media(max-width:920px){.home-portal{--portal-size:min(78vw,34dvh)}}
+@media(orientation:landscape) and (max-width:920px){
+.home-stage-grid{grid-template-columns:40% 1fr;gap:12px}
+.home-portal{--portal-size:min(39vw,66dvh)}
+.home-tile{min-height:74px;padding:8px}.home-tile-sub,.home-tile-ico{display:none}
+.home-resume-row{gap:4px}.home-tiles-col{gap:6px}
+}
+.in-match .duel-altar{filter:drop-shadow(0 8px 18px #03010d);border-radius:1vw}
+.in-match .duel-altar:before{
+background:radial-gradient(ellipse at 50% 0%,#ef8eff44,transparent 54%),radial-gradient(ellipse at 50% 100%,#29c8ff4a,transparent 54%),repeating-linear-gradient(45deg,#fafaff06 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,#fff3bf06 0 1px,transparent 1px 4px);
+box-shadow:inset 0 0 0 1px #ffcd72,inset 0 0 0 4px #381b16,inset 0 0 0 5px #ffe4ad77,inset 0 0 3cqw #070111;
+border-radius:1.6cqw}
+.in-match .duel-altar:after{opacity:var(--awaken);background:repeating-conic-gradient(from 25deg at 50% 50%,#faad4530,transparent 6deg,transparent 19deg),radial-gradient(ellipse,#ffeec199,transparent 60%);transition:opacity 1s}
+.in-match .battle-row{border:1px solid #deb8749c;box-shadow:inset 0 0 1.6cqw #070416b3,0 0 0 2px #0e0716aa,0 0 10px #d494ff21;border-radius:.65cqw}
+.in-match .hero-avatar{box-shadow:0 0 0 .22cqw #392314,0 0 0 .34cqw #f7ce7e,0 0 0 .55cqw #211229,0 0 1.5cqw #07000f;background:repeating-conic-gradient(#f7c774 0deg,#694121 5deg,#ffe6a4 9deg)}
+.in-match .hero-identity:before{content:"";position:absolute;inset:-9%;border-radius:50%;background:repeating-conic-gradient(#ffdf87 0deg 2deg,transparent 2deg 10deg);mask:radial-gradient(closest-side,transparent 93%,black 94%);pointer-events:none}
+.in-match .active-turn .hero-identity:before{animation:astral-spin 36s linear infinite}
+.in-match .hero-bar[data-stage="4"] .hero-avatar{filter:drop-shadow(0 0 1cqw #ffda7c) brightness(1.25)}
+.table-stat:nth-child(2){background:radial-gradient(ellipse at 50% 80%,#22cfff,#135084 65%,#0a1c40);text-shadow:0 1px 4px #07142c}
+.table-stats{position:relative;box-shadow:0 0 0 2px #311b1f,0 4px 10px #000b}
+.table-pile:before{transform:rotate(3deg);box-shadow:-1px 1px #f7d184,-3px 3px #312133,-4px 4px #e3b361,-6px 6px #191026,-7px 7px #c09661,-9px 10px 10px #02020b}
+.table-pile[data-empty=true]:before{opacity:.13;box-shadow:none}
+.in-match .zone-pill{isolation:isolate}
+.in-match .zone-pill:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 38% 55%,#af86ed55,transparent 65%),radial-gradient(ellipse at 68% 32%,#8d97f54d,transparent 56%);animation:mist 5s ease-in-out infinite alternate}
+@keyframes mist{to{transform:translateY(-7%) scale(.91);opacity:.45}}
+.in-match .altar-midbar:before{content:"";position:absolute;width:100%;height:2px;background:linear-gradient(90deg,transparent,#e1ab52,#fff4a8,#c48937,transparent);box-shadow:0 0 10px #f9b56870;z-index:-1}
+.in-match .phase-badge{border:1px solid #f4cd83;outline:1px solid #98673d;outline-offset:2px}
+#my-hand .paper:after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 30%,#66dfff38,#ffd3fa44,#fff7cf55,transparent 68%) var(--light) center/275% 100%;opacity:.25}
+#my-hand .paper:hover:after,#my-hand .paper.selected:after{opacity:.95}
+.in-match #my-hand .paper.playable{filter:drop-shadow(0 0 .3cqw #ffcc6d) brightness(1.07)}
+.spell-motion{position:fixed;z-index:920;pointer-events:none;display:grid;place-items:center;object-fit:contain;animation:none;font:bold clamp(23px,3vw,54px) Georgia;text-shadow:0 2px 6px #10071c,0 0 12px currentColor}
+.minus{color:#ff7955}.plus{color:#74ffac}
+.ritual,.impact,.spark{border-radius:50%;background:radial-gradient(ellipse,#fff5c3,transparent 64%);box-shadow:0 0 24px #ffc572}
+.ritual{outline:2px dashed #ffe295;outline-offset:5px;border:3px double #fff4bd;background:repeating-conic-gradient(#f5da8266 0 6deg,transparent 6deg 30deg)}
+.drawn{background:url("../../Images/Tapis de Jeu/Carte Dos.webp") center/contain no-repeat}
+.spirit{filter:drop-shadow(0 0 9px #bd81ff)}
+.victory-seal{width:86px;margin:12px auto 24px;aspect-ratio:1;border:4px double var(--aura);border-radius:50%;display:grid;place-items:center;font-size:52px;color:var(--aura);box-shadow:0 0 32px var(--second),inset 0 0 24px var(--second);animation:coronation .9s ease-out}
+@keyframes coronation{from{transform:scale(.15) rotate(-150deg);opacity:0}}
+@media(pointer:coarse),(max-width:950px){
+.in-match .table-menu:after,.in-match #btn-end-turn:after{content:"";position:absolute;inset:-7px}
+.in-match #btn-end-turn{position:relative;min-height:34px;font-size:max(12px,1.42cqw)}
+.in-match .duel-tools button,.in-match .table-action{min-height:44px}
+.in-match .duel-shell{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right))}
+#my-hand,.battle-row{-webkit-touch-callout:none;user-select:none}
+.in-match .table-stat{font-size:max(10px,1.18cqw)}
+.in-match .phase-badge{font-size:max(11px,1.42cqw)}
+}
+@media(prefers-reduced-motion:reduce){.minutes,.zone-pill:before,.hero-identity:before,.victory-seal{animation:none!important}}
+.reduced-motion :is(.minutes,.zone-pill:before,.hero-identity:before,.victory-seal){animation:none!important}
+.inscription{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 1px 2px #10071b)}
+.in-match .hero-bar{cursor:pointer}
+.in-match .table-stats{overflow:hidden}
+.in-match .table-stat{white-space:nowrap;line-height:2}
+.in-match .table-menu{background:linear-gradient(155deg,#d28bea,#8940b6 52%,#472166);border:2px solid #edc6ff;outline:1px solid #a47746;outline-offset:3px}
+.in-match .battle-row:has(.inf-card){background:#08081d33}
+.in-match .duel-shell .tutorial-banner{top:13%;max-height:13%}
+@media(max-aspect-ratio:6/5){
+.in-match .table-stats{width:102%;border-radius:1.6cqw}
+.in-match .table-stat{font-size:clamp(7px,2.1cqw,14px)}
+.in-match .duel-shell .tutorial-banner{top:14%;font-size:clamp(9px,2.55cqw,15px)}
+.in-match .hero-bar{left:1.6%}
+.in-match .table-menu{width:9cqw}
+.in-match #my-hand .paper:is(:focus-visible,.selected){transform:none}
+.in-match .back{width:min(6cqw,4dvh)}
+}
+@media(orientation:landscape) and (max-height:480px){
+.in-match .duel-shell .tutorial-banner{top:13%;padding:2px;line-height:1.05;font-size:10px}
+.in-match .table-menu{min-width:32px}
+.in-match .table-stat{font-size:1.32cqw}
+.in-match #btn-end-turn{padding:5px 13px}
+.in-match .phase-badge{font-size:1.45cqw}
+}

@@ -1,0 +1,78 @@
+.duel-altar>.realm{position:absolute;inset:3% 2.5% 50%;background:center 47%/cover no-repeat;opacity:.47;pointer-events:none;mask-image:linear-gradient(transparent,#000 20%,#000 55%,transparent)}
+.duel-altar>.realm.north{background-image:linear-gradient(100deg,#17082298,#63134e52,#140c23af),url("../../Images/Terrain Noir - Royaume de Noxis.webp")}
+.duel-altar>.realm.south{inset:50% 2.5% 3%;background-image:linear-gradient(100deg,#08142d99,#0a2e4933,#06182a99),url("../../Images/Terrain Blanc-Bleu - Temple englouti.webp")}
+.in-match .duel-altar .battle-row{border-radius:.8cqw;background:linear-gradient(90deg,#09071666,#21132b22,#09071666);box-shadow:inset 0 0 1.5cqw #06031198;justify-content:safe center}
+
+.in-match .battle-row article.inf-card{
+ --edge:#f4cd89;--shade:#392745;
+ flex:none;aspect-ratio:1.22;border-radius:.72cqw;border:1px solid var(--edge);
+ box-shadow:0 .25cqw .48cqw #03010ed9,0 0 .34cqw var(--shade);background:#100d1c;
+}
+.in-match .battle-row article[data-family=Bleu]{--edge:#98e3ff;--shade:#183e69}
+.in-match .battle-row article[data-family=Vert]{--edge:#b1edad;--shade:#154735}
+.in-match .battle-row article[data-family=Rouge]{--edge:#ffae78;--shade:#7c2d29}
+.in-match .battle-row article[data-family=Noir]{--edge:#dbb4fe;--shade:#4b286d}
+.in-match .battle-row article[data-family=Blanc]{--edge:#fff0af;--shade:#74522d}
+.in-match .battle-row article.can-attack{box-shadow:0 0 .6cqw #4cfedf}
+.in-match .battle-row article.valid-target{outline-color:#ff8b76;box-shadow:0 0 .7cqw #ff554d}
+.in-match .battle-row article.selected{box-shadow:0 0 .7cqw #ffd065}
+.in-match .battle-row article .card-art-wrap{inset:17% 0 auto;height:67%;background:var(--shade)}
+.in-match .battle-row article .duel-name,.in-match .battle-row article .card-footer{
+ height:18%;background:linear-gradient(105deg,#0b0917,var(--shade),#0b0917);border-color:var(--edge);
+ font:bold clamp(8px,.86cqw,20px)/1 Georgia;z-index:2}
+.in-match .battle-row article .duel-name.long-name{font-size:clamp(7px,.72cqw,18px)}
+.in-match .battle-row article .card-footer{padding:0 2%;height:17%}
+.in-match .battle-row article .stat-badge{align-self:flex-end;display:grid;place-items:center;min-width:1.55em;height:1.5em;font:bold clamp(10px,1.05cqw,26px)/1 Georgia;color:white;border:1px solid #ffe4a8;text-shadow:0 1px 3px #100311;box-shadow:0 0 0 1px #110916,inset 0 2px 3px #fffa;border-radius:48% 48% 32% 32%}
+.in-match .battle-row article .card-kind-tag{font:bold clamp(7px,.68cqw,15px)/1 system-ui;letter-spacing:.03em;color:var(--edge)}
+.in-match .battle-row article.can-attack .card-kind-tag{color:#8cffdb}
+.in-match .battle-row article.tapped{opacity:.86;filter:saturate(.48)}
+.in-match .battle-row article.tapped .card-art-wrap{filter:brightness(.67)}
+.in-match .battle-row article .duel-name{overflow:hidden;text-wrap:balance}
+@media(min-aspect-ratio:6/5){
+.in-match .battle-row:has(article:nth-child(6)) article.inf-card{aspect-ratio:1.06}
+.in-match .battle-row:has(article:nth-child(7)) article.inf-card{aspect-ratio:.96}
+}
+@media(max-aspect-ratio:6/5){
+.duel-altar>.realm{inset-inline:1%}
+.in-match .battle-row article.inf-card{width:24cqw;height:21cqw}
+.in-match .battle-row article .duel-name{font-size:2cqw}
+.in-match .battle-row article .duel-name.long-name{font-size:1.7cqw}
+}
+
+.initiative-note{display:block;color:#f6dfa9;line-height:1.35}
+.in-match .battle-row article .duel-name{height:20%;white-space:nowrap;line-height:1}
+.in-match .battle-row article .card-art-wrap{top:20%;height:63%}
+.unit-short{display:none}
+.unit-full,.unit-short{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.in-match .battle-row article .duel-name.long-name .unit-full{white-space:normal;line-height:.98;font-size:.69cqw}
+.in-match .battle-row{scroll-snap-type:x proximity;scrollbar-width:none;touch-action:pan-x}
+.in-match .battle-row article{scroll-snap-align:center}
+.in-match .table-menu{background:radial-gradient(ellipse at 50% 0%,#795180,#2d163f 60%,#170e24);color:#ffe9af;border:1px solid #ffd286;box-shadow:inset 0 0 0 .22cqw #1e1025,inset 0 0 0 .27cqw #daa866,0 .2cqw .8cqw #080514b0}
+.in-match .duel-altar .zone-pill{background:radial-gradient(ellipse,#301e35b3,#09061780);border-radius:.7cqw}
+.in-match .duel-altar .zone-pill:hover{background:#ffdf8a18}
+.in-match .hero-bar.active-turn .hero-avatar{box-shadow:0 0 0 .14cqw #160819,0 0 0 .23cqw #ffe799,0 0 1.65cqw #ffa64399}
+.in-match .battle-row article:focus-visible{outline:2px solid #fff}
+@media (max-width:1100px),(max-height:550px){
+ .unit-full{display:none}.unit-short{display:block}
+ .in-match .battle-row article .duel-name .unit-short{font-size:clamp(7px,.99cqw,11px)}
+ .in-match .battle-row article .card-kind-tag{font-size:clamp(6px,.93cqw,10px)}
+}
+@media(max-aspect-ratio:6/5){
+ .in-match .battle-row article.inf-card{width:32%;height:auto;aspect-ratio:1.08}
+ .in-match .battle-row article .duel-name .unit-short{font-size:2cqw}
+ .in-match .battle-row article .card-kind-tag{font-size:1.8cqw}
+ .in-match .battle-row article:only-child{width:40%}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .in-match .battle-row article .card-art{transition:filter .18s ease-out}
+ .in-match .battle-row article:hover .card-art{filter:brightness(1.19) saturate(1.15)}
+}
+
+.spell-motion.last-stand{object-fit:contain;background:#130e20;border:1px solid #ffd586;border-radius:.65cqw}
+@media(min-aspect-ratio:6/5){
+ .in-match .battle-row:has(article:nth-child(7)) article.inf-card{width:calc((100% - 3.9cqw)/7)}
+ .in-match .battle-row:has(article:nth-child(7)) article .card-kind-tag{font-size:max(6px,.69cqw)}
+ .in-match .battle-row:has(article:nth-child(7)) article .unit-full{display:none}
+ .in-match .battle-row:has(article:nth-child(7)) article .unit-short{display:block;font-size:max(7px,.78cqw)}
+}
+

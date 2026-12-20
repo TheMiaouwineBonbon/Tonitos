@@ -1,0 +1,66 @@
+.origin{max-width:1220px;margin:auto;display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start;color:#ffe9bb;padding:1vw 1vw calc(90px + env(safe-area-inset-bottom))}
+.o-hero{position:sticky;top:8px;isolation:isolate;display:grid;align-items:end;min-height:min(67dvh,660px);background:linear-gradient(transparent 8%,#100917b5 49%,#100917 95%),var(--cover) center/cover;border-radius:22px;border:1px solid #b88a4d;box-shadow:inset 0 0 30px #120821,0 12px 40px #09031099;padding:clamp(16px,3vw,44px);z-index:2}
+.o-hero h1{font: bold clamp(18px,2.4vw,36px) Georgia;margin:10px 0}
+.o-hero h2{color:#ffcb78;font:bold clamp(18px,2vw,32px) Georgia;margin:0}
+.o-hero p{color:#fff3dc;margin:10px 0 18px}
+.o-hero small{display:block;color:#ecd3ac;margin:12px 0;font:13px system-ui}
+.o-hero small:first-child{letter-spacing:.18em;color:#ffe0a2}
+.o-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.o-list button{display:flex;align-items:center;text-align:left;color:#fff4db;gap:10px;font: bold 16px Georgia;cursor:pointer;background:linear-gradient(125deg,#33213c,#100e1d);border:1px solid #896544;border-radius:14px;padding:6px;min-height:77px;transition:border-color .2s,box-shadow .2s}
+.o-list img{width:30%;height:68px;object-fit:cover;border-radius:9px}
+.o-list small{display:block;font:12px system-ui;color:#dabfa0;margin-top:5px}
+.o-list button:is(:hover,[aria-pressed=true]){border-color:#ffdc91;box-shadow:inset 0 0 20px #efb34844,0 0 0 1px #ffdc91}
+@media(max-width:980px){.o-list{grid-template-columns:1fr}}
+@media(max-aspect-ratio:6/5){
+.origin{grid-template-columns:1fr}.o-hero{min-height:30dvh;top:0;padding:14px}.o-hero small:first-child{display:none}.o-hero small{margin-bottom:0}.o-list img{width:25%}}
+@media(max-height:500px) and (orientation:landscape){.o-hero{min-height:56dvh;padding:12px}.o-hero small:first-child{display:none}.o-hero small{margin:5px 0;font-size:11px}.o-hero p{font-size:13px;margin:6px 0}.o-hero h1{margin-top:0}}
+.duel-altar>.realm[data-sky]{overflow:hidden;isolation:isolate;color:var(--light);background-image:linear-gradient(90deg,#09041a99,transparent 50%,#0a051aaa),linear-gradient(0deg,#12062870,#18102733),var(--vista);mask-image:linear-gradient(transparent,#000 17%,#000 73%,transparent)}
+.realm.south[data-sky]{mask-image:linear-gradient(transparent,#000 25%,#000 85%,transparent)}
+.realm i{position:absolute;display:block;animation-delay:var(--phase)}
+.sky-glow{inset:-20%;background:radial-gradient(ellipse at 42% 50%,currentColor,transparent 60%);opacity:.2;animation:mist 9s ease-in-out infinite alternate}
+.sky-disc{width:7%;aspect-ratio:1;top:24%;left:67%;border-radius:100%;border:1px solid;box-shadow:0 0 2cqw,inset 0 0 1.5cqw;animation:glow 5s ease-in-out infinite alternate}
+.sky-mote{width:.32cqw;aspect-ratio:1;background:currentColor;border-radius:100%;box-shadow:0 0 .45cqw;animation:rise linear infinite}
+[data-sky=sun] .sky-glow{background:repeating-linear-gradient(115deg,transparent 0 7%,#ffeaae66 9%,transparent 14%)}
+[data-sky=sun] .sky-disc{background:radial-gradient(#fff,currentColor 40%,transparent 70%);outline:1px dashed;outline-offset:.6cqw}
+[data-sky=tide] .sky-disc{left:0;top:20%;width:110%;height:55%;border:0;border-top:.2cqw solid;animation:surge 6s ease infinite alternate}
+[data-sky=tide] .sky-mote{background:transparent;border:1px solid;width:.55cqw}
+[data-sky=leaf] .sky-disc{display:none}
+[data-sky=leaf] .sky-mote{width:.65cqw;border-radius:100% 0;aspect-ratio:1.75;animation-name:petal}
+[data-sky=moon] .sky-disc{background:#0d001c;box-shadow:-.55cqw .15cqw #ebcdff,0 0 2cqw}
+[data-sky=moon] .sky-mote{clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);width:.7cqw;animation-name:glow}
+[data-sky=blood] .sky-disc{background:radial-gradient(#4b0614,#cf163a);outline:.2cqw double;outline-offset:.5cqw}
+[data-sky=blood] .sky-mote{height:2.5cqw;width:1px;animation-direction:reverse}
+[data-sky=ember] .sky-disc{left:12%;width:76%;top:54%;height:30%;border:none;filter:none;background:radial-gradient(ellipse,#ff7c20aa,transparent 66%);box-shadow:none}
+[data-sky=ember] .sky-mote{border-radius:100% 0;width:.23cqw;height:.7cqw}
+.realm.still i{animation:none}
+@keyframes glow{from{opacity:.42;transform:scale(.88)}to{opacity:.92;transform:scale(1.06)}}
+@keyframes surge{to{transform:translate(-9%,25%) rotate(-7deg);opacity:.35}}
+@keyframes mist{to{opacity:.38;transform:translateX(12%)}}
+@keyframes rise{0%,100%{opacity:0}10%,70%{opacity:1}from{transform:translate(-1cqw,7cqw)}to{transform:translate(2cqw,-10cqw)}}
+@keyframes petal{0%,100%{opacity:0}25%,65%{opacity:.92}from{transform:translate(-4cqw,-6cqw) rotate(-65deg)}to{transform:translate(5cqw,8cqw) rotate(310deg)}}
+.last-sky[open]{margin:auto;padding:0;max-width:none;max-height:none;width:100vw;height:100dvh;border:0;background:#0a0513;overflow:hidden;display:grid;place-items:center;isolation:isolate;color:#fff4d4;animation:curtain var(--time) both}
+.last-sky::backdrop{background:transparent}
+.last-sky>*{position:absolute}
+.final-art{inset:0;background:linear-gradient(0deg,#080414 4%,transparent 70%),var(--vista) center/cover;opacity:.64;animation:reveal var(--time) both}
+.final-orbit{width:68vmin;aspect-ratio:1;top:3%;border-radius:100%;color:var(--light);border:4px double;outline:1px dashed;outline-offset:1.6vmin;box-shadow:0 0 8vmin,inset 0 0 4vmin;animation:spin-crown var(--time) both}
+.last-sky img{top:5%;height:64%;width:90%;object-fit:contain;mask-image:linear-gradient(#000 60%,transparent);animation:appear-god var(--time) both}
+.last-sky section{inset:auto 0 0;text-align:center;padding:12vh 5vw 8vh;background:linear-gradient(transparent,#090512ec 70%);animation:banner-in var(--time) both;text-shadow:0 2px 6px black}
+.last-sky strong{display:block;font:bold 13vmin Georgia;letter-spacing:.055em;text-shadow:0 0 4vmin var(--light);margin:1vh}
+.last-sky small{color:var(--light);text-transform:uppercase;letter-spacing:.2em;font:bold clamp(11px,2.4vmin,22px) Georgia}
+.last-sky button{right:4%;top:6%;padding:12px 20px;cursor:pointer;background:#100d20df;border:1px solid #e6ba71;border-radius:30px;color:white}
+.last-sky.fall img{animation-name:sink-god}
+.last-sky.fall .final-art{filter:grayscale(.8)}
+.last-sky.fall strong{color:#ffa798}
+.last-sky.balance img{display:none}
+.last-sky.balance .final-orbit{box-shadow:2vmin 0 4vmin #f8b263,-2vmin 0 4vmin #75e3ff}
+@keyframes reveal{from{transform:scale(1.25)}to{transform:scale(1)}}
+@keyframes spin-crown{from{transform:rotate(-80deg) scale(.24);opacity:0}35%{opacity:.94}to{transform:rotate(40deg) scale(1.18);opacity:.3}}
+@keyframes appear-god{from{opacity:0;transform:translateY(12%) scale(.82)}35%{opacity:1}to{transform:scale(1.06)}}
+@keyframes sink-god{from{opacity:0;transform:translateY(-8%)}36%{opacity:.9}to{opacity:.28;transform:translateY(16%)}}
+@keyframes curtain{0%,100%{opacity:0}12%,87%{opacity:1}}
+@keyframes banner-in{0%,14%{opacity:0;transform:translateY(20%)}38%,100%{opacity:1;transform:none}}
+
+.spell-motion.skill-name{background:linear-gradient(90deg,transparent,#100a22ed 20% 80%,transparent);color:#fff3c8;text-shadow:0 1px 3px #000;font:bold clamp(11px,1.35vw,19px) Georgia;text-align:center;z-index:75}
+
+
+.last-sky img[src*="/art27/"],.god-scene img[src*="/art27/"]{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;mask-image:linear-gradient(black 42%,transparent 99%)}

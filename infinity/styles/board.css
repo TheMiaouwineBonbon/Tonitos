@@ -1,0 +1,361 @@
+/* ==========================================================================
+   Spellaho : INFINITY — Autel de Duel (Tapis de Jeu Authentique & Réactif)
+   ========================================================================== */
+
+.duel-shell {
+  display: grid;
+  grid-template-columns: 235px 1fr 245px;
+  gap: 10px;
+  min-height: calc(100dvh - 68px);
+  align-items: stretch;
+}
+
+.duel-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Autel central sculpté sur le tapis de jeu Spellaho */
+.duel-altar {
+  position: relative;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-gold);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(16, 10, 7, 0.78) 0%, rgba(12, 8, 6, 0.68) 50%, rgba(16, 10, 7, 0.82) 100%),
+    url("../../Images/Tapis de Jeu/Tapis de jeu Joueur.webp") center/cover no-repeat;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65), 0 16px 40px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.7s ease, box-shadow 0.7s ease;
+}
+
+body[data-energy="earth"] .duel-altar {
+  border-color: #79cf6f;
+  box-shadow: inset 0 0 80px rgba(72, 158, 64, 0.28), 0 16px 40px rgba(0, 0, 0, 0.65);
+}
+body[data-energy="fire"] .duel-altar {
+  border-color: #eb6d44;
+  box-shadow: inset 0 0 80px rgba(214, 72, 34, 0.3), 0 16px 40px rgba(0, 0, 0, 0.65);
+}
+body[data-energy="water"] .duel-altar {
+  border-color: #62c1f5;
+  box-shadow: inset 0 0 80px rgba(56, 148, 214, 0.28), 0 16px 40px rgba(0, 0, 0, 0.65);
+}
+body[data-energy="dark"] .duel-altar {
+  border-color: #b492e0;
+  box-shadow: inset 0 0 80px rgba(124, 72, 182, 0.3), 0 16px 40px rgba(0, 0, 0, 0.65);
+}
+body[data-energy="light"] .duel-altar {
+  border-color: #ffe298;
+  box-shadow: inset 0 0 80px rgba(236, 192, 92, 0.28), 0 16px 40px rgba(0, 0, 0, 0.65);
+}
+
+.hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(44, 27, 16, 0.88), rgba(16, 10, 7, 0.94));
+  border: 1px solid rgba(255, 216, 133, 0.3);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.hero-bar.active-turn {
+  border-color: var(--or-clair);
+  box-shadow: 0 0 20px rgba(225, 173, 75, 0.3);
+}
+.hero-bar.valid-hero-target {
+  border-color: #ee6352;
+  box-shadow: 0 0 24px rgba(238, 99, 82, 0.85);
+  cursor: pointer;
+}
+
+.hero-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--or);
+}
+.hero-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+.hero-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.hero-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hp-orb {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: linear-gradient(155deg, #b82924, #6b110f);
+  border: 1.5px solid #ffaba3;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.zone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 216, 133, 0.08);
+  border: 1px solid rgba(255, 216, 133, 0.25);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.zone-pill:hover {
+  border-color: var(--or-clair);
+}
+
+.mana-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.mana-pip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 216, 133, 0.3);
+  background: rgba(14, 9, 6, 0.76);
+}
+.mana-pip img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.battle-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 185px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(10, 6, 4, 0.34);
+  border: 1px dashed rgba(255, 216, 133, 0.16);
+  overflow-x: auto;
+}
+.battle-row .inf-card {
+  width: 132px;
+  min-width: 132px;
+  height: 188px;
+}
+.battle-empty {
+  color: rgba(230, 206, 165, 0.42);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-style: italic;
+}
+
+.altar-midbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(44, 27, 16, 0.92), rgba(14, 9, 6, 0.96));
+  border: 1px solid rgba(255, 216, 133, 0.45);
+  flex-wrap: wrap;
+}
+.phase-badge {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-gold);
+}
+.event-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(140, 84, 204, 0.22);
+  border: 1px solid rgba(202, 162, 255, 0.5);
+  font-size: 0.76rem;
+  color: #edd8ff;
+}
+
+.player-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lands-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 4px;
+}
+.land-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(44, 27, 16, 0.8);
+  border: 1px solid rgba(255, 216, 133, 0.28);
+  white-space: nowrap;
+}
+.land-chip img { width: 13px; height: 13px; object-fit: contain; }
+.land-chip.tapped { opacity: 0.4; text-decoration: line-through; }
+
+.hand-fan {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 6px 4px;
+  overflow-x: auto;
+  min-height: 215px;
+}
+
+/* Panneau Ascension Divine (Colonne gauche) */
+.deity-box {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.deity-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deity-portrait {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1.5px solid var(--or);
+}
+.ascension-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(255, 216, 133, 0.22);
+}
+.ascension-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--or-profond), var(--or), var(--or-clair));
+  transition: width 0.35s ease;
+}
+.stage-pips {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+.stage-pips span.reached {
+  color: var(--or-clair);
+  font-weight: 800;
+}
+
+/* Journal de combat (Colonne droite) */
+.combat-log-box {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100dvh - 86px);
+}
+.combat-log-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+.log-entry {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  border-left: 2px solid var(--or);
+}
+
+.sync-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(38, 86, 55, 0.5);
+  border: 1px solid var(--accent-emerald-border);
+  color: #b7f5c6;
+}
+.sync-indicator.reconnecting {
+  background: rgba(138, 36, 30, 0.45);
+  border-color: #f0887e;
+  color: #ffd5d1;
+}
+
+.tutorial-banner {
+  background: linear-gradient(160deg, rgba(64, 41, 22, 0.92), rgba(20, 12, 8, 0.96));
+  border: 1px solid var(--or-clair);
+  border-radius: 12px;
+  padding: 9px 14px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 1180px) {
+  .duel-shell { grid-template-columns: 1fr; }
+  .duel-sidebar { flex-direction: row; flex-wrap: wrap; }
+  .deity-box { flex: 1; min-width: 240px; }
+  .combat-log-box { max-height: 210px; }
+}
+@media (max-width: 640px) {
+  .inf-card { width: 118px; min-width: 118px; height: 174px; }
+  .battle-row .inf-card { width: 110px; min-width: 110px; height: 162px; }
+  .hand-fan { justify-content: flex-start; min-height: 185px; }
+}

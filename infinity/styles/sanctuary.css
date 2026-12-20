@@ -1,0 +1,404 @@
+/* ==========================================================================
+   Spellaho : INFINITY — Sanctuaire des Invocations, Cinématique de Lancement,
+                         Finitions Premium & Ergonomie Smartphone
+   ========================================================================== */
+
+/* --- Séquence Cinématique d'Ouverture (Courte & Passable) --- */
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(circle at 50% 48%, #22140d 0%, #090605 72%);
+  cursor: pointer;
+  animation: introFadeIn 0.45s ease both;
+}
+.intro-splash.is-leaving {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+@keyframes introFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.intro-studio {
+  font-family: var(--font-display);
+  letter-spacing: 0.42em;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  opacity: 0.9;
+}
+.intro-energies-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.intro-energies-row img {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 0 12px rgba(255, 212, 122, 0.5));
+  animation: introPop 0.6s ease both;
+}
+@keyframes introPop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.intro-logo {
+  width: min(290px, 68vw);
+  filter: drop-shadow(0 0 36px rgba(255, 196, 92, 0.55));
+}
+.intro-infinity-tag {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.36em;
+  background: linear-gradient(90deg, #ffd47a, #8ce0ff, #e4a8ff, #ffd47a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.intro-skip-hint {
+  position: absolute;
+  bottom: 26px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+
+/* --- Barre de Ressources & Sanctuaire des Invocations --- */
+.sanctuary-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.res-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.res-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(54, 34, 19, 0.85), rgba(18, 12, 8, 0.94));
+  border: 1px solid rgba(255, 216, 133, 0.3);
+  font-size: 0.8rem;
+}
+.res-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+.res-lbl { color: var(--text-muted); }
+
+.sanctuary-layout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.portal-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 68vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.portal-item {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(165deg, rgba(44, 27, 16, 0.78), rgba(16, 10, 7, 0.92));
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.16s, transform 0.14s;
+}
+.portal-item strong { font-family: var(--font-display); font-size: 0.9rem; color: var(--text-main); }
+.portal-item small { font-size: 0.74rem; color: var(--text-muted); }
+.portal-item:hover { border-color: var(--or-clair); transform: translateX(2px); }
+.portal-item.active {
+  border-color: var(--or-clair);
+  background: linear-gradient(165deg, rgba(96, 60, 26, 0.88), rgba(28, 17, 10, 0.96));
+  box-shadow: 0 0 18px rgba(225, 173, 75, 0.25);
+}
+
+.sanctuary-stage {
+  position: relative;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-gold);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 196, 98, 0.18), transparent 58%),
+    radial-gradient(circle at 50% 100%, rgba(124, 72, 186, 0.24), transparent 60%),
+    linear-gradient(175deg, #1b120d 0%, #0d0807 100%);
+  box-shadow: inset 0 0 65px rgba(0, 0, 0, 0.7);
+}
+.sanctuary-stage--water {
+  background: radial-gradient(circle at 50% 42%, rgba(82, 188, 255, 0.24), transparent 58%), linear-gradient(175deg, #0f1b29, #080d14);
+}
+.sanctuary-stage--fire {
+  background: radial-gradient(circle at 50% 42%, rgba(235, 92, 48, 0.28), transparent 58%), linear-gradient(175deg, #24110c, #0f0706);
+}
+.sanctuary-stage--earth {
+  background: radial-gradient(circle at 50% 42%, rgba(92, 198, 102, 0.24), transparent 58%), linear-gradient(175deg, #112114, #08100a);
+}
+.sanctuary-stage--dark {
+  background: radial-gradient(circle at 50% 42%, rgba(158, 96, 224, 0.28), transparent 58%), linear-gradient(175deg, #1a1026, #0b0711);
+}
+.sanctuary-stage--infinity {
+  border-color: #f3a6ff;
+  background:
+    radial-gradient(circle at 30% 35%, rgba(111, 200, 255, 0.26), transparent 48%),
+    radial-gradient(circle at 70% 60%, rgba(240, 140, 255, 0.26), transparent 48%),
+    linear-gradient(175deg, #1b1129, #090612);
+}
+.sanctuary-header { text-align: center; }
+
+.sanctuary-altar-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.sanctuary-grimoire {
+  position: relative;
+  width: 224px;
+  height: 224px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.grimoire-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 214, 130, 0.55);
+  box-shadow: 0 0 36px rgba(255, 190, 90, 0.22), inset 0 0 34px rgba(140, 88, 220, 0.22);
+  animation: spinCW 28s linear infinite;
+}
+.sanctuary-grimoire.is-charging .grimoire-ring,
+.sanctuary-grimoire.is-awakening .grimoire-ring {
+  animation-duration: 3s;
+  border-color: #fff2c2;
+  box-shadow: 0 0 58px rgba(255, 216, 130, 0.65);
+}
+.grimoire-crystals .gc {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 10px rgba(255, 216, 133, 0.6));
+}
+.gc.c0 { top: -10px; left: 50%; transform: translateX(-50%); }
+.gc.c1 { top: 32%; right: -10px; }
+.gc.c2 { bottom: 10px; right: 22px; }
+.gc.c3 { bottom: 10px; left: 22px; }
+.gc.c4 { top: 32%; left: -10px; }
+
+.grimoire-core {
+  width: 142px;
+  height: 142px;
+  border-radius: 50%;
+  border: 2px solid var(--border-gold);
+  background: radial-gradient(circle at 48% 35%, rgba(92, 54, 24, 0.92), rgba(18, 11, 7, 0.96));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: inset 0 0 26px rgba(255, 196, 98, 0.24), 0 10px 30px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s ease;
+}
+.sanctuary-grimoire:hover .grimoire-core { transform: scale(1.05); }
+.sanctuary-grimoire.is-charging .grimoire-core { transform: scale(0.94); }
+
+.sanctuary-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.pity-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 216, 133, 0.16);
+  width: 100%;
+}
+
+/* Grille de révélation de cartes invoquées */
+.reveal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.reveal-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.card-back-reveal {
+  width: 146px;
+  height: 212px;
+  border-radius: 12px;
+  border: 2px solid var(--border-gold);
+  background: #160e0a;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+.card-back-reveal:hover { transform: translateY(-6px) scale(1.04); }
+.card-back-reveal img {
+  width: 112px;
+  height: 144px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.reveal-badge {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.reveal-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.76rem;
+}
+
+/* Finitions Cosmétiques Premium (Zéro avantage en combat) */
+.card-finish-brillante {
+  box-shadow: 0 0 18px rgba(140, 224, 255, 0.55) !important;
+}
+.card-finish-holographique {
+  box-shadow: 0 0 22px rgba(207, 160, 255, 0.65) !important;
+}
+.card-finish-doree {
+  border-color: #ffe28a !important;
+  box-shadow: 0 0 24px rgba(255, 212, 122, 0.75) !important;
+}
+.card-finish-infinity {
+  border-color: #f6b2ff !important;
+  box-shadow: 0 0 28px rgba(246, 178, 255, 0.8), 0 0 12px rgba(111, 200, 255, 0.7) !important;
+}
+
+/* Forge d'Éther */
+.forge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.forge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 216, 133, 0.16);
+}
+
+/* Cercle d'invocation sur le plateau de combat */
+.summon-ripple {
+  position: fixed;
+  width: 140px;
+  height: 140px;
+  margin-left: -70px;
+  margin-top: -70px;
+  border-radius: 50%;
+  border: 2.5px solid var(--or-clair);
+  box-shadow: 0 0 36px rgba(255, 212, 122, 0.65), inset 0 0 24px rgba(255, 212, 122, 0.45);
+  pointer-events: none;
+  z-index: 950;
+  animation: summonCircleAnim 0.65s ease-out forwards;
+}
+@keyframes summonCircleAnim {
+  0% { transform: scale(0.35) rotate(0deg); opacity: 0.95; }
+  70% { transform: scale(1.18) rotate(90deg); opacity: 0.7; }
+  100% { transform: scale(1.45) rotate(130deg); opacity: 0; }
+}
+
+/* --- Barre de Navigation Inférieure Smartphone (Ergonomie Tactile) --- */
+.mobile-tabbar {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 600;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(24, 15, 10, 0.96), rgba(10, 6, 4, 0.99));
+  border-top: 1px solid rgba(255, 216, 133, 0.3);
+  justify-content: space-around;
+  align-items: center;
+}
+.mobile-tab-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mobile-tab-btn.active {
+  color: var(--or-clair);
+  background: rgba(255, 216, 133, 0.12);
+}
+
+@media (max-width: 860px) {
+  .sanctuary-layout { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
+  .sanctuary-stage { max-width: 100%; min-width: 0; padding: 16px 12px; }
+  .sanctuary-topbar { max-width: 100%; }
+  .res-strip { gap: 5px; }
+  .res-chip { padding: 4px 8px; font-size: 0.74rem; }
+  .portal-selector { flex-direction: row; overflow-x: auto; max-height: none; max-width: 100%; padding-bottom: 4px; }
+  .portal-item { min-width: 165px; flex-shrink: 0; }
+  .sanctuary-grimoire { width: 184px; height: 184px; }
+  .grimoire-core { width: 118px; height: 118px; }
+  .mobile-tabbar { display: flex; }
+  body.in-match .mobile-tabbar { display: none; }
+  body:not(.in-match) { padding-bottom: 66px; }
+  .game-footer { padding-bottom: 72px; }
+}

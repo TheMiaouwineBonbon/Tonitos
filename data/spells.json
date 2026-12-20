@@ -19,7 +19,7 @@
     "abilityName": "Déferlement divin",
     "abilityText": "Inflige 2 blessures à toutes les créatures adverses.",
     "flavor": "Quand Umi élève la mer, même les remparts apprennent à fuir.",
-    "image": "Images/Sort - Colère de Umi.jpg",
+    "image": "Images/Sort - Colère de Umi.webp",
     "palette": {
       "primary": "#287da8",
       "secondary": "#83d8ff",
@@ -52,7 +52,7 @@
     "abilityName": "Météore infernal",
     "abilityText": "Inflige 2 blessures à toutes les créatures adverses.",
     "flavor": "Ulgod ne maudit pas à voix basse.",
-    "image": "Images/Sort - Malédiction de Ulgod.jpg",
+    "image": "Images/Sort - Malédiction de Ulgod.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -81,7 +81,7 @@
     "abilityName": "Lumière miséricordieuse",
     "abilityText": "Restaure tous les points de vie de tes créatures.",
     "flavor": "La cité tombe ; Aldia choisit pourtant qui doit se relever.",
-    "image": "Images/Sort - Pitié de Aldia.jpg",
+    "image": "Images/Sort - Pitié de Aldia.webp",
     "palette": {
       "primary": "#d2b96d",
       "secondary": "#fff1b5",
@@ -110,7 +110,7 @@
     "abilityName": "Armes consacrées",
     "abilityText": "Tes créatures gagnent +1/+1.",
     "flavor": "La lumière ne choisit pas le héros ; elle révèle celui qui se lève.",
-    "image": "Images/Sort - Bénédiction.jpg",
+    "image": "Images/Sort - Bénédiction.webp",
     "palette": {
       "primary": "#d2b96d",
       "secondary": "#fff1b5",
@@ -139,7 +139,7 @@
     "abilityName": "Révolte des anciens",
     "abilityText": "Tes créatures gagnent +1 force. Inflige 3 blessures à la créature adverse la plus puissante.",
     "flavor": "Quand Uldrid se souvient, les racines arrachent jusqu'aux fondations.",
-    "image": "Images/Sort - vengeance de Uldrid.jpg",
+    "image": "Images/Sort - vengeance de Uldrid.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -168,7 +168,7 @@
     "abilityName": "Vision gravée",
     "abilityText": "Pioche une carte et gagne 1 point de vie.",
     "flavor": "La pierre ne parle pas. Elle insiste.",
-    "image": "Images/Artefact - Pierre de Norne.PNG",
+    "image": "Images/Artefact - Pierre de Norne.webp",
     "palette": {
       "primary": "#7f7662",
       "secondary": "#d8c596",
@@ -197,7 +197,7 @@
     "abilityName": "Appel de la meute",
     "abilityText": "Crée un Gardien 2/2 avec portée.",
     "flavor": "Le bois se souvient de chaque main qui l'a tenu.",
-    "image": "Images/Artefact - Sceptre de Rena.PNG",
+    "image": "Images/Artefact - Sceptre de Rena.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -226,7 +226,7 @@
     "abilityName": "Foi inébranlable",
     "abilityText": "Tes créatures gagnent +0/+2.",
     "flavor": "Elle ne promet pas la victoire, seulement de ne pas lâcher.",
-    "image": "Images/Sort - Confiance d'Aldia.PNG",
+    "image": "Images/Sort - Confiance d'Aldia.webp",
     "palette": {
       "primary": "#d2b96d",
       "secondary": "#fff1b5",
@@ -255,7 +255,7 @@
     "abilityName": "Étreinte des eaux",
     "abilityText": "Engage toutes les créatures adverses.",
     "flavor": "La mer ne repousse pas l'assaut : elle le retient.",
-    "image": "Images/Sort - Protection d'UMI.PNG",
+    "image": "Images/Sort - Protection d'UMI.webp",
     "palette": {
       "primary": "#287da8",
       "secondary": "#83d8ff",
@@ -284,7 +284,7 @@
     "abilityName": "Trait de braise",
     "abilityText": "Inflige 3 blessures au héros adverse.",
     "flavor": "Sa colère ne cherche pas de cible : elle en trouve toujours une.",
-    "image": "Images/Sort - Couroux d'Ulgod .PNG",
+    "image": "Images/Sort - Couroux d'Ulgod .webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -313,7 +313,7 @@
     "abilityName": "Rappel des tombes",
     "abilityText": "Ramène la créature la plus puissante de ton cimetière sur le champ de bataille.",
     "flavor": "La mort est une porte, pas un mur.",
-    "image": "Images/Sort - Retour à la vie.PNG",
+    "image": "Images/Sort - Retour à la vie.webp",
     "palette": {
       "primary": "#6f1c46",
       "secondary": "#d5448a",
@@ -342,7 +342,7 @@
     "abilityName": "Descente sans fin",
     "abilityText": "Engage jusqu'à deux créatures adverses. Elles ne se dégagent pas au prochain tour.",
     "flavor": "La surface devient un souvenir bien avant que la lumière disparaisse.",
-    "image": "Images/Sort - Abysses.jpg",
+    "image": "Images/Sort - Abysses.webp",
     "palette": {
       "primary": "#287da8",
       "secondary": "#83d8ff",
@@ -375,7 +375,7 @@
     "abilityName": "Étreinte du vivant",
     "abilityText": "Tu gagnes 4 points de vie.",
     "flavor": "Sous son regard, chaque blessure se souvient du printemps.",
-    "image": "Images/Sort - Amour de Rena.jpg",
+    "image": "Images/Sort - Amour de Rena.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -408,7 +408,7 @@
     "abilityName": "Souffle retrouvé",
     "abilityText": "Tu gagnes 3 points de vie et tu pioches une carte.",
     "flavor": "Même les légendes posent leur épée avant de reprendre la route.",
-    "image": "Images/Sort - Repos du héro.jpg",
+    "image": "Images/Sort - Repos du héro.webp",
     "palette": {
       "primary": "#d2b96d",
       "secondary": "#fff1b5",
@@ -441,7 +441,7 @@
     "abilityName": "Seconde destinée",
     "abilityText": "Ramène jusqu'à deux créatures parmi les plus puissantes de ton cimetière sur le champ de bataille.",
     "flavor": "La mort rend parfois ce qu'elle n'aurait jamais dû prendre.",
-    "image": "Images/Sort - Réincarnation Divine.jpg",
+    "image": "Images/Sort - Réincarnation Divine.webp",
     "palette": {
       "primary": "#6f1c46",
       "secondary": "#d5448a",
@@ -475,7 +475,7 @@
     "abilityName": "Terre condamnée",
     "abilityText": "Inflige 3 blessures à toutes les créatures adverses.",
     "flavor": "La fournaise ne demande pas qui mérite son jugement.",
-    "image": "Images/Sort- Damnation.jpg",
+    "image": "Images/Sort- Damnation.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -508,7 +508,7 @@
     "abilityName": "Regard des profondeurs",
     "abilityText": "Engage toutes les créatures adverses. Elles perdent 1 force.",
     "flavor": "Sous la dernière lueur attend une faim plus ancienne que la mer.",
-    "image": "Images/Sort - Menace des abysses.jpg",
+    "image": "Images/Sort - Menace des abysses.webp",
     "palette": {
       "primary": "#1d6f9d",
       "secondary": "#75d7ff",
@@ -541,7 +541,7 @@
     "abilityName": "Sève ancestrale",
     "abilityText": "Pioche deux cartes et gagne 2 points de vie.",
     "flavor": "La forêt n'oublie rien ; elle transforme seulement ses blessures.",
-    "image": "Images/Sort - Passé Naturel.jpg",
+    "image": "Images/Sort - Passé Naturel.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -574,7 +574,7 @@
     "abilityName": "Règne incandescent",
     "abilityText": "Tes créatures gagnent +1 force. Inflige 2 blessures au héros adverse.",
     "flavor": "La couronne ne désigne pas un roi ; elle choisit ce qu'il reste à brûler.",
-    "image": "Images/Artefact - Couronne de Ulgod.jpg",
+    "image": "Images/Artefact - Couronne de Ulgod.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -607,7 +607,7 @@
     "abilityName": "Vase de l'assassin",
     "abilityText": "Perds 2 points de vie. Ramène ta créature la plus puissante du cimetière.",
     "flavor": "Le crâne est vide, mais quelque chose y respire encore.",
-    "image": "Images/Artefact - Ancien corps de Bhaal.jpg",
+    "image": "Images/Artefact - Ancien corps de Bhaal.webp",
     "palette": {
       "primary": "#6f1c46",
       "secondary": "#d5448a",
@@ -640,7 +640,7 @@
     "abilityName": "Marche des revenants",
     "abilityText": "Inflige 2 blessures à toutes les créatures adverses et draine 2 points de vie au héros adverse.",
     "flavor": "Ils ne demandent pas justice. Ils réclament une place dans le souvenir.",
-    "image": "Images/Sorts - Esprits vengeurs.jpg",
+    "image": "Images/Sorts - Esprits vengeurs.webp",
     "palette": {
       "primary": "#6f1c46",
       "secondary": "#d5448a",
@@ -673,7 +673,7 @@
     "abilityName": "Chute des orgueilleux",
     "abilityText": "Détruis la créature adverse la plus puissante. Son héros perd 1 point de vie pour chaque créature qu'il contrôle.",
     "flavor": "Plus la tour montait, plus sa chute devenait certaine.",
-    "image": "Images/égo des hommes.jpg",
+    "image": "Images/égo des hommes.webp",
     "palette": {
       "primary": "#65535f",
       "secondary": "#d8c9bb",
@@ -706,7 +706,7 @@
     "abilityName": "Force déchaînée",
     "abilityText": "Jusqu'à deux de tes créatures les plus puissantes gagnent définitivement +2 force.",
     "flavor": "Ils ne trouvèrent pas leur limite. Ils trouvèrent seulement le prochain ennemi.",
-    "image": "Images/Sort Rouge - Aucune limite.jpg",
+    "image": "Images/Sort Rouge - Aucune limite.webp",
     "palette": {
       "primary": "#9e2d27",
       "secondary": "#ee7a58",
@@ -739,7 +739,7 @@
     "abilityName": "Rêve du colosse",
     "abilityText": "Engage toutes les créatures adverses.",
     "flavor": "Même endormi, son souffle fait trembler les ruines.",
-    "image": "Images/Sort bleu - Sommeil ménaçant.jpg",
+    "image": "Images/Sort bleu - Sommeil ménaçant.webp",
     "palette": {
       "primary": "#255b9b",
       "secondary": "#74bfff",
@@ -772,7 +772,7 @@
     "abilityName": "Secret englouti",
     "abilityText": "Pioche deux cartes.",
     "flavor": "Daemon cherchait une réponse. L'océan lui révéla une civilisation entière.",
-    "image": "Images/Sort bleu - Terrible découverte.jpg",
+    "image": "Images/Sort bleu - Terrible découverte.webp",
     "palette": {
       "primary": "#247c98",
       "secondary": "#75dbe8",
@@ -805,7 +805,7 @@
     "abilityName": "Chaîne d'assemblage",
     "abilityText": "Assemble trois Robot antique drone 1/1 et les envoie rejoindre le réseau.",
     "flavor": "Son cœur continue de battre pour une armée dont les maîtres ont disparu.",
-    "image": "Images/Artefact Générateur antique.jpg",
+    "image": "Images/Artefact Générateur antique.webp",
     "palette": {
       "primary": "#4f6672",
       "secondary": "#54cfff",
@@ -838,7 +838,7 @@
     "abilityName": "Trois voix, une vérité",
     "abilityText": "Pioche trois cartes.",
     "flavor": "Les royaumes attendaient une prophétie. Les sages demandèrent simplement davantage de thé.",
-    "image": "Images/Sort - Conseil des sages.jpg",
+    "image": "Images/Sort - Conseil des sages.webp",
     "palette": {
       "primary": "#526caa",
       "secondary": "#d8d6ff",
@@ -877,7 +877,7 @@
     "abilityName": "Rivalité éternelle",
     "abilityText": "La créature la plus puissante de chaque camp s'affronte. Chaque survivante gagne +2/+2.",
     "flavor": "Deux volontés qu'aucun âge n'a su briser.",
-    "image": "Images/Sort multicolore - Rivalité au dela du temps.png",
+    "image": "Images/Sort multicolore - Rivalité au dela du temps.webp",
     "palette": {
       "primary": "#9f334d",
       "secondary": "#63b9ee",
@@ -911,7 +911,7 @@
     "abilityName": "Vision insoutenable",
     "abilityText": "L'adversaire défausse les deux cartes les plus coûteuses de sa main et perd 2 points de vie.",
     "flavor": "Il cherchait une réponse. La vérité lui montra tout ce qu'il aurait préféré ignorer.",
-    "image": "Images/Sort Noir - La vérité.png",
+    "image": "Images/Sort Noir - La vérité.webp",
     "palette": {
       "primary": "#84213d",
       "secondary": "#f05b70",
@@ -945,7 +945,7 @@
     "abilityName": "Contrat nocturne",
     "abilityText": "Détruis la créature adverse la plus puissante.",
     "flavor": "Dans les hauteurs d'Aethran, la nuit remet toujours ses comptes à zéro.",
-    "image": "Images/Assassinat.png",
+    "image": "Images/Assassinat.webp",
     "palette": {
       "primary": "#4f235d",
       "secondary": "#a66de0",
@@ -979,7 +979,7 @@
     "abilityName": "Prix de l'ambition",
     "abilityText": "Perds 1 point de vie, puis pioche deux cartes.",
     "flavor": "Thaelion offrit un royaume. Aethran demanda seulement ce qui resterait après sa chute.",
-    "image": "Images/Pacte Maudit.PNG",
+    "image": "Images/Pacte Maudit.webp",
     "palette": {
       "primary": "#692f4d",
       "secondary": "#d39a79",
@@ -1013,7 +1013,7 @@
     "abilityName": "Marée perforante",
     "abilityText": "Inflige 3 blessures à toutes les créatures adverses et 2 au commandant adverse.",
     "flavor": "Umi ne lève son trident que lorsque la mer a déjà choisi.",
-    "image": "Images/Sort - Trident d'Umi.png",
+    "image": "Images/Sort - Trident d'Umi.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -1051,7 +1051,7 @@
     "abilityName": "Champ d'ossements",
     "abilityText": "Détruit toutes les créatures, des deux camps.",
     "flavor": "Il compta les morts, puis renonça : il n'y avait plus que des morts.",
-    "image": "Images/Sort - Désolation.png",
+    "image": "Images/Sort - Désolation.webp",
     "palette": {
       "primary": "#7a4bb5",
       "secondary": "#d8b0ff",
@@ -1085,7 +1085,7 @@
     "abilityName": "Lecture interdite",
     "abilityText": "Pioche 3 cartes, puis perds 2 points de vie.",
     "flavor": "Chaque page tournée demande son écot.",
-    "image": "Images/Sort - Livre de Claudia.png",
+    "image": "Images/Sort - Livre de Claudia.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -1118,7 +1118,7 @@
     "abilityName": "Halte au village",
     "abilityText": "Rends 3 points de vie à ton commandant et pioche 1 carte.",
     "flavor": "On y entre étranger, on en repart attendu.",
-    "image": "Images/Sort - Rencontre agréable.png",
+    "image": "Images/Sort - Rencontre agréable.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -1147,7 +1147,7 @@
     "abilityName": "Foudre du jugement",
     "abilityText": "Engage la créature adverse la plus puissante : elle ne se dégagera pas au prochain tour.",
     "flavor": "Le ciel a rendu son verdict avant les hommes.",
-    "image": "Images/Éclair divin.png",
+    "image": "Images/Éclair divin.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1171,7 +1171,7 @@
     "abilityName": "Vents dispersants",
     "abilityText": "Toutes les créatures adverses perdent 1 point de force.",
     "flavor": "On ne combat pas au centre d'une tornade.",
-    "image": "Images/Tornade d'UMI.png",
+    "image": "Images/Tornade d'UMI.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -1195,7 +1195,7 @@
     "abilityName": "Mâchoires du néant",
     "abilityText": "Inflige 2 blessures au héros adverse et te rend 2 points de vie.",
     "flavor": "Le piège était tendu depuis ta naissance.",
-    "image": "Images/Piège Obscur.png",
+    "image": "Images/Piège Obscur.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -1219,7 +1219,7 @@
     "abilityName": "Impact stellaire",
     "abilityText": "Lance une pièce quatre fois. Chaque face inflige 2 blessures à toutes les créatures adverses.",
     "flavor": "Le ciel aussi sait perdre patience.",
-    "image": "Images/Explosion céleste.png",
+    "image": "Images/Explosion céleste.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1252,7 +1252,7 @@
     "abilityName": "Précipice",
     "abilityText": "Exile la créature adverse engagée la plus puissante, ou la plus faible si aucune n'est engagée.",
     "flavor": "Il n'y eut pas de cri. Seulement l'absence.",
-    "image": "Images/Chute.png",
+    "image": "Images/Chute.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1280,7 +1280,7 @@
     "abilityName": "Résonnance",
     "abilityText": "Toutes les cartes que tu as déjà posées gagnent définitivement +2 force et +2 points de vie.",
     "flavor": "Ce qui passe la porte n'en revient jamais tout à fait pareil.",
-    "image": "Images/Portail antique.png",
+    "image": "Images/Portail antique.webp",
     "palette": {
       "primary": "#6c7683",
       "secondary": "#c3d0dc",
@@ -1308,7 +1308,7 @@
     "abilityName": "Prix du savoir",
     "abilityText": "Pioche trois cartes, puis perds 2 points de vie : la pierre réclame toujours sa part.",
     "flavor": "Elle donne tout. Elle reprend toujours un peu plus.",
-    "image": "Images/Pierre de la cupidité.png",
+    "image": "Images/Pierre de la cupidité.webp",
     "palette": {
       "primary": "#6c7683",
       "secondary": "#c3d0dc",
@@ -1336,7 +1336,7 @@
     "abilityName": "Faveur partagée",
     "abilityText": "Donne 1 point de force à chacune de tes créatures en jeu, définitivement.",
     "flavor": "Chaque peuple jure l'avoir forgé. Aucun ne sait le rendre.",
-    "image": "Images/Don des dieux.png",
+    "image": "Images/Don des dieux.webp",
     "palette": {
       "primary": "#6c7683",
       "secondary": "#c3d0dc",
@@ -1364,7 +1364,7 @@
     "abilityName": "Verdict d'en haut",
     "abilityText": "Chaque créature adverse perd 1 point de force, définitivement.",
     "flavor": "Elle n'a pas frappé. Elle a seulement montré la ville du doigt.",
-    "image": "Images/Intervention d'Aldia.png",
+    "image": "Images/Intervention d'Aldia.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1393,7 +1393,7 @@
     "abilityName": "Souffle rendu",
     "abilityText": "Une créature tirée au hasard dans ton cimetière revient en jeu. Tu ne choisis pas laquelle.",
     "flavor": "La lumière ne demande pas si tu la mérites.",
-    "image": "Images/Seconde Chance.png",
+    "image": "Images/Seconde Chance.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1421,7 +1421,7 @@
     "abilityName": "Cocon des profondeurs",
     "abilityText": "Rends toutes ses blessures à ta créature la plus amochée : elle repart intacte.",
     "flavor": "Le temps s'arrête à l'intérieur. Dehors, la bataille continue.",
-    "image": "Images/Bulle Revigorante.png",
+    "image": "Images/Bulle Revigorante.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -1449,7 +1449,7 @@
     "abilityName": "Deuxième souffle",
     "abilityText": "Une créature tirée au hasard dans ton cimetière revient en jeu. Tu ne choisis pas laquelle.",
     "flavor": "Il reste toujours un genou pour se relever.",
-    "image": "Images/Jamais abandonner.png",
+    "image": "Images/Jamais abandonner.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -1477,7 +1477,7 @@
     "abilityName": "Chair recousue",
     "abilityText": "Referme toutes les blessures de tes créatures, puis prélève 1 point de vie à ton commandant.",
     "flavor": "Rien ne se répare. Tout se déplace.",
-    "image": "Images/Régénération du mal.png",
+    "image": "Images/Régénération du mal.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -1506,7 +1506,7 @@
     "abilityName": "Braise protectrice",
     "abilityText": "Régénère entièrement ta créature la plus blessée et lui donne Défenseur : l'adversaire devra l'abattre en premier.",
     "flavor": "Le feu ne l'a pas consumé. Il l'a recuit.",
-    "image": "Images/Flamme Purificatrice.png",
+    "image": "Images/Flamme Purificatrice.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1534,7 +1534,7 @@
     "abilityName": "Sève rechargée",
     "abilityText": "Donne 2 points de vie à chacune de tes créatures, définitivement.",
     "flavor": "Elle n'a rien fait de la journée. C'était le plan.",
-    "image": "Images/Bain de soleil.png",
+    "image": "Images/Bain de soleil.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -1562,7 +1562,7 @@
     "abilityName": "Serment de l'orage",
     "abilityText": "Régénère entièrement ta créature la plus blessée et lui donne Défenseur : l'adversaire devra l'abattre en premier.",
     "flavor": "Ils ont brûlé sa flotte. Ils auraient dû le brûler, lui.",
-    "image": "Images/Ultime Vengeur.png",
+    "image": "Images/Ultime Vengeur.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -1591,7 +1591,7 @@
     "abilityName": "Pluie d'ossements",
     "abilityText": "Crée deux Squelettes 1/1 sur ton champ de bataille.",
     "flavor": "Quand Ulgod promet des renforts, personne ne demande d'où ils tombent.",
-    "image": "Images/Largage d'Ulgod.png",
+    "image": "Images/Largage d'Ulgod.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1624,7 +1624,7 @@
     "abilityName": "Canon synchronisé",
     "abilityText": "Si tu contrôles un Robot antique, inflige 3 blessures à la créature adverse la plus puissante et 1 au héros adverse.",
     "flavor": "Une seule pensée traverse le réseau. Puis la forteresse cesse d'exister.",
-    "image": "Images/Sort - Tir de robot.png",
+    "image": "Images/Sort - Tir de robot.webp",
     "palette": {
       "primary": "#64748b",
       "secondary": "#ef4444",
@@ -1657,7 +1657,7 @@
     "abilityName": "Égide du réseau",
     "abilityText": "Ton Robot antique le plus puissant ou Daemon gagne définitivement +0/+2 et Vigilance.",
     "flavor": "Les Anciens ne bâtissaient pas des murs. Ils programmaient le ciel pour refuser la chute.",
-    "image": "Images/Sort - Bouclier antique.png",
+    "image": "Images/Sort - Bouclier antique.webp",
     "palette": {
       "primary": "#475569",
       "secondary": "#60a5fa",
@@ -1690,7 +1690,7 @@
     "abilityName": "Remise en état",
     "abilityText": "Tous tes Robots antiques retrouvent d'un coup l'intégralité de leurs points de vie.",
     "flavor": "Elle ne guérit pas. Elle se souvient de sa forme, et y revient.",
-    "image": "Images/Auto-réparation.png",
+    "image": "Images/Auto-réparation.webp",
     "palette": {
       "primary": "#475569",
       "secondary": "#60a5fa",
@@ -1727,7 +1727,7 @@
     "abilityName": "Malédiction laineuse",
     "abilityText": "Transforme la créature adverse la plus puissante en Mouton 1/1.",
     "flavor": "Le rugissement s'arrêta net. Il ne resta qu'un bêlement indigné.",
-    "image": "Images/Sort - Métamorphose.jpeg",
+    "image": "Images/Sort - Métamorphose.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f7df8b",
@@ -1764,7 +1764,7 @@
     "abilityName": "Éclat de cruauté",
     "abilityText": "Inflige 3 blessures au héros adverse.",
     "flavor": "Le rire commence toujours avant que la victime comprenne.",
-    "image": "Images/Rires démoniaques.jpg",
+    "image": "Images/Rires démoniaques.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1797,7 +1797,7 @@
     "abilityName": "Retour du compagnon",
     "abilityText": "Ramène une créature au hasard de ton cimetière sur le champ de bataille.",
     "flavor": "Certains amis reviennent parce qu'on les appelle. D'autres parce qu'on leur doit encore quelque chose.",
-    "image": "Images/Amitié par-delà la mort.jpg",
+    "image": "Images/Amitié par-delà la mort.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -1831,7 +1831,7 @@
     "abilityName": "Cadence infernale",
     "abilityText": "Tes créatures gagnent définitivement +1 force.",
     "flavor": "À la troisième mesure, même les morts frappent du pied.",
-    "image": "Images/Danse Maléfique.jpg",
+    "image": "Images/Danse Maléfique.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1864,7 +1864,7 @@
     "abilityName": "Étreinte vorace",
     "abilityText": "Inflige 2 blessures au héros adverse et te rend 2 points de vie.",
     "flavor": "Le prix est écrit en tout petits caractères, juste sous le sourire.",
-    "image": "Images/Pacte de la succube.jpg",
+    "image": "Images/Pacte de la succube.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -1897,7 +1897,7 @@
     "abilityName": "Lecture interdite",
     "abilityText": "Pioche deux cartes.",
     "flavor": "Les marges préviennent de ne pas lire la dernière ligne.",
-    "image": "Images/Parchemin du démoniste.jpg",
+    "image": "Images/Parchemin du démoniste.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",

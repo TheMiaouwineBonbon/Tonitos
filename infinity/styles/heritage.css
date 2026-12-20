@@ -1,0 +1,86 @@
+.in-match .duel-altar:before{background:radial-gradient(ellipse at 50% 0%,#d058ff25,transparent 60%),radial-gradient(ellipse at 50% 100%,#1facff40,transparent 60%),linear-gradient(90deg,#09031369,transparent 22% 78%,#09031369);border-radius:1cqw;box-shadow:inset 0 0 2cqw #09041d,inset 0 0 0 .11cqw #eeb867}
+.in-match .hero-avatar.divine-avatar{object-fit:contain!important;object-position:center;background:radial-gradient(#ffe3a1,#784535 58%,#160d19 73%);padding:3%}
+.in-match .hero-identity{background:conic-gradient(#ffe69d var(--stage),#21132c 0);border-radius:50%;padding:.17cqw}
+.in-match .hero-bar.critical .hero-identity{box-shadow:0 0 1.4cqw #fd354c}
+.in-match .battle-row .inf-card{border:1px solid #f3cf92;box-shadow:0 3px 9px #080718aa,inset 0 0 0 2px #321623}
+.in-match .battle-row .card-art-wrap{background:#0b0a15}
+.in-match .battle-row .duel-name{background:linear-gradient(100deg,#150f21,#44314e,#150f21);text-shadow:0 1px 3px #000}
+.in-match .battle-row .duel-name.long-name{font-size:clamp(6px,.65cqw,14px)}
+.in-match .battle-row .stat-badge{border:1px solid #ddb47c;border-radius:40% 40% 48% 48%;box-shadow:inset 0 1px 4px #ffffff56}
+.in-match .battle-row .stat-atk{background:radial-gradient(#be422a,#5f111a)}
+.in-match .battle-row .stat-life{background:radial-gradient(#19875c,#093424)}
+.in-match .battle-row .stat-wounded{color:#fff;background:#ab1737}
+.in-match .battle-row .frozen .card-art-wrap{box-shadow:inset 0 0 12px #80f5ff;filter:hue-rotate(155deg)}
+.in-match .battle-row .can-attack{outline:2px solid #83fad2}
+.in-match .battle-row :is(.selected,.valid-target){outline:2px solid #ffdc80}
+.land-ready,.hp-preview{position:absolute;right:4%;bottom:4%;padding:2px 6px;border-radius:12px;background:#100b20ef;color:#ffdf91;border:1px solid #ac8354;font:bold clamp(10px,1cqw,20px) Georgia;pointer-events:none}
+.hp-preview{z-index:5;bottom:32%;right:50%;transform:translateX(50%);white-space:nowrap}
+.hp-preview.fatal{background:#96142a;color:white}
+.aim-trace,.aim-readout{position:fixed;inset:0;pointer-events:none;z-index:90;width:100vw;height:100dvh}
+.aim-trace path{stroke:#ffe499;stroke-width:3;fill:none;stroke-dasharray:8 4;filter:drop-shadow(0 1px 3px #692012)}
+.aim-readout{inset:auto;transform:translate(-50%,-50%);width:max-content;height:auto;max-width:44vw;padding:6px 12px;border:1px solid #fdcd83;background:#140e20;color:#fff4cd;border-radius:12px;font:bold clamp(10px,1.1vw,17px) Georgia}
+.aim-readout:empty{display:none}
+.mana-line{display:grid;grid-template-columns:20% 1fr auto;align-items:center;gap:12px;padding:8px;border-bottom:1px solid #e8ba6844}
+.mana-line img{width:100%;max-height:90px;object-fit:contain}
+.mana-line b{color:#ffdc91}
+@media(min-aspect-ratio:6/5){.in-match #my-hand .paper{transform:rotate(var(--tilt)) translateY(calc(var(--drop) - .55cqw))}}
+@media(prefers-reduced-motion:no-preference){.aim-trace path{animation:aim-flow .6s linear infinite}@keyframes aim-flow{to{stroke-dashoffset:-24}}}
+
+.spell-motion.shard,.spell-motion.lance{--light:#ffe396;background:var(--light);box-shadow:0 0 7px var(--light);border-radius:50% 0}
+.spell-motion.lance{transform-origin:0 50%;background:linear-gradient(90deg,transparent,var(--light),white)}
+.spell-motion.Rouge{--light:#ff6833}
+.spell-motion.Bleu{--light:#7cf4ff;border-radius:1px}
+.spell-motion.Noir{--light:#d58cff;border-radius:50%}
+.spell-motion.Vert{--light:#8affb5}
+.domain:before{content:"";position:absolute;inset:0;background:var(--realm) center 36%/cover;opacity:.34;mask-image:linear-gradient(90deg,transparent,#000 35% 65%,transparent)}
+.domain-clash{position:absolute;top:50%;left:18%;width:64%;height:2px;pointer-events:none;background:#fff2c7;box-shadow:0 -.32cqw .65cqw var(--top),0 .32cqw .65cqw var(--bottom)}
+.god-scene{background-size:cover;background-position:center}
+@media(prefers-reduced-motion:no-preference){body:not(.reduced-motion) .domain-clash{animation:contend 2s ease-in-out infinite alternate}@keyframes contend{to{opacity:.35;transform:scaleX(.82)}}}
+
+.legacy-head{padding:24px;border-radius:16px;background:linear-gradient(110deg,#110d22,#12082088),url("../../Images/Terrain blanc - Monde céleste azure.webp") center 48%/cover;border:1px solid #9a7341}
+.legacy-head h2,.legacy h3{color:#ffdc95;font-family:Georgia}
+.quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:10px}
+.quests article{display:grid;align-content:space-between;padding:15px;gap:12px;background:linear-gradient(135deg,#33203c,#0f1123);border:1px solid #84623e;border-radius:12px}
+.quests progress{width:100%;accent-color:#ffc66c;height:9px}
+.quests article div{display:flex;justify-content:space-between;align-items:center}
+.library-item.mastered .inf-card{outline:2px solid #f8d57d;box-shadow:0 0 15px #fdbe4e55}
+#codex-body,.legacy{width:100%;min-width:0}
+
+.draft-tools{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+
+.in-match .duel-altar :is(.battle-row,.hero-bar,.table-pile,.table-lands,.enemy-fan,.zone-pill){z-index:2}
+.in-match #my-hand{z-index:4}
+.in-match .duel-altar .domain{z-index:0}
+.aim-trace{z-index:8}
+.in-match .duel-altar:has(.selected) .phase-badge{font-size:clamp(9px,1.12cqw,20px)}
+
+.divine-preview{position:fixed;inset:0;z-index:3000}
+body:has(.divine-preview) :is(#game-chrome,#mobile-tabbar,footer){visibility:hidden}
+.god-title{padding:10px 24px;background:linear-gradient(90deg,transparent,#080819ba 20% 80%,transparent)}
+:is(.fusion-cinema,.evo-film) header:before,:is(.fusion-cinema,.evo-film) header:after{content:" ✦ ";color:var(--tone)}
+:is(.fusion-cinema,.evo-film) footer strong{color:#fff4d6;text-shadow:0 2px 6px #000,0 0 17px var(--tone)}
+
+.soft-light .spell-motion.impact,.soft-light .god-halo,.soft-light .summon-bloom{visibility:hidden}
+
+.cinema-sigil{position:absolute;inset:0 0 11%;margin:auto;width:80vmin;height:80vmin;stroke:var(--tone);stroke-width:.4;fill:color-mix(in srgb,var(--tone) 28%,transparent);pointer-events:none;z-index:4}
+.profile-ledger{max-height:340px;overflow:auto}
+.profile-ledger p{padding:10px 0;border-bottom:1px solid #deb77940;margin:0}
+
+.in-match .duel-shell[data-panel=powers] .duel-sidebar{width:min(360px,88vw);padding:10px;gap:10px;right:max(3%,env(safe-area-inset-right));top:5%;max-height:90%;overscroll-behavior:contain}
+.in-match .duel-sidebar .deity-box{min-width:0;width:100%;padding:12px;gap:8px;background:linear-gradient(130deg,#352044,#111429);border:1px solid #aa8757;border-radius:14px}
+.power-detail,.power-hint,.next-god{font:14px/1.38 system-ui;color:#eee8fa}
+.next-god,.power-detail b{color:#ffdc91}
+.power-detail summary{cursor:pointer;color:#abdcff;padding-block:6px}
+.in-match .duel-sidebar button{min-height:40px;white-space:normal}
+.in-match .duel-sidebar .ascension-track{height:7px}
+.in-match .duel-sidebar .deity-header .deity-portrait{height:58px;width:58px;object-fit:contain}
+
+.draw-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.draw-odds span,.deity-plan{background:linear-gradient(115deg,#342039,#0d1932);padding:10px;border-radius:10px;border:1px solid #886d51;font:13px/1.36 system-ui}
+.draw-odds span{display:grid;align-content:space-between;text-align:center}
+.draw-odds b{display:block;color:#ffdb8d;font:bold 20px Georgia;margin-top:8px}
+.sim-choice{display:grid;grid-template-rows:auto 1fr;gap:6px;min-width:0}
+.sim-choice b,.deity-plan summary{font:bold 14px Georgia;color:#ffdc95}
+.deity-plan{margin-bottom:10px}.deity-plan summary{cursor:pointer}
+
+.sim-buttons{position:sticky;bottom:0;background:#111429;display:flex;gap:8px;justify-content:center;padding:8px;z-index:3;border-radius:12px}

@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Spellaho : INFINITY — Design Tokens (Nuit Chaude, Or Ancien & Bois Brûlé)
+   --------------------------------------------------------------------------
+   Direction artistique fidèle à Spellaho : velours sombre chaleureux, filets
+   d'or finement gravés, typographie serif noble et zéro surcharge visuelle.
+   ========================================================================== */
+
+:root {
+  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-scale: 1;
+  --anim-speed: 1;
+
+  --nuit: #0b0705;
+  --nuit-velours: #150e0a;
+  --bois-haut: rgba(54, 34, 19, 0.78);
+  --bois-bas: rgba(20, 13, 8, 0.9);
+  --bois-survol: rgba(74, 47, 26, 0.88);
+  --surface-panel: linear-gradient(165deg, rgba(46, 29, 17, 0.86), rgba(16, 10, 7, 0.94));
+
+  --or: #e1ad4b;
+  --or-clair: #ffd47a;
+  --or-profond: #8b5c1d;
+
+  --border-subtle: rgba(255, 216, 133, 0.24);
+  --border-gold: rgba(255, 216, 133, 0.56);
+  --border-strong: rgba(255, 224, 152, 0.82);
+
+  --text-main: #fff2d5;
+  --text-muted: #c9b28b;
+  --text-dim: #968162;
+  --text-gold: #ffd47a;
+
+  /* Les 5 Énergies d'Aetheria */
+  --e-blanc: #f6ecd2;
+  --e-bleu: #57b6f0;
+  --e-noir: #a98cd0;
+  --e-rouge: #e2603c;
+  --e-vert: #6fc267;
+
+  --c-blanc: #e8d5a2;
+  --c-bleu: #57b6f0;
+  --c-noir: #9d7dc4;
+  --c-rouge: #df5b38;
+  --c-vert: #63b85b;
+  --c-incolore: #b4a792;
+  --c-multi: #c38cf0;
+
+  --accent-emerald: #265637;
+  --accent-emerald-border: rgba(124, 214, 148, 0.45);
+  --accent-green: #7ce098;
+  --accent-blue: #6fc8ff;
+  --accent-red: #ee6352;
+  --accent-purple: #c596ff;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.62);
+}
+
+body.high-contrast {
+  --nuit: #000000;
+  --text-main: #ffffff;
+  --text-muted: #f0dfbe;
+  --border-subtle: rgba(255, 224, 140, 0.68);
+  --border-gold: #ffe49c;
+}
+
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--or-clair);
+  outline-offset: 2px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: var(--nuit);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: calc(15px * var(--font-scale));
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.ui-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.ui-ico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

@@ -19,7 +19,7 @@
     "abilityName": "Lien ailé",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, crée un Familier ailé 1/1 avec le vol.",
     "flavor": "Ses compagnons répondent avant même que le danger ait un nom.",
-    "image": "Images/Marinéhote de Elturel.png",
+    "image": "Images/Marinéhote de Elturel.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -48,7 +48,7 @@
     "abilityName": "Garde-plumes",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tu gagnes 2 points de vie.",
     "flavor": "Ils arrivent toujours avant la chute.",
-    "image": "Images/Familliers.png",
+    "image": "Images/Familliers.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -76,7 +76,7 @@
     "abilityName": "Patrouille céleste",
     "abilityText": "La vigilance permet au Griffon d'attaquer sans s'engager.",
     "flavor": "Son cri fend les nuages comme une bannière.",
-    "image": "Images/Griffon_sans_watermark.jpg",
+    "image": "Images/Griffon_sans_watermark.webp",
     "palette": {
       "primary": "#c69a4d",
       "secondary": "#f1d88a",
@@ -104,7 +104,7 @@
     "abilityName": "Sceau des flots",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, engage la créature adverse la plus puissante. Elle ne se dégage pas au prochain tour.",
     "flavor": "Le ciel n'est jamais loin lorsqu'elle ouvre le cercle.",
-    "image": "Images/Johanna Bordeciel.png",
+    "image": "Images/Johanna Bordeciel.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -132,7 +132,7 @@
     "abilityName": "Marée d'effroi",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, engage jusqu'à deux créatures adverses.",
     "flavor": "La mer ne rugit pas. Elle avale.",
-    "image": "Images/Terreur des mers Iguis.jpg",
+    "image": "Images/Terreur des mers Iguis.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -160,7 +160,7 @@
     "abilityName": "Pacte de minuit",
     "abilityText": "Les blessures infligées par Valerius te font gagner autant de points de vie.",
     "flavor": "Il ne promet pas l'éternité. Il l'exige.",
-    "image": "Images/VALERIUS DRACUL.png",
+    "image": "Images/VALERIUS DRACUL.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -188,7 +188,7 @@
     "abilityName": "Moisson sanglante",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, inflige 2 blessures à toutes les créatures adverses. Chaque mort lui donne +1 force.",
     "flavor": "Le silence après son passage est encore une menace.",
-    "image": "Images/Noxis Drathis_sans_watermark.jpg",
+    "image": "Images/Noxis Drathis_sans_watermark.webp",
     "art": {
       "fit": "cover",
       "position": "50% 40%",
@@ -224,7 +224,7 @@
     "abilityName": "Tribut infernal",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, détruis la créature adverse la plus faible.",
     "flavor": "Il ne règne pas sur l'enfer. Il le fait payer.",
-    "image": "Images/Premier Roi de l'enfer Amrin.jpg",
+    "image": "Images/Premier Roi de l'enfer Amrin.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -252,7 +252,7 @@
     "abilityName": "Rempart de Mirthodil",
     "abilityText": "La vigilance permet à Dyklanne d'attaquer sans s'engager.",
     "flavor": "Il rit plus fort quand la salle commence à trembler.",
-    "image": "Images/Dyklanne de Mirthodil_sans_watermark.jpg",
+    "image": "Images/Dyklanne de Mirthodil_sans_watermark.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -280,7 +280,7 @@
     "abilityName": "Souffle naissant",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, elle inflige 1 blessure au héros adverse.",
     "flavor": "Petit, oui. Déjà dangereux, absolument.",
-    "image": "Images/Bébé Dragon.jpg",
+    "image": "Images/Bébé Dragon.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -308,7 +308,7 @@
     "abilityName": "Racines profondes",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, mets un terrain depuis ton deck sur le champ de bataille engagé.",
     "flavor": "Il parle lentement parce que les forêts savent attendre.",
-    "image": "Images/Uldrid le sage arbre.jpg",
+    "image": "Images/Uldrid le sage arbre.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -337,7 +337,7 @@
     "abilityName": "Serment brisé",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, le héros adverse perd 1 point de vie et tu gagnes 1 point de vie.",
     "flavor": "Il avance encore parce que son serment refuse de mourir.",
-    "image": "Images/Chevalier sans éspoir.PNG",
+    "image": "Images/Chevalier sans éspoir.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -366,7 +366,7 @@
     "abilityName": "Voile de Néant",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, détruis la créature adverse la plus puissante.",
     "flavor": "Son ombre tombe avant son nom.",
-    "image": "Images/Déesse des ombres Nilith.png",
+    "image": "Images/Déesse des ombres Nilith.webp",
     "palette": {
       "primary": "#6f1c46",
       "secondary": "#d5448a",
@@ -393,7 +393,7 @@
     "abilityName": "Petites flammes",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, elle inflige 1 blessure au héros adverse.",
     "flavor": "Un seul est pénible. Trois deviennent un incendie.",
-    "image": "Images/Diablotins.jpg",
+    "image": "Images/Diablotins.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -425,7 +425,7 @@
     "abilityName": "Mur de basalte",
     "abilityText": "Cette créature ne peut pas attaquer, mais elle peut bloquer les créatures avec le vol.",
     "flavor": "Il ne poursuit personne. Il attend que le monde le heurte.",
-    "image": "Images/Golem de pierre.jpg",
+    "image": "Images/Golem de pierre.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -453,7 +453,7 @@
     "abilityName": "Savoir interdit",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, pioche une carte.",
     "flavor": "Ils ont perdu leur cité, pas leur mémoire.",
-    "image": "Images/Magicien éxilé.PNG",
+    "image": "Images/Magicien éxilé.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -480,7 +480,7 @@
     "abilityName": "Relève impie",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, crée un Zombie 1/1.",
     "flavor": "Une tombe vide est rarement une bonne nouvelle.",
-    "image": "Images/Morts vivants.PNG",
+    "image": "Images/Morts vivants.webp",
     "art": {
       "fit": "cover",
       "position": "50% 40%",
@@ -515,7 +515,7 @@
     "abilityName": "Charge brutale",
     "abilityText": "Cette créature peut attaquer dès le tour où elle arrive.",
     "flavor": "Leur stratégie commence à la hache et finit au cri.",
-    "image": "Images/Orcs.png",
+    "image": "Images/Orcs.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -543,7 +543,7 @@
     "abilityName": "Décret des marées",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, engage la créature adverse la plus puissante.",
     "flavor": "La mer obéit mieux aux couronnes qu'aux prières.",
-    "image": "Images/Roi des mer.jpg",
+    "image": "Images/Roi des mer.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -571,7 +571,7 @@
     "abilityName": "Couronne de braise",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, inflige 2 blessures à chaque créature adverse déjà blessée.",
     "flavor": "Il règne sur ce qui reste après l'incendie.",
-    "image": "Images/Second roi des enfer Ragast.jpg",
+    "image": "Images/Second roi des enfer Ragast.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -599,7 +599,7 @@
     "abilityName": "Serment des trois",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tes autres créatures gagnent +1/+1.",
     "flavor": "Trois voix suffisent à relever une armée.",
-    "image": "Images/Trios des Héros.PNG",
+    "image": "Images/Trios des Héros.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -627,7 +627,7 @@
     "abilityName": "Aurore sacrée",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tu gagnes 6 points de vie et tes autres créatures gagnent +1/+1.",
     "flavor": "Sa lumière ne pardonne pas l'ombre, elle la dissout.",
-    "image": "Images/Aldia déesse de lumière.PNG",
+    "image": "Images/Aldia déesse de lumière.webp",
     "palette": {
       "primary": "#d3a241",
       "secondary": "#fff0a6",
@@ -676,7 +676,7 @@
     "abilityName": "Foi grandissante",
     "abilityText": "Au début de chacun de tes tours, Connor gagne définitivement +1/+1.",
     "flavor": "Le peuple ne sait pas s'il doit s'agenouiller devant un dieu ou suivre un messie.",
-    "image": "Images/Roi Sorcier Connor.png",
+    "image": "Images/Roi Sorcier Connor.webp",
     "video": "Images/Vidéos/roi-sorcier-connor.mp4",
     "palette": {
       "primary": "#c99a48",
@@ -705,7 +705,7 @@
     "abilityName": "Serment mobile",
     "abilityText": "La vigilance permet au Chevalier Errant d'attaquer sans s'engager.",
     "flavor": "Il marche là où une promesse a été oubliée.",
-    "image": "Images/Chevalier Errant.png",
+    "image": "Images/Chevalier Errant.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -737,7 +737,7 @@
     "abilityName": "Pollen de Manhil",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, pioche une carte.",
     "flavor": "Elle transporte les secrets trop légers pour les livres.",
-    "image": "Images/Fée.PNG",
+    "image": "Images/Fée.webp",
     "video": "Images/Vidéos/fee.mp4",
     "palette": {
       "primary": "#3f8a45",
@@ -766,7 +766,7 @@
     "abilityName": "Rempart vivant",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tes autres créatures gagnent +0/+1.",
     "flavor": "La forêt sait très bien fermer une route.",
-    "image": "Images/Protécteurs de la nature.PNG",
+    "image": "Images/Protécteurs de la nature.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -798,7 +798,7 @@
     "abilityName": "Étreinte abyssale",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, engage toutes les créatures adverses.",
     "flavor": "Quand la mer se referme, même les prières coulent.",
-    "image": "Images/Kraken.PNG",
+    "image": "Images/Kraken.webp",
     "video": "Images/Vidéos/kraken.mp4",
     "palette": {
       "primary": "#176b8c",
@@ -826,7 +826,7 @@
     "abilityName": "Butin rapide",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, pioche une carte puis perds 1 point de vie.",
     "flavor": "Ils savent toujours où la marée cache les coffres.",
-    "image": "Images/Pirates.PNG",
+    "image": "Images/Pirates.webp",
     "palette": {
       "primary": "#287da8",
       "secondary": "#83d8ff",
@@ -854,7 +854,7 @@
     "abilityName": "Oracle des marées",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, pioche trois cartes.",
     "flavor": "Ses réponses ont la patience des abysses.",
-    "image": "Images/Umi Dieu des océans.PNG",
+    "image": "Images/Umi Dieu des océans.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -894,7 +894,7 @@
     "abilityName": "Jugement de braise",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, elle inflige 5 blessures au héros adverse.",
     "flavor": "Il ne menace pas. Il arrive.",
-    "image": "Images/Ulgod Dieu de l'enfer.PNG",
+    "image": "Images/Ulgod Dieu de l'enfer.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -933,7 +933,7 @@
     "abilityName": "Dernier râle",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, le héros adverse perd 1 point de vie.",
     "flavor": "Il rentre chez lui, même si le village ne veut plus de lui.",
-    "image": "Images/Zombie villageois.PNG",
+    "image": "Images/Zombie villageois.webp",
     "palette": {
       "primary": "#566048",
       "secondary": "#a4b37c",
@@ -962,7 +962,7 @@
     "abilityName": "Éveil de la canopée",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tes autres créatures gagnent +2/+2 et tu gagnes 5 points de vie.",
     "flavor": "Les bêtes ne la suivent pas : elles rentrent chez elles.",
-    "image": "Images/Rena Déesse de la nature.PNG",
+    "image": "Images/Rena Déesse de la nature.webp",
     "video": "Images/Vidéos/rena.mp4",
     "palette": {
       "primary": "#3f8a45",
@@ -1007,7 +1007,7 @@
     "abilityName": "Moisson du néant",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, détruis la créature adverse la plus puissante et inflige 3 blessures au héros adverse.",
     "flavor": "Il ne compte pas les morts. Il les attend.",
-    "image": "Images/Dieu du mal Bhaal.PNG",
+    "image": "Images/Dieu du mal Bhaal.webp",
     "palette": {
       "primary": "#6f1c46",
       "secondary": "#d5448a",
@@ -1048,7 +1048,7 @@
     "abilityName": "Repli stratégique",
     "abilityText": "Cette créature ne peut pas attaquer. Quand elle arrive sur le champ de bataille, tu gagnes 2 points de vie.",
     "flavor": "Il jure que c'était une manœuvre d'encerclement.",
-    "image": "Images/Chevalier Froussard.PNG",
+    "image": "Images/Chevalier Froussard.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1076,7 +1076,7 @@
     "abilityName": "Bond putride",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, inflige 1 blessure à chaque créature adverse.",
     "flavor": "La mort ne lui a rien pris, sauf la patience.",
-    "image": "Images/Tigre Zombie.png",
+    "image": "Images/Tigre Zombie.webp",
     "palette": {
       "primary": "#566048",
       "secondary": "#a4b37c",
@@ -1103,7 +1103,7 @@
     "abilityName": "Sillage ardent",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, inflige 2 blessures à la créature adverse la plus faible.",
     "flavor": "Là où il passe, l'hiver rend les armes.",
-    "image": "Images/Homme des flammes.jpg",
+    "image": "Images/Homme des flammes.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1130,7 +1130,7 @@
     "abilityName": "Morsure vorace",
     "abilityText": "Toute créature blessée par ce poisson est détruite.",
     "flavor": "Les os au fond de l'eau ne sont pas tombés là par hasard.",
-    "image": "Images/Poisson mangeur d'hommes.jpg",
+    "image": "Images/Poisson mangeur d'hommes.webp",
     "palette": {
       "primary": "#287da8",
       "secondary": "#83d8ff",
@@ -1158,7 +1158,7 @@
     "abilityName": "Instinct de la canopée",
     "abilityText": "La vigilance lui permet d'attaquer sans s'engager, mais une seule fois par tour.",
     "flavor": "Quand son cri traverse les branches, même les chasseurs baissent les yeux.",
-    "image": "Images/ours-hibou.jpg",
+    "image": "Images/ours-hibou.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -1192,7 +1192,7 @@
     "abilityName": "Apothéose sanglante",
     "abilityText": "Pour invoquer cette carte, sacrifie Noxis Drathis et Dieu de la mort Bhaal. À son arrivée, détruis toutes les créatures adverses et inflige 5 blessures au héros adverse.",
     "flavor": "L'incarnation et le dieu ne font plus qu'un. Même la mort détourne le regard.",
-    "image": "Images/Noxis Bhaal Fusion Complète.jpg",
+    "image": "Images/Noxis Bhaal Fusion Complète.webp",
     "video": "Images/Vidéos/noxis-bhaal-fusion-audio.mp4",
     "palette": {
       "primary": "#5d1836",
@@ -1243,7 +1243,7 @@
     "abilityName": "Promesse des générations",
     "abilityText": "Johanna Bordeciel et Dyklanne de Mirthodil doivent survivre ensemble pendant 3 tours. Sacrifie-les pour invoquer cette carte. À son arrivée, gagne 6 points de vie et donne +2/+2 aux autres créatures alliées.",
     "flavor": "Ce que les héros protègent aujourd'hui fleurira bien après eux.",
-    "image": "Images/Héritage des héros.jpg",
+    "image": "Images/Héritage des héros.webp",
     "palette": {
       "primary": "#c58b43",
       "secondary": "#f5e6a8",
@@ -1300,7 +1300,7 @@
     "abilityName": "Déluge terminal",
     "abilityText": "Le Roi des mers doit survivre pendant 5 tours. Sacrifie-le pour le faire évoluer en cette carte. À son arrivée, engage toutes les créatures adverses jusqu'à leur prochain tour et inflige 5 blessures au héros adverse.",
     "flavor": "Quand le roi abandonne sa couronne, l'océan entier prend sa véritable forme.",
-    "image": "Images/Apacalypse d'UMI.jpg",
+    "image": "Images/Apacalypse d'UMI.webp",
     "palette": {
       "primary": "#237da8",
       "secondary": "#b8edff",
@@ -1351,7 +1351,7 @@
     "abilityName": "Premier secours",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tu gagnes 2 points de vie.",
     "flavor": "Chaque chemin inconnu mérite un premier pas.",
-    "image": "Images/Aventurier.PNG",
+    "image": "Images/Aventurier.webp",
     "palette": {
       "primary": "#b88b45",
       "secondary": "#f1d990",
@@ -1383,7 +1383,7 @@
     "abilityName": "Présage funeste",
     "abilityText": "Quand cette carte arrive, chaque créature adverse déjà en jeu perd 1 force et 1 point de vie.",
     "flavor": "Là où il pose le pied, les autres se tiennent un peu moins droit.",
-    "image": "Images/Envoyé de Bhaal.PNG",
+    "image": "Images/Envoyé de Bhaal.webp",
     "palette": {
       "primary": "#6d2637",
       "secondary": "#c26a78",
@@ -1415,7 +1415,7 @@
     "abilityName": "Chasse sous-marine",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, engage la créature adverse la plus puissante. Elle ne se dégage pas au prochain tour.",
     "flavor": "Il sent la peur bien avant que le sang touche l'eau.",
-    "image": "Images/Homme Requin.PNG",
+    "image": "Images/Homme Requin.webp",
     "palette": {
       "primary": "#1f728f",
       "secondary": "#79cee8",
@@ -1448,7 +1448,7 @@
     "abilityName": "Serment de la ruche",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tes autres créatures Parasite gagnent +1/+1.",
     "flavor": "Il protège la vie, même lorsqu'elle choisit une forme terrifiante.",
-    "image": "Images/Héro de Rena.PNG",
+    "image": "Images/Héro de Rena.webp",
     "palette": {
       "primary": "#4d733b",
       "secondary": "#b6d67a",
@@ -1482,7 +1482,7 @@
     "abilityName": "Carapace enracinée",
     "abilityText": "Défenseur : cette créature protège ton héros et doit être attaquée en priorité.",
     "flavor": "Son serment appartient désormais à une reine plus ancienne.",
-    "image": "Images/Chevalier parasité.png",
+    "image": "Images/Chevalier parasité.webp",
     "palette": {
       "primary": "#526b34",
       "secondary": "#bdd47a",
@@ -1515,7 +1515,7 @@
     "abilityName": "Mur de chitine",
     "abilityText": "Défenseur et portée : il protège ton héros et peut intercepter les créatures avec le vol.",
     "flavor": "La ruche ne ferme jamais les yeux.",
-    "image": "Images/Gardien parasite.jpg",
+    "image": "Images/Gardien parasite.webp",
     "palette": {
       "primary": "#4f6832",
       "secondary": "#b9d275",
@@ -1547,7 +1547,7 @@
     "abilityName": "Charge infectée",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, inflige 1 blessure à la créature adverse la plus faible.",
     "flavor": "Sa rage sert enfin quelque chose de plus ancien que la guerre.",
-    "image": "Images/Orc contaminé.jpg",
+    "image": "Images/Orc contaminé.webp",
     "palette": {
       "primary": "#587038",
       "secondary": "#c2d87b",
@@ -1580,7 +1580,7 @@
     "abilityName": "Éclosion funèbre",
     "abilityText": "Quand cette créature meurt, une Parasite Larve 1/1 éclot de sa dépouille et prend sa place.",
     "flavor": "Pour la ruche, la mort n'est qu'une porte ouverte.",
-    "image": "Images/Zombie parasité.jpg",
+    "image": "Images/Zombie parasité.webp",
     "palette": {
       "primary": "#536c35",
       "secondary": "#bfd67a",
@@ -1613,7 +1613,7 @@
     "abilityName": "Ponte souveraine",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, elle fait éclore jusqu'à deux Parasite Larve 1/1.",
     "flavor": "Sous ses racines, la vengeance apprend à respirer.",
-    "image": "Images/Reine Parasite.jpg",
+    "image": "Images/Reine Parasite.webp",
     "palette": {
       "primary": "#405a2c",
       "secondary": "#a9c967",
@@ -1647,7 +1647,7 @@
     "abilityName": "Vengeance de Rena",
     "abilityText": "Tant que cette carte est sur ton champ de bataille, chaque créature ennemie qui attaque subit 2 blessures après le combat.",
     "flavor": "Rena pardonne aux égarés. La nature, elle, se souvient.",
-    "image": "Images/Parasite.PNG",
+    "image": "Images/Parasite.webp",
     "palette": {
       "primary": "#4e6a35",
       "secondary": "#c1d77d",
@@ -1682,7 +1682,7 @@
     "abilityName": "Jugement des profanateurs",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, inflige 3 blessures à toutes les créatures adverses.",
     "flavor": "Quand les arbres cessent de murmurer, il est déjà trop tard.",
-    "image": "Images/Terreur de Rena.jpg",
+    "image": "Images/Terreur de Rena.webp",
     "palette": {
       "primary": "#3f6636",
       "secondary": "#aacf7a",
@@ -1715,7 +1715,7 @@
     "abilityName": "Malédiction d'éternité",
     "abilityText": "Quand Daemon est vaincu, il revient du cimetière après 2 de tes tours sous sa forme suivante avec +1/+1, puis inflige 1 blessure à chaque créature adverse. La forme 3 est la limite et ne revient plus lorsqu'elle est vaincue.",
     "flavor": "La mort n'est qu'un détour sur le chemin de l'éternité.",
-    "image": "Images/Aventurier Mythique Daemon.JPEG",
+    "image": "Images/Aventurier Mythique Daemon.webp",
     "video": "Images/Vidéos/aventurier-mythique-daemon.mp4",
     "returnDelayTurns": 2,
     "returnDamage": 1,
@@ -1726,7 +1726,7 @@
         "subtitle": "L'Éternel errant",
         "abilityName": "Malédiction d'éternité",
         "phrase": "La mort n'est qu'un détour sur le chemin de l'éternité.",
-        "image": "Images/Aventurier Mythique Daemon.JPEG",
+        "image": "Images/Aventurier Mythique Daemon.webp",
         "video": "Images/Vidéos/aventurier-mythique-daemon.mp4",
         "art": {
           "fit": "cover",
@@ -1740,7 +1740,7 @@
         "subtitle": "La Flamme renaissante",
         "abilityName": "Renaissance solaire",
         "phrase": "Chaque retour embrase un peu plus le ciel.",
-        "image": "Images/Daemon 2eme Forme.jpeg",
+        "image": "Images/Daemon 2eme Forme.webp",
         "art": {
           "fit": "cover",
           "position": "50% 40%"
@@ -1753,7 +1753,7 @@
         "subtitle": "La Forme transcendée",
         "abilityName": "Transcendance antique",
         "phrase": "Le temps lui-même se brise sous mes pas.",
-        "image": "Images/Daemon 3eme forme.jpeg",
+        "image": "Images/Daemon 3eme forme.webp",
         "art": {
           "fit": "cover",
           "position": "50% 42%"
@@ -1794,7 +1794,7 @@
     "abilityName": "Piqué solaire",
     "abilityText": "Cette créature peut attaquer dès le tour où elle arrive et survole les défenses terrestres.",
     "flavor": "Son œil bleu se ralluma le jour où le désert oublia son premier nom.",
-    "image": "Images/Robot antique Aigle.jpg",
+    "image": "Images/Robot antique Aigle.webp",
     "palette": {
       "primary": "#b85324",
       "secondary": "#65c7ff",
@@ -1828,7 +1828,7 @@
     "abilityName": "Mémoire des circuits",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, si tu contrôles un autre Robot antique, pioche une carte.",
     "flavor": "Les racines ont effacé son empire, jamais les formules gravées dans son métal.",
-    "image": "Images/Robot antique mage.jpg",
+    "image": "Images/Robot antique mage.webp",
     "palette": {
       "primary": "#426b4d",
       "secondary": "#6ccfff",
@@ -1862,7 +1862,7 @@
     "abilityName": "Protocole de guerre",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tes autres Robots antiques gagnent +1 force.",
     "flavor": "Chaque hache fut forgée pour une guerre dont aucun vivant ne se souvient.",
-    "image": "Images/Robot antique maître des haches.jpg",
+    "image": "Images/Robot antique maître des haches.webp",
     "palette": {
       "primary": "#4f6f43",
       "secondary": "#a9c98a",
@@ -1896,7 +1896,7 @@
     "abilityName": "Commandement originel",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tes autres Robots antiques gagnent +1/+1 et tu gagnes 3 points de vie.",
     "flavor": "Avant les temples et les prières, les dieux façonnèrent un gardien pour porter leur volonté.",
-    "image": "Images/Robot antique Création divine.jpg",
+    "image": "Images/Robot antique Création divine.webp",
     "palette": {
       "primary": "#d1b86f",
       "secondary": "#75ccff",
@@ -1930,7 +1930,7 @@
     "abilityName": "Fidélité programmée",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, si tu contrôles un autre Robot antique, gagne 2 points de vie.",
     "flavor": "Il attend toujours le retour de maîtres disparus depuis des millénaires.",
-    "image": "Images/Robot antique Chien.jpg",
+    "image": "Images/Robot antique Chien.webp",
     "palette": {
       "primary": "#c8b987",
       "secondary": "#e9dcba",
@@ -1964,7 +1964,7 @@
     "abilityName": "Directive inviolable",
     "abilityText": "Cette créature ne peut pas attaquer, mais elle peut protéger le champ de bataille contre les créatures avec le vol.",
     "flavor": "La forteresse est vide. Son ordre de garde, lui, demeure absolu.",
-    "image": "Images/Robot antique gardien.jpg",
+    "image": "Images/Robot antique gardien.webp",
     "palette": {
       "primary": "#b9ac83",
       "secondary": "#71c4e8",
@@ -1998,7 +1998,7 @@
     "abilityName": "Purge volcanique",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, inflige 2 blessures à toutes les créatures adverses.",
     "flavor": "Il ne distingue plus les ennemis du paysage qu'il transforme en cendres.",
-    "image": "Images/Robot antique fléau des flammes.jpg",
+    "image": "Images/Robot antique fléau des flammes.webp",
     "palette": {
       "primary": "#b6361f",
       "secondary": "#ff8f42",
@@ -2031,7 +2031,7 @@
     "abilityName": "Verrouillage cryogénique",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, engage la créature adverse la plus puissante. Elle ne se dégage pas au prochain tour.",
     "flavor": "Le froid ralentit sa proie, jamais les calculs de son œil ancien.",
-    "image": "Images/Robot antique Chasseur.jpg",
+    "image": "Images/Robot antique Chasseur.webp",
     "palette": {
       "primary": "#477ca8",
       "secondary": "#b9e5ff",
@@ -2063,7 +2063,7 @@
     "abilityName": "Courage en miniature",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, si tu contrôles un autre Robot antique, celui-ci gagne +0/+1 et tu gagnes 1 point de vie.",
     "flavor": "Il est trop petit pour la lame qu'il porte, jamais pour la mission qu'on lui confie.",
-    "image": "Images/Robot antique petit compagnon.jpg",
+    "image": "Images/Robot antique petit compagnon.webp",
     "palette": {
       "primary": "#c9b57b",
       "secondary": "#77cfff",
@@ -2096,7 +2096,7 @@
     "abilityName": "Calcul des marées",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, si tu contrôles un autre Robot antique, engage la créature adverse la plus puissante.",
     "flavor": "Il contemple chaque coucher de soleil comme s'il attendait le retour d'un monde englouti.",
-    "image": "Images/Robot antique argonien.jpg",
+    "image": "Images/Robot antique argonien.webp",
     "palette": {
       "primary": "#356b9d",
       "secondary": "#79d3ff",
@@ -2128,7 +2128,7 @@
     "abilityName": "Chant des engrenages",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tes autres Robots antiques gagnent +0/+1.",
     "flavor": "Sa musique réveille des souvenirs dans les machines qui n'ont jamais eu d'âme.",
-    "image": "Images/Robot antique khajiit.jpg",
+    "image": "Images/Robot antique khajiit.webp",
     "palette": {
       "primary": "#4c784c",
       "secondary": "#77cfe4",
@@ -2161,7 +2161,7 @@
     "abilityName": "Clarté absolue",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, pioche deux cartes.",
     "flavor": "Sous son masque d'or, chaque question trouve une réponse et chaque réponse un nouveau prix.",
-    "image": "Images/Mage suprême Claudia.jpg",
+    "image": "Images/Mage suprême Claudia.webp",
     "palette": {
       "primary": "#345f94",
       "secondary": "#d8b865",
@@ -2194,7 +2194,7 @@
     "abilityName": "Méditation du Néant",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, draine 2 points de vie au héros adverse.",
     "flavor": "Elle trouva dans le silence entre deux pensées une magie que les vivants n'auraient jamais dû entendre.",
-    "image": "Images/Mage suprême Dominica.jpg",
+    "image": "Images/Mage suprême Dominica.webp",
     "palette": {
       "primary": "#6f3b83",
       "secondary": "#dd7be7",
@@ -2228,7 +2228,7 @@
     "abilityName": "Ambition écarlate",
     "abilityText": "Cette créature peut attaquer dès son arrivée. Si tu contrôles Diplomate Aethran, le héros adverse perd 2 points de vie.",
     "flavor": "Il ne conquiert pas les villes. Il convainc leurs maîtres qu'elles lui appartenaient déjà.",
-    "image": "Images/Comte Thaelion.PNG",
+    "image": "Images/Comte Thaelion.webp",
     "palette": {
       "primary": "#9f273f",
       "secondary": "#ef8d68",
@@ -2262,7 +2262,7 @@
     "abilityName": "Clause empoisonnée",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, le héros adverse perd 1 point de vie. Si tu contrôles Comte Thaelion, il défausse aussi sa carte la plus coûteuse.",
     "flavor": "Aethran ne ment jamais. Il laisse seulement ses interlocuteurs choisir la mauvaise vérité.",
-    "image": "Images/Diplomate Aethran.PNG",
+    "image": "Images/Diplomate Aethran.webp",
     "palette": {
       "primary": "#573259",
       "secondary": "#a8d3d0",
@@ -2296,7 +2296,7 @@
     "abilityName": "Récolte d'automne",
     "abilityText": "Lien de vie : les blessures qu'elle inflige te rendent autant de points de vie.",
     "flavor": "Elle cueille pour ceux qui n'ont plus la force de tendre le bras.",
-    "image": "Images/Centaure.png",
+    "image": "Images/Centaure.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -2327,7 +2327,7 @@
     "abilityName": "Chant d'amarrage",
     "abilityText": "Défenseur : leur chant retient les assaillants, mais le Chœur ne part jamais à l'attaque.",
     "flavor": "Nul n'a jamais su si elles appelaient à l'aide ou au naufrage.",
-    "image": "Images/Sirènes.png",
+    "image": "Images/Sirènes.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -2359,7 +2359,7 @@
     "abilityName": "Fendoir des marées",
     "abilityText": "Contact mortel : toute créature qu'il blesse est détruite.",
     "flavor": "Sa hache ne tranche pas la chair. Elle tranche la question.",
-    "image": "Images/Tueur Requin.png",
+    "image": "Images/Tueur Requin.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -2391,7 +2391,7 @@
     "abilityName": "Assaut immédiat",
     "abilityText": "Célérité : il attaque dès le tour où il est invoqué.",
     "flavor": "Les ruines qu'il garde sont celles qu'il a faites.",
-    "image": "Images/Robot antique Saccageur.png",
+    "image": "Images/Robot antique Saccageur.webp",
     "palette": {
       "primary": "#6c7683",
       "secondary": "#c3d0dc",
@@ -2422,7 +2422,7 @@
     "abilityName": "Aucune allégeance",
     "abilityText": "Vol : les gardiens ne peuvent pas l'intercepter. Contact mortel : toute créature qu'elle blesse est détruite.",
     "flavor": "Cinq magies l'ont façonnée. Aucune ne la reconnaît.",
-    "image": "Images/Création Obscure.png",
+    "image": "Images/Création Obscure.webp",
     "palette": {
       "primary": "#6c7683",
       "secondary": "#c3d0dc",
@@ -2454,7 +2454,7 @@
     "abilityName": "Sang de la colonie",
     "abilityText": "Parasite : la ruche la compte parmi les siens, et le Héro de Rena renforce chacun d'eux.",
     "flavor": "Petite, affamée, déjà fidèle.",
-    "image": "Images/Parasite Larve.png",
+    "image": "Images/Parasite Larve.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -2480,7 +2480,7 @@
     "abilityName": "Signal du réseau",
     "abilityText": "Robot antique : les autres Robots antiques le reconnaissent et l'ajoutent à leurs calculs.",
     "flavor": "Il ne dort jamais ; il attend.",
-    "image": "Images/Robot antique drone.png",
+    "image": "Images/Robot antique drone.webp",
     "palette": {
       "primary": "#6c7683",
       "secondary": "#c3d0dc",
@@ -2507,7 +2507,7 @@
     "abilityName": "Volée d'outre-tombe",
     "abilityText": "Ses flèches sifflent par-dessus la mêlée, comme au premier jour de sa mort.",
     "flavor": "Son carquois ne se vide plus depuis des siècles.",
-    "image": "Images/Archer Squelette.png",
+    "image": "Images/Archer Squelette.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -2532,7 +2532,7 @@
     "abilityName": "Os et discipline",
     "abilityText": "Il tient la ligne sans peur, sans faim et sans solde.",
     "flavor": "La mort n'a pas interrompu son service.",
-    "image": "Images/Guerrier Squelette.png",
+    "image": "Images/Guerrier Squelette.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -2559,7 +2559,7 @@
     "abilityName": "Bond de bataille",
     "abilityText": "Célérité : il peut attaquer dès le tour où il arrive.",
     "flavor": "Le premier au combat, le premier au dîner.",
-    "image": "Images/Guerrier Lapin.png",
+    "image": "Images/Guerrier Lapin.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -2584,7 +2584,7 @@
     "abilityName": "Ressac",
     "abilityText": "Chaque vague qui le traverse le reforme aussitôt.",
     "flavor": "Umi compte chacune de ses gouttes.",
-    "image": "Images/Petit élémentaire d'eau.png",
+    "image": "Images/Petit élémentaire d'eau.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -2609,7 +2609,7 @@
     "abilityName": "Crépitement",
     "abilityText": "Il brûle vite, fort, et sans le moindre regret.",
     "flavor": "Née d'une forge, morte cent fois, jamais éteinte.",
-    "image": "Images/Petit élémentaire de Feu.png",
+    "image": "Images/Petit élémentaire de Feu.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -2637,7 +2637,7 @@
     "abilityName": "Lame silencieuse",
     "abilityText": "Célérité : il attaque dès son arrivée. Contact mortel : toute créature qu'il blesse est détruite.",
     "flavor": "On ne le voit qu'une fois. Rarement deux.",
-    "image": "Images/Ninja des toits.png",
+    "image": "Images/Ninja des toits.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -2671,7 +2671,7 @@
     "abilityName": "Étreinte des profondeurs",
     "abilityText": "Contact mortel : toute créature blessée par cette horreur est détruite, quelle que soit sa taille.",
     "flavor": "Les armes plantées autour d'elle ont toutes eu un porteur.",
-    "image": "Images/Horreur des fosses.png",
+    "image": "Images/Horreur des fosses.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#d54454",
@@ -2699,7 +2699,7 @@
     "abilityName": "Mur d'écailles",
     "abilityText": "Défenseur : l'adversaire doit l'abattre avant de frapper quoi que ce soit d'autre. Il ne part jamais à l'attaque.",
     "flavor": "La cité est tombée. Lui, non.",
-    "image": "Images/Défenseur des mers.png",
+    "image": "Images/Défenseur des mers.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -2727,7 +2727,7 @@
     "abilityName": "Garde obstinée",
     "abilityText": "Défenseur : l'adversaire doit l'abattre avant de frapper quoi que ce soit d'autre. Il ne part jamais à l'attaque.",
     "flavor": "On lui a donné un ordre il y a cent ans. Il le tient encore.",
-    "image": "Images/Mort Vivant au Bouclier.png",
+    "image": "Images/Mort Vivant au Bouclier.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -2755,7 +2755,7 @@
     "abilityName": "Course contaminée",
     "abilityText": "Célérité : il attaque dès son arrivée, sans attendre un tour.",
     "flavor": "Il garde la vitesse du renard. Le reste appartient à la ruche.",
-    "image": "Images/Parasite Renard.jpg",
+    "image": "Images/Parasite Renard.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -2782,7 +2782,7 @@
     "abilityName": "Trop grande lame",
     "abilityText": "Il frappe fort et encaisse mal : une seule blessure suffit à l'arrêter.",
     "flavor": "Personne n'a osé lui dire qu'elle était trop grande.",
-    "image": "Images/Petit Chevalier Aligator.png",
+    "image": "Images/Petit Chevalier Aligator.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -2809,7 +2809,7 @@
     "abilityName": "Éclat d'ombre",
     "abilityText": "Petite créature d'ombre : elle occupe le terrain dès le premier tour.",
     "flavor": "Le noir se replie parfois sur lui-même, et il en reste ça.",
-    "image": "Images/Petit élémentaire obscur.png",
+    "image": "Images/Petit élémentaire obscur.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -2836,7 +2836,7 @@
     "abilityName": "Éclat de lumière",
     "abilityText": "Petite créature de lumière : elle occupe le terrain dès le premier tour.",
     "flavor": "Il ne réchauffe pas. Il rassure, et c'est déjà beaucoup.",
-    "image": "Images/Petit élémentaire blanc.png",
+    "image": "Images/Petit élémentaire blanc.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -2864,7 +2864,7 @@
     "abilityName": "Bond ardent",
     "abilityText": "Célérité : il attaque dès son arrivée, sans attendre un tour.",
     "flavor": "Il dort près du feu. Il est le feu.",
-    "image": "Images/Petit chat des flammes.png",
+    "image": "Images/Petit chat des flammes.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -2892,7 +2892,7 @@
     "abilityName": "Rempart incandescent",
     "abilityText": "Défenseur : cette créature protège ton commandant et ne peut pas attaquer.",
     "flavor": "Il ne garde pas le portail. Il est la dernière porte.",
-    "image": "Images/Gardien enflammé.png",
+    "image": "Images/Gardien enflammé.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -2923,7 +2923,7 @@
     "abilityName": "Morsure de l'assassin",
     "abilityText": "Contact mortel : toute créature blessée par cet animal est détruite.",
     "flavor": "Bhaal n'a pas besoin d'un monstre immense pour annoncer sa présence.",
-    "image": "Images/Animal de Bhaal.png",
+    "image": "Images/Animal de Bhaal.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -2955,7 +2955,7 @@
     "abilityName": "Étreinte des éléments",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, tu gagnes 1 point de vie.",
     "flavor": "Le feu, l'eau, la terre et l'ombre ont enfin cessé de se disputer.",
-    "image": "Images/Petit élémentaire, Forces Unies.png",
+    "image": "Images/Petit élémentaire, Forces Unies.webp",
     "palette": {
       "primary": "#64748b",
       "secondary": "#f5d76e",
@@ -2991,7 +2991,7 @@
     "abilityName": "Mise truquée",
     "abilityText": "Quand cette carte arrive sur le champ de bataille, elle inflige 1 blessure au héros adverse.",
     "flavor": "Ils ne jouent jamais leur âme. Celle des autres suffit.",
-    "image": "Images/Diablotins joueurs.jpg",
+    "image": "Images/Diablotins joueurs.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -3023,7 +3023,7 @@
     "abilityName": "Garde infernale",
     "abilityText": "Défenseur : cette créature protège ton commandant et ne peut pas attaquer.",
     "flavor": "Nazar ne ferme jamais une porte. Il poste quelqu'un devant.",
-    "image": "Images/Gardien de Nazar.jpg",
+    "image": "Images/Gardien de Nazar.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -3055,7 +3055,7 @@
     "abilityName": "Mur de cornes",
     "abilityText": "Défenseur : cette créature protège ton commandant et ne peut pas attaquer.",
     "flavor": "La première ligne de l'enfer ne recule pas.",
-    "image": "Images/Démon Défenseur.jpg",
+    "image": "Images/Démon Défenseur.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -3087,7 +3087,7 @@
     "abilityName": "Hache du verdict",
     "abilityText": "Contact mortel : toute créature blessée par l'Exécuteur est détruite.",
     "flavor": "Le procès est bref. La sentence l'est davantage.",
-    "image": "Images/Démon Exécuteur.jpg",
+    "image": "Images/Démon Exécuteur.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -3120,7 +3120,7 @@
     "abilityName": "Piqué incandescent",
     "abilityText": "Vol et Célérité : ce Dragon peut attaquer dès son arrivée et franchit les défenseurs sans Portée.",
     "flavor": "Une ombre rouge suffit à faire taire les cloches.",
-    "image": "Images/Dragon Rouge.jpg",
+    "image": "Images/Dragon Rouge.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -3158,7 +3158,7 @@
     "abilityName": "Maître des marchés",
     "abilityText": "Quand Rael arrive, pioche une carte et tes autres Démons gagnent +1 force.",
     "flavor": "Il sait exactement combien vaut une promesse. Surtout la tienne.",
-    "image": "Images/Rael Maître Fiélon.jpg",
+    "image": "Images/Rael Maître Fiélon.webp",
     "palette": {
       "primary": "#8e2e27",
       "secondary": "#d88958",
@@ -3192,7 +3192,7 @@
     "abilityName": "Décret de Nazar",
     "abilityText": "Quand Nazar arrive, détruis la créature adverse ayant le moins de points de vie.",
     "flavor": "Dans sa tour, chaque marche mène à une dette.",
-    "image": "Images/Archidiable Nazar.jpg",
+    "image": "Images/Archidiable Nazar.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",

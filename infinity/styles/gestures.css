@@ -1,0 +1,51 @@
+.in-match .duel-altar>.realm{opacity:.68}
+.in-match .duel-altar .battle-row{border:1px solid #ffc67880;background:linear-gradient(180deg,#0d091676,#090717ab);box-shadow:inset 0 0 22px #080415a6,0 2px 6px #10092080}
+.in-match .duel-altar #my-board{border-color:#72e6de80;background:linear-gradient(0deg,#07142692,#09314759)}
+.in-match .battle-row .inf-card img.card-art{object-fit:cover!important;object-position:50% 32%}
+.in-match .battle-row .inf-card .card-top,.in-match .battle-row .inf-card .card-footer{background:linear-gradient(100deg,#0a0817fa,#211324e8);color:#fff3dc}
+.in-match .duel-altar :is(#my-hand,.battle-row) .inf-card{touch-action:pan-x;user-select:none;-webkit-touch-callout:none}
+.in-match .duel-altar #my-hand .paper:hover{z-index:25;filter:brightness(1.13)}
+.in-match .duel-altar :is(.can-attack,.playable){cursor:grab}
+.in-match .duel-altar .carried{opacity:.48;cursor:grabbing}
+.in-match .duel-altar .eligible{outline:2px solid #ffce75!important;outline-offset:-2px;box-shadow:inset 0 0 18px #ffa54266!important}
+.in-match .duel-altar .over-target{outline:3px solid #90fff1!important;filter:brightness(1.3);box-shadow:inset 0 0 25px #36ffde99!important}
+.duel-zoom,.drag-field,.drag-field *{pointer-events:none!important;position:fixed;z-index:9999}
+.duel-zoom{width:min(330px,47vh,42vw);filter:drop-shadow(0 10px 15px #000b) drop-shadow(0 0 4px #ffda84aa)}
+.duel-zoom:has(>div){width:min(330px,41vh,42vw)}
+.duel-zoom>div{background:#170d18;color:#ffe1a0;font:bold clamp(11px,1.8vh,15px) Georgia;text-align:center;padding:7px;border:1px solid #bc8746;border-radius:8px}
+.duel-zoom svg,.drag-field .drag-piece svg{display:block;width:100%;height:auto;position:static}
+.drag-field,.drag-field>svg{inset:0;overflow:visible}
+.drag-field{color:#ffcc77}
+.drag-field.locked{color:#83ffdf}
+.drag-field path,.drag-field circle{stroke:currentColor;stroke-width:3;fill:none;filter:drop-shadow(0 0 4px currentColor)}
+.drag-field path{stroke-dasharray:9 6;stroke-linecap:round}
+.drag-field strong{transform:translateX(-50%);border:1px solid currentColor;background:#0a0818f5;color:inherit;padding:5px 12px;border-radius:20px;font:bold 14px Georgia;white-space:nowrap}
+.drag-field i{width:3px;background:white;box-shadow:0 0 7px 3px #58ffeb;border-radius:4px}
+.drag-field .drag-piece{top:0;left:0;width:min(17vh,125px);opacity:.86;filter:drop-shadow(0 0 7px currentColor)}
+.spell-motion.charge-echo{object-fit:cover;border-radius:12%;border:2px solid #ffe6a1;box-shadow:0 0 18px #ffb539}
+.spell-motion.pulse-ring{border-radius:50%;border:3px solid #fff4bf;box-shadow:0 0 16px 3px #ffac47,inset 0 0 12px #fff3ad}
+@media(prefers-reduced-motion:no-preference){.duel-zoom{animation:focus-in .14s ease-out}.drag-field path{animation:flow-aim .5s linear infinite}}
+@keyframes focus-in{from{opacity:0;transform:scale(.92)}}
+@keyframes flow-aim{to{stroke-dashoffset:-30}}
+
+.inf-card .guard-shield{position:absolute;z-index:6;left:4%;top:24%;width:19%;min-width:12px;filter:drop-shadow(0 2px 2px #000);pointer-events:none}
+
+dialog.card-loupe[open]{margin:auto;padding:0;border:0;background:transparent;overflow:visible;max-width:98vw;max-height:98dvh;display:grid;justify-items:center;gap:12px}
+.card-loupe::backdrop{background:#070511d9;backdrop-filter:blur(5px)}
+.card-loupe>svg,.card-loupe>img{height:min(84dvh,calc(100dvh - 84px));width:auto;max-width:94vw;object-fit:contain;filter:drop-shadow(0 8px 18px #000);cursor:zoom-in}
+.card-loupe>img{cursor:zoom-out}
+.card-loupe>footer{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.card-loupe>footer button{min-height:34px}
+.db-preview{background:none;color:inherit;font:inherit;border:0;text-align:left;cursor:zoom-in;flex:1}
+.db-preview:hover{color:#ffe09f}
+
+body .inf-card img.card-art,body.in-match .battle-row .inf-card img.card-art,body .card-inspector img.insp-art{object-fit:cover!important;object-position:var(--art-focus,50% 50%)}
+
+.redraw-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#ffe1a0;font-size:14px}
+.redraw-tools button{position:static;font-size:14px;padding:7px;cursor:pointer}
+.hand-choice .redraw-pick[aria-pressed=true]{background:#356e64;color:white}
+.hand-choice:has([aria-pressed=true]) svg{outline:2px solid #6affca;border-radius:8px}
+
+.hand-heading.opening-header{flex-wrap:wrap;z-index:5;gap:4px}.opening-header .redraw-tools{width:100%;font:13px system-ui}.redraw-tools button{border:1px solid #c9ab73;border-radius:6px;color:#ffe4a8;background:#352644}.redraw-tools button:disabled{opacity:.55}
+
+.duel-zoom *, .card-inspector *{pointer-events:none!important}

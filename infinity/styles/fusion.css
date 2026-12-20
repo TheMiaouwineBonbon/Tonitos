@@ -1,0 +1,24 @@
+dialog.fusion-cinema{position:fixed;inset:0;margin:auto;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;border:none;background:radial-gradient(ellipse,color-mix(in srgb,var(--tone) 22%,#080510),#050410 76%);color:#fff3d4;text-align:center;isolation:isolate}
+.fusion-cinema::backdrop{background:#04040bce}
+.fusion-cinema canvas,.film-art,.film-cast{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fusion-cinema canvas{z-index:2}
+.fusion-cinema .film-art{top:9%;height:69%;opacity:0;object-fit:contain}
+.fusion-cinema .film-cast:not([hidden]){display:flex;justify-content:center;align-items:center;gap:4vw;z-index:3}
+.film-cast figure{margin:0;width:min(42vw,54vh,470px);border:1px solid var(--tone);background:#100c1e;box-shadow:0 10px 24px #000b;border-radius:10px;overflow:hidden}
+.film-cast img{display:block;width:100%;aspect-ratio:1.55;object-fit:contain}
+.film-cast figcaption{font:bold clamp(12px,3vmin,22px) Georgia;padding:9px}
+.fusion-cinema header,.fusion-cinema footer{position:absolute;left:0;right:0;z-index:4;text-shadow:0 2px 6px #000}
+.fusion-cinema header{top:3%;color:var(--tone);font:600 clamp(10px,2.4vmin,18px) Georgia;letter-spacing:.42em}
+.fusion-cinema footer{bottom:max(2%,env(safe-area-inset-bottom));display:grid;gap:.6vmin;opacity:0;background:linear-gradient(transparent,#06040fdf 45%);padding:2vmin 4vw 0}
+.fusion-cinema strong{font:700 clamp(19px,5.2vmin,52px)/1.14 Georgia}
+.fusion-cinema small,.fusion-cinema footer span{color:var(--tone);font:600 clamp(10px,2.7vmin,18px) Georgia;letter-spacing:.16em;text-transform:uppercase;white-space:pre}
+.fusion-cinema button{position:absolute;z-index:6;top:max(5px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));border:1px solid var(--tone);background:#090718db;border-radius:24px;padding:0 14px;min-height:44px;cursor:pointer}
+.fusion-cinema.still :is(footer,.film-art){opacity:1}
+@media(orientation:portrait){.fusion-cinema header{top:13%}.fusion-cinema footer{bottom:15%}.fusion-cinema .film-art{top:16%;height:58%}.film-cast figure{width:44vw}.fusion-cinema small{white-space:normal}}
+.film-preview{margin-top:14px;min-height:44px;width:100%}
+.fusion-cinema::before{content:"";position:absolute;inset:0;background:linear-gradient(#05020cc9,transparent,#040210db),var(--illustration) center/cover;opacity:.23;mask-image:linear-gradient(90deg,black,transparent 42% 58%,black)}
+.fusion-cinema .film-art{width:auto;height:auto;max-width:96%;max-height:69%;aspect-ratio:var(--ratio);margin:auto;inset:9% 0 22%;border:1px solid color-mix(in srgb,var(--tone) 68%,transparent);outline:1px solid #ffdc9459;outline-offset:3px;box-shadow:0 0 30px color-mix(in srgb,var(--tone) 27%,transparent)}
+.fusion-cinema canvas{mask-image:radial-gradient(ellipse,#0001 5%,#0007 33%,#000 65%)}
+@media(orientation:portrait){.fusion-cinema .film-art{inset:17% 0 25%;max-height:58%;max-width:95%}}
+@media(max-height:460px){.fusion-cinema footer{bottom:2.5%}.fusion-cinema .film-art{max-height:65%}}
+@media(max-width:950px){.in-match .altar-midbar>div:first-child:has(.btn-fusion-trigger){position:absolute;left:1%;width:73%;max-width:73%;justify-content:safe center;overflow-x:auto;flex-wrap:nowrap!important}.altar-midbar:has(.btn-fusion-trigger){min-height:34px}.btn-fusion-trigger{flex:none;min-height:32px!important;max-width:100%;line-height:1.12}}

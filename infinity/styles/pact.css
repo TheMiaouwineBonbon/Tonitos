@@ -1,0 +1,30 @@
+.wish-path{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;width:100%;margin-top:10px;padding:14px;text-align:center;border:1px solid #bd8b52;border-radius:16px;background:linear-gradient(115deg,#231731f7,#0b1229f7);color:#ffe09c}
+.wish-path small{color:#e3def1;line-height:1.45}
+.wish-path>small{width:100%;border-top:1px solid #dcb97244;padding-top:8px}
+.wish-gems{display:flex;justify-content:center;gap:11px;margin:12px 0}
+.wish-gems i{width:10px;height:10px;transform:rotate(45deg);border:1px solid #bb9c65;background:#070515}
+.wish-gems .lit{background:#ffdf8a;box-shadow:0 0 10px #ffae46}
+.bond-count{color:#ffdc94;text-align:center}
+#wish-list{max-height:48dvh;overflow:auto;margin:10px 0}
+#wish-list button{display:flex;align-items:center;width:100%;gap:12px;padding:8px}
+#wish-list button:not(.chosen){background:#19162a;border:1px solid #856344;color:white;text-align:left;cursor:pointer}
+#wish-list button:hover{border-color:gold}
+#wish-list img{width:78px;height:46px;object-fit:contain}
+.wish-film{position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse,#572987,#160d33 45%,#050412 80%);color:white}
+.wish-film>*{position:absolute}
+.wish-film button{right:5%;top:6%;z-index:4}
+body:has(.wish-film) :is(#game-chrome,#mobile-tabbar){visibility:hidden}
+body:has(.wish-film) #toast-container{pointer-events:none;opacity:0}
+
+body:has(.wish-film) footer{visibility:hidden}
+.wish-film canvas{width:100%;height:100%;inset:0}
+.wish-film :is(.apparitions,.prize){inset:0 0 10%;display:grid;place-items:center;pointer-events:none}
+.wish-film .apparitions img{position:absolute;height:min(60dvh,57vw,550px);width:min(43dvh,40vw,390px);object-fit:contain;opacity:0;filter:drop-shadow(0 0 10px var(--tone))}
+.wish-film .prize{opacity:0;z-index:5}
+.wish-film .prize img{width:auto;height:auto;max-width:84vw;max-height:56dvh;object-fit:contain;border:3px double #ffe09f;border-radius:12px;box-shadow:0 0 42px var(--tone),0 0 0 6px #100719aa}
+.wish-film .prophecy{bottom:4%;z-index:6;text-align:center;padding:1vh 4%;width:100%;background:linear-gradient(90deg,transparent,#070514dc 32% 68%,transparent);text-shadow:0 2px 6px #000}
+.wish-film .prophecy small{display:block;font:bold clamp(10px,1.8vmin,16px) Arial;text-transform:uppercase;letter-spacing:.18em;color:var(--tone);margin-bottom:5px}
+.wish-film .prophecy strong{font: bold clamp(18px,4vmin,44px)/1.08 Georgia;color:#fff0d1}
+.wish-film button{z-index:9;top:max(env(safe-area-inset-top),12px);min-height:40px}
+@media(orientation:portrait){.wish-film .prophecy{bottom:14%}}
+

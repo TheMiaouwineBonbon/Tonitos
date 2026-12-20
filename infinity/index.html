@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0705">
+  <title>Spellaho : INFINITY — L'Ascension d'Aetheria</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/webp" href="../Images/Logo Jeu/Spellaho-icone-192.webp">
+  <link rel="apple-touch-icon" href="../Images/Logo Jeu/Spellaho-icone-180.png">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/main.css">
+  <link rel="stylesheet" href="./styles/board.css">
+  <link rel="stylesheet" href="./styles/sanctuary.css">
+  <link rel="stylesheet" href="./styles/ultimate.css">
+<link rel="stylesheet" href="./styles/table.css">
+<link rel="stylesheet" href="./styles/celestial.css">
+<link rel="stylesheet" href="./styles/mythic.css">
+<link rel="stylesheet" href="./styles/fusion.css">
+<link rel="stylesheet" href="./styles/evolution.css">
+<link rel="stylesheet" href="./styles/play-hub.css">
+<link rel="stylesheet" href="./styles/library.css">
+<link rel="stylesheet" href="./styles/duel-readability.css">
+<link rel="stylesheet" href="./styles/pact.css">
+<link rel="stylesheet" href="./styles/portals.css">
+<link rel="stylesheet" href="./styles/heritage.css">
+<link rel="stylesheet" href="./styles/arena.css">
+<link rel="stylesheet" href="./styles/realms.css">
+<link rel="stylesheet" href="./styles/conquest.css">
+<link rel="stylesheet" href="./styles/gestures.css">
+</head>
+<body data-energy="neutral" data-screen="portal">
+  <!-- Décor vivant permanent (nuit chaude, nébuleuses or & améthyste, vignette) -->
+  <div class="game-backdrop" aria-hidden="true">
+    <div class="game-sky"></div>
+    <div class="game-nebula game-nebula--one"></div>
+    <div class="game-nebula game-nebula--two"></div>
+    <div class="game-vignette"></div>
+  </div>
+
+  <!-- Couche particules / effets visuels -->
+  <div id="fx-layer" aria-hidden="true">
+    <canvas id="fx-canvas"></canvas>
+  </div>
+
+  <!-- Chrome de jeu flottant -->
+  <header id="game-chrome" class="game-chrome" role="banner">
+    <div class="chrome-left" id="chrome-left"></div>
+    <div class="chrome-center" id="chrome-center"></div>
+    <div class="chrome-right" id="chrome-right"></div>
+  </header>
+
+  <!-- Scène principale -->
+  <main id="app-main" class="app-main" role="main">
+    <div class="loading-portal">
+      <div class="rune-spinner"></div>
+      <p>Ouverture du Portail d'Aetheria…</p>
+    </div>
+  </main>
+
+  <!-- Barre inférieure smartphone (Accueil · Collection · Invocation · Decks · Moi) -->
+  <nav id="mobile-tabbar" class="mobile-tabbar" aria-label="Navigation mobile"></nav>
+
+  <!-- Pied d'écran discret façon jeu vidéo -->
+  <footer id="game-footer" class="game-footer" role="contentinfo">
+    <div class="footer-left">
+      <button id="btn-credits" class="footer-link">Crédits</button>
+      <span class="footer-studio">G I G A M E</span>
+    </div>
+    <div class="footer-right">Spellaho : INFINITY 2.8.2 · Aperçu</div>
+  </footer>
+
+  <!-- Inspecteur de carte agrandi -->
+  <aside id="card-inspector" class="card-inspector hidden" aria-live="polite"></aside>
+
+  <!-- Modale globale -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <!-- Notifications Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./interface/app.mjs"></script>
+</body>
+</html>

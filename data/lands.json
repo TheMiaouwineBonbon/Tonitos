@@ -21,7 +21,7 @@
     "abilityName": "Source blanche",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana blanc.",
     "flavor": "Ses hautes tours gardent les serments lumineux.",
-    "image": "Images/Terrain blanc - Chateau de Bordeciel.jpg",
+    "image": "Images/Terrain blanc - Chateau de Bordeciel.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -51,7 +51,7 @@
     "abilityName": "Source blanche",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana blanc.",
     "flavor": "Même les remparts y semblent fleurir.",
-    "image": "Images/Terrain blanc - chateau Luxurieux.png",
+    "image": "Images/Terrain blanc - chateau Luxurieux.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -81,7 +81,7 @@
     "abilityName": "Source blanche",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana blanc.",
     "flavor": "Un horizon où les cités marchent avec les nuages.",
-    "image": "Images/Terrain blanc - Le monde d'au dessus.jpg",
+    "image": "Images/Terrain blanc - Le monde d'au dessus.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -111,7 +111,7 @@
     "abilityName": "Source blanche",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana blanc.",
     "flavor": "La lumière y tombe comme une eau calme.",
-    "image": "Images/Terrain blanc - Monde céleste azure.jpg",
+    "image": "Images/Terrain blanc - Monde céleste azure.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -145,7 +145,7 @@
     "abilityName": "Source bleue",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana bleu.",
     "flavor": "Ses palais chantent sous la pression des abysses.",
-    "image": "Images/Terrain bleu - Océania Cité sous Marine.jpg",
+    "image": "Images/Terrain bleu - Océania Cité sous Marine.webp",
     "palette": {
       "primary": "#287da8",
       "secondary": "#83d8ff",
@@ -175,7 +175,7 @@
     "abilityName": "Source bleue",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana bleu.",
     "flavor": "Les courants y déplacent encore les souvenirs.",
-    "image": "Images/Terrain bleu - Ruines sous marine.jpg",
+    "image": "Images/Terrain bleu - Ruines sous marine.webp",
     "palette": {
       "primary": "#287da8",
       "secondary": "#83d8ff",
@@ -205,7 +205,7 @@
     "abilityName": "Source bleue",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana bleu.",
     "flavor": "Les reflets y montrent parfois demain.",
-    "image": "Images/Terrain bleu - Lac.png",
+    "image": "Images/Terrain bleu - Lac.webp",
     "palette": {
       "primary": "#287da8",
       "secondary": "#83d8ff",
@@ -235,7 +235,7 @@
     "abilityName": "Source bleue",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana bleu.",
     "flavor": "L'orage y pense avant les mages.",
-    "image": "Images/Terrain bleu -Tempête.PNG",
+    "image": "Images/Terrain bleu -Tempête.webp",
     "palette": {
       "primary": "#287da8",
       "secondary": "#83d8ff",
@@ -265,7 +265,7 @@
     "abilityName": "Source noire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
     "flavor": "Chaque pierre sait un nom que personne ne prononce.",
-    "image": "Images/Terrain noir - Cimetière.jpg",
+    "image": "Images/Terrain noir - Cimetière.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -295,7 +295,7 @@
     "abilityName": "Source noire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
     "flavor": "La surface bouge parfois sans vent.",
-    "image": "Images/Terrain noir - Lac Putride.png",
+    "image": "Images/Terrain noir - Lac Putride.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -325,7 +325,7 @@
     "abilityName": "Source noire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
     "flavor": "Chaque fenêtre attend une invitation.",
-    "image": "Images/Terrain Noir - Dracul Manoire.PNG",
+    "image": "Images/Terrain Noir - Dracul Manoire.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -355,7 +355,7 @@
     "abilityName": "Source noire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
     "flavor": "Les fioles y murmurent plus bas que les morts.",
-    "image": "Images/Terrain Noir - Labo.png",
+    "image": "Images/Terrain Noir - Labo.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -385,7 +385,7 @@
     "abilityName": "Source noire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
     "flavor": "Ici, même la pierre se souvient des batailles.",
-    "image": "Images/Terrain Noir - Royaume de Noxis.PNG",
+    "image": "Images/Terrain Noir - Royaume de Noxis.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -415,7 +415,7 @@
     "abilityName": "Source noire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
     "flavor": "On y troque des secrets contre des ombres.",
-    "image": "Images/Terrain Noir - Village Démoniaque.PNG",
+    "image": "Images/Terrain Noir - Village Démoniaque.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -445,7 +445,7 @@
     "abilityName": "Source rouge",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana rouge.",
     "flavor": "La lave y garde la mémoire des marteaux.",
-    "image": "Images/Terrain rouge - Forge Elfique Volcanique.jpg",
+    "image": "Images/Terrain rouge - Forge Elfique Volcanique.webp",
     "palette": {
       "primary": "#a95d29",
       "secondary": "#e3a55c",
@@ -475,7 +475,7 @@
     "abilityName": "Source rouge",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana rouge.",
     "flavor": "Le ciel y brûle avant même l'aube.",
-    "image": "Images/Terrain rouge - Volcan Infinie.png",
+    "image": "Images/Terrain rouge - Volcan Infinie.webp",
     "palette": {
       "primary": "#a95d29",
       "secondary": "#e3a55c",
@@ -505,7 +505,7 @@
     "abilityName": "Source rouge",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana rouge.",
     "flavor": "L'eau y court avec la mémoire du feu.",
-    "image": "Images/Terrain rouge - Rivière de Toukamon.jpg",
+    "image": "Images/Terrain rouge - Rivière de Toukamon.webp",
     "palette": {
       "primary": "#a95d29",
       "secondary": "#e3a55c",
@@ -535,7 +535,7 @@
     "abilityName": "Source rouge",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana rouge.",
     "flavor": "Chaque cratère y garde une colère neuve.",
-    "image": "Images/Terrain rouge - Volcan.jpg",
+    "image": "Images/Terrain rouge - Volcan.webp",
     "palette": {
       "primary": "#a95d29",
       "secondary": "#e3a55c",
@@ -565,7 +565,7 @@
     "abilityName": "Source verte",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "Les racines y savent retrouver le chemin du monde.",
-    "image": "Images/terrain vert - Paradis d'Uldrid.jpg",
+    "image": "Images/terrain vert - Paradis d'Uldrid.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -595,7 +595,7 @@
     "abilityName": "Source verte",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "L'eau y nourrit les racines les plus anciennes.",
-    "image": "Images/Terrain vert - Rivière de Manhil.jpg",
+    "image": "Images/Terrain vert - Rivière de Manhil.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -625,7 +625,7 @@
     "abilityName": "Source verte",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "Le sentier change pour guider ceux qu'il accepte.",
-    "image": "Images/Terrain vert- Sentier.png",
+    "image": "Images/Terrain vert- Sentier.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -655,7 +655,7 @@
     "abilityName": "Source verte",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "La paix y pousse avec une force têtue.",
-    "image": "Images/Terrain vert - Champ de coquelicots.jpg",
+    "image": "Images/Terrain vert - Champ de coquelicots.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -685,7 +685,7 @@
     "abilityName": "Source verte",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "Le vent y rend les batailles moins pressées.",
-    "image": "Images/Terrain vert - Plaine.jpg",
+    "image": "Images/Terrain vert - Plaine.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -716,7 +716,7 @@
     "abilityName": "Source de spores",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "Les racines s'écartent seulement pour ceux que la ruche reconnaît.",
-    "image": "Images/Entrée de ruche.png",
+    "image": "Images/Entrée de ruche.webp",
     "palette": {
       "primary": "#4d7139",
       "secondary": "#bbd477",
@@ -751,7 +751,7 @@
     "abilityName": "Cœur de la colonie",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "Chaque battement sous la terre annonce une nouvelle éclosion.",
-    "image": "Images/Nid de la ruche.jpg",
+    "image": "Images/Nid de la ruche.webp",
     "palette": {
       "primary": "#405f31",
       "secondary": "#a8cb6e",
@@ -786,7 +786,7 @@
     "abilityName": "Cœur solaire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana rouge.",
     "flavor": "Sous le sable, les forges attendent encore l'ordre de se réveiller.",
-    "image": "Images/Terrain rouge temple antique du désert.jpg",
+    "image": "Images/Terrain rouge temple antique du désert.webp",
     "palette": {
       "primary": "#aa4727",
       "secondary": "#ffad55",
@@ -821,7 +821,7 @@
     "abilityName": "Harmonie ancienne",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "La nature n'a pas détruit la machine. Elle lui a appris à fleurir.",
-    "image": "Images/Terrain vert - temple antique Naturel.jpg",
+    "image": "Images/Terrain vert - temple antique Naturel.webp",
     "palette": {
       "primary": "#4c804f",
       "secondary": "#e1a4c8",
@@ -856,7 +856,7 @@
     "abilityName": "Courant du sanctuaire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana bleu.",
     "flavor": "Sous les eaux d'UMI, Daemon découvre une porte que le monde avait choisi d'oublier.",
-    "image": "Images/Terrain bleu - temple antique caché d'UMI.jpg",
+    "image": "Images/Terrain bleu - temple antique caché d'UMI.webp",
     "palette": {
       "primary": "#235f8d",
       "secondary": "#e18a44",
@@ -891,7 +891,7 @@
     "abilityName": "Lueur boréale",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana blanc.",
     "flavor": "À l'aube, même les pierres gelées se souviennent de la lumière.",
-    "image": "Images/Terrain blanc - temple antique de l'Aube polaire.jpg",
+    "image": "Images/Terrain blanc - temple antique de l'Aube polaire.webp",
     "palette": {
       "primary": "#c7b882",
       "secondary": "#d8efff",
@@ -927,7 +927,7 @@
     "abilityName": "Grande source",
     "abilityText": "Arrive engagée : elle ne produit qu'au tour suivant. Elle rend alors 2 mana blanc.",
     "flavor": "Ses cloches n'ont sonné la retraite qu'une seule fois.",
-    "image": "Images/Terrain Blanc - Capitale de Mythalor.png",
+    "image": "Images/Terrain Blanc - Capitale de Mythalor.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -963,7 +963,7 @@
     "abilityName": "Grande source",
     "abilityText": "Arrive engagée : elle ne produit qu'au tour suivant. Elle rend alors 2 mana bleu.",
     "flavor": "On y respire par habitude, plus par nécessité.",
-    "image": "Images/Terrain Bleu - Capitale Gronnak.png",
+    "image": "Images/Terrain Bleu - Capitale Gronnak.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -999,7 +999,7 @@
     "abilityName": "Grande source",
     "abilityText": "Arrive engagée : elle ne produit qu'au tour suivant. Elle rend alors 2 mana noir.",
     "flavor": "Toute dette y est honorée. Rarement par le débiteur.",
-    "image": "Images/Terrain Noir - Capitale de Madorr.png",
+    "image": "Images/Terrain Noir - Capitale de Madorr.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -1035,7 +1035,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana blanc ou bleu, au choix.",
     "flavor": "Le gel y tient lieu de rempart, et de calendrier.",
-    "image": "Images/Terrain Blanc-Bleu - Ville enneigée.png",
+    "image": "Images/Terrain Blanc-Bleu - Ville enneigée.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1071,7 +1071,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana blanc ou vert, au choix.",
     "flavor": "Deux générations sans bataille : un record, ou un présage.",
-    "image": "Images/Terrain Blanc-Vert - Royaume Paisible.png",
+    "image": "Images/Terrain Blanc-Vert - Royaume Paisible.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1108,7 +1108,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana rouge ou noir, au choix.",
     "flavor": "Ce que le feu épargne, le pacte le réclame.",
-    "image": "Images/Terrain Rouge-Noir - Empire de Bhaal.png",
+    "image": "Images/Terrain Rouge-Noir - Empire de Bhaal.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1144,7 +1144,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana rouge ou noir, au choix.",
     "flavor": "On y descend pour une raison. On y reste pour une autre.",
-    "image": "Images/Terrain Rouge-Noir - Gouffre de Namor.png",
+    "image": "Images/Terrain Rouge-Noir - Gouffre de Namor.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1179,7 +1179,7 @@
     "abilityName": "Source verte",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "Les ponts de corde ne mènent qu'à ceux qui savent déjà.",
-    "image": "Images/Terrain Vert - Village Caché.png",
+    "image": "Images/Terrain Vert - Village Caché.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -1218,7 +1218,7 @@
     "abilityName": "Confluence céleste",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana de la couleur de ton choix.",
     "flavor": "Les cinq magies s'y croisent sans jamais se saluer.",
-    "image": "Images/Terrain Multicolore - Royaume Céleste.png",
+    "image": "Images/Terrain Multicolore - Royaume Céleste.webp",
     "palette": {
       "primary": "#7a4bb5",
       "secondary": "#d8b0ff",
@@ -1251,7 +1251,7 @@
     "abilityName": "Source blanche",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana blanc.",
     "flavor": "On y entre armé, on en ressort apaisé.",
-    "image": "Images/Terrain blanc - Sanctuaire Merveilleux.png",
+    "image": "Images/Terrain blanc - Sanctuaire Merveilleux.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1283,7 +1283,7 @@
     "abilityName": "Grande source",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 2 mana blanc.",
     "flavor": "Ses murs prient plus fort que ses fidèles.",
-    "image": "Images/Terrain blanc - Temple anormal.png",
+    "image": "Images/Terrain blanc - Temple anormal.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1313,7 +1313,7 @@
     "abilityName": "Source bleue",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana bleu.",
     "flavor": "Deux fois par jour, la mer vient la compter.",
-    "image": "Images/Terrain bleu - Île des marées.png",
+    "image": "Images/Terrain bleu - Île des marées.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -1343,7 +1343,7 @@
     "abilityName": "Source bleue",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana bleu.",
     "flavor": "Les navires y accostent par-dessous.",
-    "image": "Images/Terrain bleu - Port de Gronnak.png",
+    "image": "Images/Terrain bleu - Port de Gronnak.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -1373,7 +1373,7 @@
     "abilityName": "Source noire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
     "flavor": "Nul ne sait si elle protège la ville ou l'enferme.",
-    "image": "Images/Terrain Noir - Muraille Noire de Nazeroth.png",
+    "image": "Images/Terrain Noir - Muraille Noire de Nazeroth.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -1405,7 +1405,7 @@
     "abilityName": "Grande source",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 2 mana noir.",
     "flavor": "Ce qui en sort n'est jamais ce qui y est entré.",
-    "image": "Images/Terrain Noir - Portail vers l'autre monde.png",
+    "image": "Images/Terrain Noir - Portail vers l'autre monde.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -1435,7 +1435,7 @@
     "abilityName": "Source rouge",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana rouge.",
     "flavor": "Le désert attaque plus souvent que l'ennemi.",
-    "image": "Images/Terrain rouge - Avant-poste désertique.png",
+    "image": "Images/Terrain rouge - Avant-poste désertique.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1465,7 +1465,7 @@
     "abilityName": "Source verte",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "Les druides jurent qu'il se souvient de la première aube.",
-    "image": "Images/Terrain vert - Premier arbre.png",
+    "image": "Images/Terrain vert - Premier arbre.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -1497,7 +1497,7 @@
     "abilityName": "Grande source",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 2 mana vert.",
     "flavor": "Chaque étage nourrit celui du dessous.",
-    "image": "Images/Terrain vert - Jardin surélevé.png",
+    "image": "Images/Terrain vert - Jardin surélevé.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -1529,7 +1529,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana blanc ou vert, au choix.",
     "flavor": "Deux royaumes, une seule moisson.",
-    "image": "Images/Terrain Blanc-Vert - Champ des deux couronnes.png",
+    "image": "Images/Terrain Blanc-Vert - Champ des deux couronnes.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1561,7 +1561,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana rouge ou noir, au choix.",
     "flavor": "On n'y forge rien qui serve à labourer.",
-    "image": "Images/Terrain Rouge-Noir - Forge du mal.png",
+    "image": "Images/Terrain Rouge-Noir - Forge du mal.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1594,7 +1594,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana bleu ou vert, au choix.",
     "flavor": "La marée y monte jusque dans les branches.",
-    "image": "Images/Terrain Bleu-Vert - Forêt Océanique.png",
+    "image": "Images/Terrain Bleu-Vert - Forêt Océanique.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -1626,7 +1626,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana blanc ou bleu, au choix.",
     "flavor": "Ses prières continuent, plus lentes, sous l'eau.",
-    "image": "Images/Terrain Blanc-Bleu - Temple englouti.png",
+    "image": "Images/Terrain Blanc-Bleu - Temple englouti.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1658,7 +1658,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana rouge ou bleu, au choix.",
     "flavor": "L'océan entier lui tombe dessus. Il brûle encore.",
-    "image": "Images/Terrain Rouge-Bleu - Volcan marin.png",
+    "image": "Images/Terrain Rouge-Bleu - Volcan marin.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1690,7 +1690,7 @@
     "abilityName": "Frontière commune",
     "abilityText": "Arrive engagé : il ne produit qu'au tour suivant. Il rend alors 1 mana blanc ou noir, au choix.",
     "flavor": "La frontière passe au milieu de l'allée. Nul ne la franchit.",
-    "image": "Images/Terrain Blanc-Noir - Cathédrale de l'unité.png",
+    "image": "Images/Terrain Blanc-Noir - Cathédrale de l'unité.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1720,7 +1720,7 @@
     "abilityName": "Source blanche",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana blanc.",
     "flavor": "Sept sièges, sept avis, une seule guerre.",
-    "image": "Images/Terrain blanc - Conseil des Héros.png",
+    "image": "Images/Terrain blanc - Conseil des Héros.webp",
     "palette": {
       "primary": "#c78135",
       "secondary": "#f3d183",
@@ -1750,7 +1750,7 @@
     "abilityName": "Source bleue",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana bleu.",
     "flavor": "La marée s'y assied deux fois par jour.",
-    "image": "Images/Terrain bleu - Trône des Mers.png",
+    "image": "Images/Terrain bleu - Trône des Mers.webp",
     "palette": {
       "primary": "#176b8c",
       "secondary": "#67d3ff",
@@ -1780,7 +1780,7 @@
     "abilityName": "Source noire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
     "flavor": "On y entre en criant. On en sort en silence.",
-    "image": "Images/Terrain noir - Grotte du mal.png",
+    "image": "Images/Terrain noir - Grotte du mal.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",
@@ -1810,7 +1810,7 @@
     "abilityName": "Source rouge",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana rouge.",
     "flavor": "Ulgod s'y mire. Le lac bout depuis.",
-    "image": "Images/Terrain rouge - Lac d'Ulgod.png",
+    "image": "Images/Terrain rouge - Lac d'Ulgod.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1840,7 +1840,7 @@
     "abilityName": "Source verte",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana vert.",
     "flavor": "Rena y a posé le pied une fois. L'herbe s'en souvient.",
-    "image": "Images/Terrain vert - Montagnes Merveilleuses.png",
+    "image": "Images/Terrain vert - Montagnes Merveilleuses.webp",
     "palette": {
       "primary": "#3f8a45",
       "secondary": "#a9d778",
@@ -1870,7 +1870,7 @@
     "abilityName": "Source rouge",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana rouge.",
     "flavor": "Ici, les cloches sonnent chaque fois qu'une âme perd son chemin.",
-    "image": "Images/Carnaval des morts.jpg",
+    "image": "Images/Carnaval des morts.webp",
     "palette": {
       "primary": "#b34120",
       "secondary": "#ffb45a",
@@ -1904,7 +1904,7 @@
     "abilityName": "Source noire",
     "abilityText": "Joue un seul terrain par tour. Ce terrain produit 1 mana noir.",
     "flavor": "Une fenêtre s'allume avant chaque condamnation.",
-    "image": "Images/Tour de Nazar.jpg",
+    "image": "Images/Tour de Nazar.webp",
     "palette": {
       "primary": "#7f1524",
       "secondary": "#d54454",

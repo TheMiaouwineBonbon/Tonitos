@@ -1,0 +1,227 @@
+/* Aetheria — paysage, navigation et zones tactiles */
+:root{--ink:#0c1020;--edge:#bf9b606b;--gold:#ffdf9a;--border-gold:var(--edge);--text-gold:#ffe3a7;--text-muted:#d1c9bf}
+body{grid-template-columns:minmax(0,1fr);background:#090c17}
+.game-backdrop{background:linear-gradient(180deg,#070919a8,#090c19f7 76%),url("../../Images/Terrain Multicolore - Royaume Céleste.webp") center/cover}
+.game-sky,.game-nebula{opacity:.22}
+body[data-screen=portal] .game-backdrop{background:linear-gradient(90deg,#05071344,#09091b66),linear-gradient(#05071888,transparent 45%,#060814dc),url("../../Images/Terrain Noir - Royaume de Noxis.webp") center/cover}
+.game-chrome{background:linear-gradient(#080a16ed,#090b1800);padding-block:12px}
+.panel,.modal-box,.deity-box,.combat-log-box,.tutorial-banner,.sanctuary-stage{background:linear-gradient(145deg,#202039f7,#0e1221fa 75%);border:1px solid var(--edge);box-shadow:0 12px 30px #03030a55}
+.input,.select,select{min-width:0;max-width:100%;background:#0b0f1f;color:#fff4dc;border-color:#706044}
+button,input,select{touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #8ce2ff;outline-offset:2px}
+.home-stage-grid{gap:4vw}
+.home-play-orb,.home-play-orb:hover{width:100%;height:100%;background:url("../../Images/Logo Jeu/Spellaho.webp") center 25%/95% auto no-repeat;box-shadow:none;border:0;filter:drop-shadow(0 5px 12px #020111)}
+.home-play-label{position:absolute;bottom:8%;background:linear-gradient(#ffe8a6,#dfaa51);padding:.26em 1.5em;border:1px solid #fff1bd;outline:1px solid #f4c775a6;outline-offset:4px;border-radius:40px;font-size:clamp(20px,3.4vh,30px);box-shadow:0 6px 24px #000b}
+.home-portal-halo{background:radial-gradient(#5346bf77,transparent 68%)}
+.home-tile{background:linear-gradient(0deg,#080919 3%,#0a0c1df0 22%,#080d2155 72%,#15173111),var(--art) center/cover;border:1px solid #cdad79a6;box-shadow:inset 0 0 0 4px #0e0e1e55,0 8px 26px #05061380;justify-content:flex-end;align-items:flex-start;text-align:left;gap:4px;padding:20px;min-height:clamp(154px,23vh,212px);text-shadow:0 2px 6px #000}
+#tile-sanctuary{--art:url("../../Images/Terrain Blanc-Bleu - Temple englouti.webp")}
+#tile-decks{--art:url("../../Images/Dragon Rouge.webp")}
+#tile-collection{--art:url("../../Images/Terrain blanc - Chateau de Bordeciel.webp")}
+#tile-settings{--art:url("../../Images/Terrain vert - Montagnes Merveilleuses.webp")}
+.home-tile-ico{padding:7px;background:#090e22ce;border:1px solid var(--edge);border-radius:50%;width:35px;height:35px;margin-bottom:auto}
+.home-tile-sub{color:#f4e7d2;line-height:1.25}
+.home-resume-row{gap:10px}
+.home-tiles-col{min-width:0}
+.game-pill,.profile-badge-btn,.icon-circle-btn,.mobile-tabbar{background:#101425ef;border-color:var(--edge)}
+.app-main,.panel,.deckbuilder-layout>*,.portal-grid>*,.duel-shell>*,.chrome-center,.player-tray,.hero-identity,.hero-identity>div,.card-grid,.sanctuary-layout>*{min-width:0}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:14px;align-items:stretch;padding:8px 3px}
+.card-grid .inf-card{width:100%;height:auto;min-width:0;min-height:214px;align-self:stretch}
+.inf-card{background:linear-gradient(155deg,#292845,#0c1020 70%);box-shadow:0 5px 13px #0008;border-width:1px}
+.card-top{background:#090c19bb;padding:5px;flex-shrink:0}
+.card-name{white-space:normal;overflow-wrap:anywhere;line-height:1.18;font-size:.8rem;text-overflow:clip}
+.card-grid .card-top{min-height:43px}
+.card-grid .card-art-wrap{height:auto;aspect-ratio:1.65;flex:none}
+.card-art-wrap{isolation:isolate;background:#060813}
+.card-art-wrap:before{content:"";position:absolute;inset:0;background:var(--picture) center/cover;filter:blur(8px) brightness(.46);z-index:-1}
+.card-art,.card-inspector img.insp-art,.deity-portrait,.hero-avatar,.panel img[style*="object-fit:cover"]{object-fit:contain!important}
+.card-family-dot{display:none}
+.card-grid .card-body{height:auto;flex:1;overflow:visible}
+.card-grid .card-kw-row{flex-wrap:wrap}
+.card-grid .card-text-mini{line-height:1.35;font-size:.76rem}
+.card-grid .card-footer{margin-top:auto;flex-shrink:0}
+.modal-box{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+.modal-box img{max-width:100%;object-fit:contain}
+.modal-box>div[style*="230px"] img{max-height:44dvh}
+.portal-selector{scroll-snap-type:x proximity}
+.portal-item{scroll-snap-align:start}
+@media(max-width:920px){
+.home-portal{--portal-size:clamp(170px,27dvh,252px);--bouton:calc(var(--portal-size)*.49)}
+.home-stage-grid{gap:16px}
+.home-tile{min-height:125px;padding:12px}
+.home-tiles-col{gap:12px}
+.deckbuilder-layout{display:flex;flex-direction:column}
+.deckbuilder-layout>*{width:100%}
+}
+@media(max-width:860px){
+body:not(.in-match){padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.mobile-tabbar{padding-bottom:calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}
+.game-footer{padding:10px 12px;font-size:.72rem}
+.game-chrome,body.in-match .game-chrome{padding:calc(7px + env(safe-area-inset-top)) 10px 7px;gap:6px;flex-wrap:nowrap}
+.chrome-left,.chrome-right{gap:5px}
+.chrome-center .screen-heading{font-size:1rem!important;line-height:1.2;text-align:center}
+.chrome-right .profile-badge-copy,.brand-logo-btn{display:none}
+.chrome-right .profile-badge-btn{min-width:0!important;padding:4px!important}
+.chrome-left .game-pill{min-height:38px;padding:6px 9px}
+.home-tile-ico{width:29px;height:29px;padding:5px}
+.home-tile{min-height:118px}
+.home-resume-row{gap:7px}
+.home-tiles-grid{gap:10px}
+.app-main{padding:6px 12px 12px}
+.card-grid{gap:10px}
+.card-grid .inf-card{min-height:198px}
+.card-grid .card-name{font-size:.77rem}
+.modal-box>div[style*="230px"],.app-main div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:minmax(0,1fr)!important}
+.modal-box{padding:14px;width:96vw}
+.panel .btn,.zone-pill,.mobile-tab-btn{min-height:40px}
+.portal-item{width:100%;min-width:0}
+.portal-selector{display:grid;grid-auto-flow:column;grid-auto-columns:calc(50% - 5px);gap:10px}
+.portal-item *{white-space:normal;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+/* Duel : deux lignes extensibles, main à portée du pouce */
+#deck-switch,.duel-tools{display:none}
+body.in-match{height:100dvh;grid-template-rows:auto minmax(0,1fr)}
+body.in-match .app-main{min-height:0;overflow:auto;padding:3px 10px 6px}
+.duel-shell{min-height:0;flex:1;grid-template-columns:215px minmax(0,1fr) 215px}
+.duel-altar{min-height:0;gap:4px;padding:7px;overflow:auto;justify-content:flex-start}
+.duel-sidebar,.combat-log-box{min-height:0;overflow:auto}
+.hero-bar{padding:4px 9px;gap:5px;background:linear-gradient(100deg,#19172beb,#0b1021f5)}
+.hero-avatar{width:37px;height:37px}
+.hero-metrics{justify-content:flex-end}
+.altar-midbar{padding:4px 9px;gap:5px;border-radius:12px;background:#141427ed}
+.battle-row,.hand-fan{min-width:0;justify-content:safe center;scroll-snap-type:x proximity;overflow:auto;scrollbar-width:thin;align-items:center;gap:7px;padding:7px;scrollbar-color:#b79459 #0d0e18}
+.battle-row{flex:1 0 96px;min-height:96px}
+.hand-fan{height:clamp(124px,20dvh,196px);min-height:0;touch-action:pan-x}
+.player-tray,.hero-bar,.altar-midbar,.tutorial-banner{flex:none}
+.player-tray{gap:2px}
+.duel-altar .inf-card{height:100%;min-width:0;width:auto;aspect-ratio:.77;flex:none;scroll-snap-align:start;max-width:155px;border-radius:8px}
+.duel-altar .card-body{display:none}
+.duel-altar .card-art-wrap{height:auto;min-height:0;flex:1}
+.duel-altar .card-top,.duel-altar .card-footer{padding:2px 3px;gap:2px;flex-shrink:0}
+.duel-altar .card-name{font:600 .71rem/1.1 system-ui;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.duel-altar .card-cost{padding:1px 3px}
+.duel-altar .card-cost img{width:10px;height:10px}
+.duel-altar .inf-card.selected{transform:translateY(-3px)}
+.duel-altar .inf-card.tapped{transform:none;filter:saturate(.4)}
+.duel-altar .card-kind-tag{font-size:.62rem;line-height:1.1;overflow-wrap:anywhere}
+.duel-altar .stat-badge{min-width:18px;height:18px;padding:1px 4px;font-size:.73rem}
+.battle-empty{color:#d4ccbd}
+@media(max-width:1180px){
+.duel-shell{display:flex;flex-direction:column;gap:4px}
+.duel-altar{flex:1}
+.duel-tools{display:flex;gap:6px;justify-content:center;margin-bottom:4px}
+.duel-tools button,#deck-switch{background:#171c32;border:1px solid var(--edge);color:var(--gold);border-radius:10px;padding:6px 16px;font-weight:600}
+.duel-tools button[aria-expanded=true]{background:#604527;color:white}
+.duel-shell:not([data-panel=powers]) .duel-sidebar,.duel-shell:not([data-panel=journal]) .combat-log-box{display:none}
+.duel-sidebar,.combat-log-box{order:-1;flex:none;max-height:34dvh}
+.deity-box{min-width:min(100%,210px)}
+}
+@media(max-width:920px){
+#deck-switch{display:block;margin:10px 0;min-height:44px}
+.deckbuilder-layout[data-draft=false]>aside,.deckbuilder-layout[data-draft=true]>:first-child{display:none}
+}
+@media(max-width:700px),(max-height:580px){
+body.in-match .app-main{padding:0 4px max(3px,env(safe-area-inset-bottom))}
+.duel-altar{padding:3px;gap:3px;border-radius:12px}
+.tutorial-banner{font-size:.8rem;padding:5px 8px;line-height:1.28}
+.hero-bar{padding:4px;gap:4px}
+.hero-avatar{width:28px;height:28px}
+.hero-identity,.hero-metrics,.mana-strip{gap:3px}
+.hero-metrics{max-width:59%}
+.hero-name{font-size:.77rem;line-height:1.12;overflow-wrap:anywhere}
+.hero-sub{font-size:.67rem;line-height:1.12}
+.hp-orb{font-size:.81rem;padding:4px 6px;white-space:nowrap}
+.zone-pill{font-size:.68rem;padding:6px 4px}
+.mana-pip{padding:2px 4px;font-size:.69rem}
+.altar-midbar{padding:3px 5px}
+.altar-midbar>div{gap:4px!important}
+.altar-midbar .btn{font-size:.76rem;min-height:35px;padding:4px 7px}
+.phase-badge{font-size:.76rem}
+.lands-ribbon{min-height:18px;line-height:1.1}
+.hand-fan{height:clamp(114px,18dvh,155px)}
+.battle-row{min-height:91px;flex-basis:91px}
+.duel-altar .card-name{font-size:.68rem}
+}
+@media(max-height:560px) and (orientation:landscape){
+body.in-match .app-main{display:grid;grid-template-columns:minmax(0,1fr) 160px;grid-template-rows:auto 1fr}
+.duel-tools,.tutorial-banner{grid-column:2;flex-wrap:wrap;align-self:start}
+.duel-tools{grid-row:1}
+.tutorial-banner{grid-row:2;margin-top:8px}
+.duel-shell{grid-column:1;grid-row:1/3}
+.duel-altar{display:grid;grid-template-columns:minmax(0,1fr) 112px;grid-template-rows:auto 1fr auto 1fr auto}
+.duel-altar>.hero-bar,.battle-row,.altar-midbar,.player-tray>.hero-bar{grid-column:1}
+.player-tray{display:contents}
+.hand-fan{grid-column:2;grid-row:1/6;flex-direction:column;height:auto;touch-action:pan-y;scroll-snap-type:y proximity}
+.hand-fan .inf-card{width:94px;height:110px}
+.lands-ribbon{grid-column:1;grid-row:6}
+.hero-sub,.hero-avatar{display:none}
+.battle-row{min-height:76px;padding:3px}
+}
+#art-zoom{cursor:zoom-in}
+.art-dialog{padding:0;border:0;background:transparent;overflow:visible}
+.art-dialog::backdrop{background:#030510fa}
+.art-dialog img{display:block;max-width:96vw;max-height:85dvh;object-fit:contain;cursor:zoom-out}
+.art-dialog button{display:block;margin:6px auto}
+body:has(.modal-backdrop:not(.hidden)){overflow:hidden}
+.modal-box:focus{outline:none}
+.compact-portals{display:none}
+.card-back-reveal img{object-fit:contain}
+.sanctuary-stage{background:linear-gradient(#0b0c1edf,#07102744 38%,#0d0f24ec 76%),url("../../Images/Terrain Blanc-Bleu - Temple englouti.webp") center/cover}
+.sanctuary-stage--fire{background-image:linear-gradient(#180a13ef,#180a1366,#180a13ef),url("../../Images/Dragon Rouge.webp")}
+.sanctuary-stage--earth{background-image:linear-gradient(#061212ef,#06121266,#061212ef),url("../../Images/Terrain vert - Montagnes Merveilleuses.webp")}
+.sanctuary-stage--dark,.sanctuary-stage--infinity{background-image:linear-gradient(#100924ee,#10092433,#100924ee),url("../../Images/Terrain Noir - Portail vers l'autre monde.webp")}
+.sanctuary-grimoire{background:radial-gradient(#3c2a6099,#090b1e77 64%,#dfb37666);box-shadow:0 0 42px #99cef444}
+.reveal-slot .inf-card{height:auto;min-height:218px;width:154px}
+.reveal-slot .card-art-wrap{height:92px;flex-shrink:0}
+.reveal-slot .card-body{height:auto}
+.toast-container{pointer-events:none}
+@media(max-width:860px){
+.compact-portals{display:block;width:100%;font-weight:600;color:var(--gold)}
+.portal-selector{display:none}
+.sanctuary-layout{gap:10px}
+.sanctuary-stage{gap:10px}
+.sanctuary-altar-wrap{padding:8px}
+.sanctuary-actions{width:100%}
+.sanctuary-actions button{width:100%;padding:10px 6px}
+.toast-container{bottom:calc(79px + env(safe-area-inset-bottom))}
+#deck-switch{position:sticky;top:3px;z-index:60}
+}
+@media(max-width:470px){
+.hero-sub{font-size:.64rem}
+.hero-metrics{max-width:63%}
+.hero-name{font-family:system-ui}
+.mana-strip{max-width:100%;flex-wrap:wrap}
+.hero-avatar{display:none}
+.duel-altar .zone-pill{padding:5px 3px}
+#btn-concede{font-size:.72rem}
+}
+@media(max-height:745px) and (orientation:portrait){
+body.in-match .game-chrome{padding-block:3px}
+.in-match .game-chrome button{min-height:32px;height:32px}
+.tutorial-banner{font-size:.74rem;line-height:1.16;padding:4px}
+.duel-tools button{font-size:.79rem;padding:4px 12px}
+.hero-sub{display:none}
+.hero-bar{padding:2px 3px}
+.battle-row{min-height:74px;flex-basis:74px;padding:4px}
+.hand-fan{height:106px}
+.altar-midbar{padding:2px;gap:2px}
+.duel-altar .btn{min-height:31px}
+.hero-metrics{max-width:67%}
+.duel-altar .card-cost img{display:none}
+.duel-altar .card-name{font-size:.6rem}
+}
+@media(max-width:359px){
+.in-match .chrome-center{display:none}
+.duel-altar .btn{padding-inline:4px}
+.hero-name{font-size:.69rem}
+.card-grid .card-cost img{display:none}
+}
+@media(max-height:560px) and (orientation:landscape){
+body.in-match .app-main{grid-template-columns:minmax(0,1fr) clamp(114px,20vw,180px)}
+.duel-tools{grid-row:1}
+.tutorial-banner{grid-row:2}
+.duel-altar{grid-template-columns:minmax(0,1fr) 100px}
+.hand-fan{min-height:0}
+.hand-fan .inf-card{width:84px}
+}
+body.high-contrast .panel,body.high-contrast .hero-bar,body.high-contrast .inf-card{background:#040405;color:white;border-color:white}
