@@ -92,7 +92,7 @@ export function normalizeKeyword(kw) {
     .toLowerCase();
 }
 
-import {artPath} from './artwork.mjs';
+import {artPath,newArtFocus} from './artwork.mjs';
 // Dimensions source et position verticale du dessin dans le cadre (%).
 const framing = new Map();
 for (const [largeur, hauteur, anchors] of [
@@ -243,6 +243,10 @@ for (const [largeur, hauteur, anchors] of [
 }
 
 export function cardFraming(card) {
+  if(newArtFocus.has(card.id)){
+    const [largeur,hauteur]=card.id==='fureur-divine'?[1774,887]:[1672,941];
+    return {dimensions:{largeur,hauteur},position:newArtFocus.get(card.id)+'% 50%'};
+  }
   if (card.image?.endsWith('/connor-puissance.webp')) return {position:'50% 0%'};
   if(card.id==="bhaal-terrestre")return {position:"50% 5%"};
   if(card.id==="aldia")return {position:"35% 0%"};
