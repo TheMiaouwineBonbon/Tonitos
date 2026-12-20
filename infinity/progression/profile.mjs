@@ -24,14 +24,14 @@ export const RANK_TIERS = Object.freeze([
 ]);
 
 export const DEFAULT_MISSIONS = Object.freeze([
-  { id: "m_first_win",  category: "Permanente", title: "Premier Triomphe",       desc: "Remporter 1 duel dans n'importe quel mode.", target: 1, rewardXp: 120, rewardSceaux: 3, rewardOr: 150, rewardTitle: "Éveillé d'Aetheria", statKey: "wins" },
-  { id: "m_summon3",    category: "Quotidienne",title: "Appel du Sanctuaire",    desc: "Effectuer 3 invocations dans le Sanctuaire.", target: 3, rewardXp: 140, rewardSceaux: 2, rewardOr: 100, rewardTitle: "Invocateur Primordial", statKey: "summonsTotal" },
-  { id: "m_fusion",     category: "Permanente", title: "Alchimiste des Âmes",    desc: "Découvrir et invoquer 1 Fusion en combat.",  target: 1, rewardXp: 200, rewardSceaux: 3, rewardOr: 200, rewardTitle: "Tisseur de Fusions", statKey: "fusions" },
-  { id: "m_evolution",  category: "Hebdomadaire",title: "Métamorphose Héroïque", desc: "Faire évoluer 2 créatures par hauts faits.", target: 2, rewardXp: 180, rewardSceaux: 2, rewardOr: 180, rewardTitle: "Guide d'Évolution", statKey: "evolutions" },
-  { id: "m_ascension",  category: "Permanente", title: "Voix des Dieux",         desc: "Atteindre le Stade IV d'Ascension Divine.",  target: 1, rewardXp: 250, rewardSceaux: 5, rewardOr: 250, rewardTitle: "Héraut Divin", statKey: "ascensions" },
-  { id: "m_resurrect",  category: "Hebdomadaire",title: "Maître de la Renaissance", desc: "Déclencher 3 résurrections du cimetière.", target: 3, rewardXp: 180, rewardSceaux: 2, rewardOr: 160, rewardTitle: "Nécromant d'Aetheria", statKey: "resurrections" },
-  { id: "m_clutch",     category: "Secrète",    title: "Dernier Souffle",        desc: "Gagner une partie avec 5 PV ou moins.",      target: 1, rewardXp: 300, rewardSceaux: 5, rewardOr: 300, rewardTitle: "Indomptable", statKey: "clutchWins" },
-  { id: "m_expedition", category: "Permanente", title: "Gardien d'Aetheria",     desc: "Terminer une Expédition roguelite.",         target: 1, rewardXp: 350, rewardSceaux: 6, rewardOr: 400, rewardTitle: "Conquérant du Voile", statKey: "expeditionClears" }
+  { id: "m_first_win",  category: "Permanente", title: "Premier Triomphe",       desc: "Remporter 1 duel dans n'importe quel mode.", target: 1, rewardXp: 120, rewardTitle: "Éveillé d'Aetheria", statKey: "wins" },
+  { id: "m_summon3",    category: "Quotidienne",title: "Appel du Sanctuaire",    desc: "Effectuer 3 invocations dans le Sanctuaire.", target: 3, rewardXp: 140, rewardTitle: "Invocateur Primordial", statKey: "summonsTotal" },
+  { id: "m_fusion",     category: "Permanente", title: "Alchimiste des Âmes",    desc: "Découvrir et invoquer 1 Fusion en combat.",  target: 1, rewardXp: 200, rewardTitle: "Tisseur de Fusions", statKey: "fusions" },
+  { id: "m_evolution",  category: "Hebdomadaire",title: "Métamorphose Héroïque", desc: "Faire évoluer 2 créatures par hauts faits.", target: 2, rewardXp: 180, rewardTitle: "Guide d'Évolution", statKey: "evolutions" },
+  { id: "m_ascension",  category: "Permanente", title: "Voix des Dieux",         desc: "Atteindre le Stade IV d'Ascension Divine.",  target: 1, rewardXp: 250, rewardTitle: "Héraut Divin", statKey: "ascensions" },
+  { id: "m_resurrect",  category: "Hebdomadaire",title: "Maître de la Renaissance", desc: "Déclencher 3 résurrections du cimetière.", target: 3, rewardXp: 180, rewardTitle: "Nécromant d'Aetheria", statKey: "resurrections" },
+  { id: "m_clutch",     category: "Secrète",    title: "Dernier Souffle",        desc: "Gagner une partie avec 5 PV ou moins.",      target: 1, rewardXp: 300, rewardTitle: "Indomptable", statKey: "clutchWins" },
+  { id: "m_expedition", category: "Permanente", title: "Gardien d'Aetheria",     desc: "Terminer une Expédition roguelite.",         target: 1, rewardXp: 350, rewardTitle: "Conquérant du Voile", statKey: "expeditionClears" }
 ]);
 
 export function createDefaultProfile(mode = "local", name = "Invocateur") {
@@ -48,20 +48,15 @@ export function createDefaultProfile(mode = "local", name = "Invocateur") {
     mmr: 950,
     resources: {
       or: 500,
-      sceaux: 15,        // Permet dès le lancement une Multi x10 + 5 simples pour découvrir le Sanctuaire !
-      cristaux: 6,       // Permet 2 essais sur le Portail INFINITY
-      poussiere: 300,    // Permet de tester la Forge d'Éther immédiatement
-      fragments: 5       // Permet 1 Invocation Divine découverte
+      cristaux: 6, fragments: 0
     },
-    resourceHistory: [
-      { date: new Date().toISOString(), resourceId: "sceaux", delta: 15, reason: "Dotation de bienvenue d'Aetheria" }
-    ],
+    resourceHistory: [],
     ownedCards: {},      // cardId -> count (exemplaires acquis)
     cardFinishes: {},    // cardId -> ["brillante", "doree", "infinity", ...]
     protectedCards: [],
     summonState: {
       pity: createDefaultPityState(),
-      lastDailyDate: null,
+      wishes: 0,
       processedClaims: {}
     },
     campaignProgress: {
@@ -134,9 +129,9 @@ export function migrateLegacyV1Profile(profile) {
     profile.stats.wins = Math.max(profile.stats.wins, Number(v1.wins || 0));
     profile.stats.losses = Math.max(profile.stats.losses, Number(v1.losses || 0));
     profile.stats.gamesPlayed = Math.max(profile.stats.gamesPlayed, Number(v1.matches || 0));
-    profile.resources.sceaux += 5;
+    profile.resources.cristaux += 5;
     profile.resources.or += 300;
-    recordResourceChange(profile, "sceaux", 5, "Bonus de fidélité — Migration profil Spellaho v1");
+    recordResourceChange(profile, "cristaux", 5, "Bonus de fidélité — Migration profil Spellaho v1");
     profile.migratedFromV1 = true;
     saveProfile(profile);
     return true;
@@ -178,6 +173,17 @@ export function getRankFromMmr(mmr) {
   return { ...tier, mmr: value, label: `${tier.name}${division}` };
 }
 
+function upgradeEconomy(p){
+ const r=p.resources,t=p.summonState;
+ if(r.sceaux||r.poussiere){
+   p.legacyCurrency={sceaux:r.sceaux||0,poussiere:r.poussiere||0};
+   r.or+=(r.sceaux||0)*50+(r.poussiere||0);
+ }
+ delete r.sceaux;delete r.poussiere;
+ t.wishes??=Math.max(0,Math.floor((p.stats.summonsTotal||0)/10)-(t.wishesSpent||0));
+ for(const k in p.ownedCards)if(p.ownedCards[k]>0)p.ownedCards[k]=1;
+ return p;
+}
 let blocked=false;
 function storageWarning(){globalThis.dispatchEvent?.(new Event("spellaho-storage-error"))}
 export function loadProfile() {
@@ -206,7 +212,7 @@ export function loadProfile() {
       settings: { ...base.settings, ...(parsed.settings || {}) }
     };
     migrateLegacyV1Profile(merged);
-    return merged;
+    if(parsed.summonState?.wishes==null)delete merged.summonState.wishes;return upgradeEconomy(merged);
   } catch {
     blocked=true;queueMicrotask(storageWarning);
     return createDefaultProfile("local", "Invocateur");
@@ -272,7 +278,7 @@ export function importProfileJson(jsonText) {
     settings: { ...base.settings, ...(parsed.settings || {}) }
   };
   saveProfile(merged);
-  return merged;
+  if(parsed.summonState?.wishes==null)delete merged.summonState.wishes;return upgradeEconomy(merged);
 }
 
 /**
@@ -281,7 +287,7 @@ export function importProfileJson(jsonText) {
  */
 export function recordMatchOutcome(profile, matchState, playerSide = "player", initOptionsForReplay = null, persist=true) {
   if(matchState.matchId && profile.matchHistory.some(m=>m.matchId===matchState.matchId)){
-    return {xpGain:0,goldGain:0,sealsGain:0,fragmentsGain:0,mmrDelta:0,newlyCompleted:[],duplicate:true};
+    return {xpGain:0,goldGain:0,crystalsGain:0,fragmentsGain:0,mmrDelta:0,newlyCompleted:[],duplicate:true};
   }
   const side = matchState.sides[playerSide];
   const opp = matchState.sides[playerSide === "player" ? "opponent" : "player"];
@@ -310,22 +316,11 @@ export function recordMatchOutcome(profile, matchState, playerSide = "player", i
 
   const pact = won ? pactReward(profile,side) : null;
   const xpGain = (pact?.xp || 0) + (won ? 110 : 45) + Math.min(60, matchState.turn * 6) + (side.stats?.fusions || 0) * 35;
-  const goldGain = won ? 85 : 30;
-  const sealsGain = won ? (pact ? 3 : 1) : 0;
-  const fragmentsGain = won && matchState.mode === "raid" ? 3 : 0;
-
-  profile.xp += xpGain;
-  profile.resources.or += goldGain;
-  recordResourceChange(profile, "or", goldGain, `${won ? "Victoire" : "Participation"} (${matchState.mode})`);
-  if (sealsGain > 0) {
-    profile.resources.sceaux += sealsGain;
-    recordResourceChange(profile, "sceaux", sealsGain, `Victoire en ${matchState.mode}`);
+  const goldGain=100,crystalsGain=1,fragmentsGain=Number(won&&matchState.mode==='online');
+  profile.xp+=xpGain;
+  for(const [id,n] of Object.entries({or:goldGain,cristaux:crystalsGain,fragments:fragmentsGain})){
+    if(n){profile.resources[id]+=n;recordResourceChange(profile,id,n,'Duel · '+matchState.mode)}
   }
-  if (fragmentsGain > 0) {
-    profile.resources.fragments += fragmentsGain;
-    recordResourceChange(profile, "fragments", fragmentsGain, "Triomphe en Raid Divin");
-  }
-
   for (const color of side.colors || []) {
     if (profile.energyXp[color] !== undefined) {
       profile.energyXp[color] += Math.round(xpGain / Math.max(1, side.colors.length));
@@ -351,7 +346,7 @@ export function recordMatchOutcome(profile, matchState, playerSide = "player", i
     turns: matchState.turn,
     xpGain,
     goldGain,
-    sealsGain,
+    crystalsGain,
     mmrDelta
   });
   if (profile.matchHistory.length > 30) profile.matchHistory.pop();
@@ -376,7 +371,7 @@ export function recordMatchOutcome(profile, matchState, playerSide = "player", i
 
   const newlyCompleted = checkAndClaimMissions(profile);
   if(persist)saveProfile(profile);
-  return { pact, xpGain, goldGain, sealsGain, fragmentsGain, mmrDelta, newlyCompleted };
+  return { pact, xpGain, goldGain, crystalsGain, fragmentsGain, mmrDelta, newlyCompleted };
 }
 
 export function checkAndClaimMissions(profile) {
@@ -387,14 +382,6 @@ export function checkAndClaimMissions(profile) {
     if (progress >= m.target) {
       profile.claimedMissions.push(m.id);
       profile.xp += m.rewardXp;
-      if (m.rewardSceaux) {
-        profile.resources.sceaux += m.rewardSceaux;
-        recordResourceChange(profile, "sceaux", m.rewardSceaux, `Mission : ${m.title}`);
-      }
-      if (m.rewardOr) {
-        profile.resources.or += m.rewardOr;
-        recordResourceChange(profile, "or", m.rewardOr, `Mission : ${m.title}`);
-      }
       if (m.rewardTitle && !profile.unlockedTitles.includes(m.rewardTitle)) {
         profile.unlockedTitles.push(m.rewardTitle);
       }

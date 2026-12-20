@@ -111,7 +111,7 @@ export function library(view, cards, prefix) {
     }
     node.append(actions);
     const owned=view.app.profile.ownedCards[card.id]||0;
-    if(!card.isSpecialSummon&&card.kind!=="token"){const badge=document.createElement("small");badge.className="bond-count";badge.textContent=owned?"Possédée · ×"+owned:"À invoquer";node.insertBefore(badge,actions)}
+    if(!card.isSpecialSummon&&card.kind!=="token"){const badge=document.createElement("small");badge.className="bond-count";badge.textContent=owned?"Débloquée":"À invoquer";node.insertBefore(badge,actions)}
     grid.append(node);
     return {node,text:normalize([card.name,card.type,card.family,card.faction,card.rarity,card.abilityText,...(card.keywords||[])].join(" "))};
   });

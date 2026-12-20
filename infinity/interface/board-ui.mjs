@@ -16,7 +16,7 @@ import { COLOR_META, planPayment } from "../engine/mana.mjs";
 import { canUnitAttack, legalAttackTargets } from "../engine/combat.mjs";
 import { cardAcceptsAllyTarget, cardAcceptsEnemyTarget } from "../engine/effects.mjs";
 import { ASCENSION_THRESHOLDS, getDeity } from "../engine/deities.mjs";
-import { EVOLUTION_BRANCHES, canUnitEvolve } from "../engine/evolutions.mjs";
+import { EVOLUTION_BRANCHES, canUnitEvolve, FUSION_RECIPES } from "../engine/evolutions.mjs";
 import { getAetheriaEvent } from "../engine/events.mjs";
 import {
   dispatchAction,
@@ -272,6 +272,7 @@ export class BoardController {
       return;
     }
 
+    if(this.viewerSide==="spectator"){this.app.toast("Duel terminé");return}
     const reward = this.app.recordMatch(this.state, this.viewerSide, this.initOptionsForReplay);
     const won = this.state.winner === this.viewerSide;
     const isDraw = this.state.winner === "draw";
@@ -288,8 +289,8 @@ export class BoardController {
           ${won ? "VICTOIRE" : isDraw ? "ÉGALITÉ" : "DÉFAITE"}
         </h2>
         <p>${escapeHtml(this.state.winReason)}</p>
-        <p style="color:var(--text-gold);font-weight:700;">+${reward.xpGain} XP · +${reward.goldGain} Or${reward.sealsGain ? ` · +${reward.sealsGain} Sceau${reward.sealsGain>1?"x":""}` : ""}${reward.mmrDelta ? ` · ${reward.mmrDelta > 0 ? "+" : ""}${reward.mmrDelta} MMR` : ""}</p>
-        ${reward.pact ? `<p>✦ Pacte de ${escapeHtml(reward.pact.name)} · bonus inclus (+2 sceaux et +${reward.pact.xp} XP)</p>` : ""}
+        <p style="color:var(--text-gold);font-weight:700;">+${reward.xpGain} XP · +${reward.goldGain} Or${reward.crystalsGain?' · +1 Cristal':''}${reward.fragmentsGain?' · +1 Fragment':''}${reward.mmrDelta ? ` · ${reward.mmrDelta > 0 ? "+" : ""}${reward.mmrDelta} MMR` : ""}</p>
+        ${reward.pact ? `<p>✦ Pacte de ${escapeHtml(reward.pact.name)} · bonus inclus (+${reward.pact.xp} XP)</p>` : ""}
         ${missionsHtml}
         <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;">
           ${this.isOnline ? `<button class="btn btn-primary" id="btn-mp-rematch">🔄 Proposer une revanche</button>` : ""}
@@ -491,7 +492,7 @@ export class BoardController {
           ${this.renderDeityCard(me, true, myTurn)}
           ${this.isOnline ? `
             <div class="panel" style="padding:10px;">
-              <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:4px;">Salon autoritaire : <strong>${escapeHtml(this.app.net.code || "")}</strong></div>
+              <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:4px;">Salon : <strong>${escapeHtml(this.app.net.code || "")}</strong></div>
               <div id="mp-sync-badge" class="sync-indicator">${escapeHtml(this.syncStatus.detail || "Synchronisé")}</div>
             </div>
           ` : ""}
@@ -524,6 +525,7 @@ export class BoardController {
               <span class="phase-badge">T${view.turn} · ${myTurn ? "À toi" : isSpectator ? `Spectateur (${view.sides[view.currentTurn].name})` : `Tour de ${opp.name}`}</span>
               ${eventHtml}
               ${this.selectedSpellCard ? `<span class="event-banner" style="border-color:#ee6352;">Choisis une cible pour ${escapeHtml(this.selectedSpellCard.name)}</span>` : ""}
+              ${myTurn?me.board.filter(canUnitEvolve).map(u=>'<button class="btn btn-sm btn-primary evo-now" data-unit="'+escapeHtml(String(u.uid))+'">✦ Évoluer · '+escapeHtml(u.name)+'</button>').join(''):''}
               ${fusionBtns}
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -710,9 +712,14 @@ export class BoardController {
     document.getElementById("btn-puzzle-hint")?.addEventListener("click", () => {
       if (this.puzzleInfo) this.app.toast(`💡 ${this.puzzleInfo.hint}`);
     });
+    main.querySelectorAll('.evo-now').forEach(b=>b.onclick=()=>this.openEvolutionModal(me.board.find(u=>String(u.uid)===b.dataset.unit)));
     document.querySelectorAll(".btn-fusion-trigger").forEach((btn) => {
       btn.addEventListener("pointerdown",()=>warmFusion(btn.dataset.recipe),{once:true});
-      btn.addEventListener("click", () => this.performAction({ type: "FUSE_UNITS", recipeId: btn.dataset.recipe }));
+      btn.addEventListener("click", ()=>{
+        const recipe=FUSION_RECIPES.find(r=>r.id===btn.dataset.recipe);
+        const result=recipe.resultCardId?this.app.catalog.get(recipe.resultCardId):{...recipe.customResult,kind:'creature',imageResolved:recipe.customResult.image};
+        enlargeCard(this.app,result,'Confirmer la fusion',()=>this.performAction({type:'FUSE_UNITS',recipeId:recipe.id}));
+      });
     });
     document.getElementById("btn-concede")?.addEventListener("click", () => {
       if (isSpectator) {

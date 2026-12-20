@@ -1,83 +1,3 @@
-#sanctuary-body{max-width:1160px;margin:auto}
-#sanctuary-body .sanctuary-layout{display:block}
-#sanctuary-body .compact-portals{display:none}
-#sanctuary-body .portal-selector{position:relative;display:flex;flex-direction:row;gap:8px;overflow:auto;scrollbar-width:thin;padding:2px 0 9px;scroll-snap-type:x proximity}
-#sanctuary-body .portal-item{isolation:isolate;position:relative;overflow:hidden;flex:1 0 104px;border-radius:12px;padding:8px;height:90px;display:flex;flex-direction:column;justify-content:end;align-items:start;gap:2px;border:1px solid #806141;scroll-snap-align:center;text-align:left;background:#181227}
-.portal-selector .portal-item img,.portal-selector .portal-item:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2;transition:transform .35s}
-.portal-selector .portal-item:after{content:"";z-index:-1;background:linear-gradient(transparent,#0b0716bc 55%,#090716)}
-.portal-selector .portal-item:hover img{transform:scale(1.09)}
-#sanctuary-body .portal-item.active{border:2px solid #ffdf91;box-shadow:inset 0 0 16px #fbc45466}
-#sanctuary-body .portal-item strong{color:#ffebc1;font:bold 15px Georgia}
-#sanctuary-body .portal-item small{color:#fff;font-size:11px}
-#sanctuary-body .portal-item:first-child small{color:#82ffcb}
-#sanctuary-body .sanctuary-stage{isolation:isolate;padding:16px;gap:10px;background:#100d20}
-#sanctuary-body .sanctuary-stage:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b081be8,#100a2244 28%,#0d0a19f7 67%),var(--scene) center 30%/cover}
-#sanctuary-body .sanctuary-header{text-align:center;text-shadow:0 2px 6px black}
-#sanctuary-body .sanctuary-header p{color:#fff4db!important}
-#sanctuary-body .sanctuary-altar-wrap{padding:9px}
-#grimoire-touch-btn{width:clamp(150px,24dvh,218px);height:auto;aspect-ratio:1;display:grid;place-items:center;padding:0;background:radial-gradient(#350957,#17102dba 58%,#eac898 59%,#250f3e 62%,#65328e88);box-shadow:0 0 32px #c380ff88}
-#grimoire-touch-btn .grimoire-core{position:absolute;inset:16%;width:auto;height:auto;background:radial-gradient(circle at 42% 25%,#fff5bf,#ecb257 56%,#653109);border:3px double #fff4bf;color:#361831;box-shadow:0 0 25px #ffc46888;font:clamp(15px,2.2dvh,21px) Georgia;gap:3px}
-#grimoire-touch-btn .grimoire-core small{font:12px Arial}
-#grimoire-touch-btn .grimoire-crystals{position:absolute;inset:0}
-#grimoire-touch-btn .grimoire-ring{border:2px dotted #ffeab5}
-#sanctuary-body .sanctuary-actions{display:flex;flex-direction:row;width:min(100%,520px);gap:8px}
-#sanctuary-body .sanctuary-actions button{flex:1;width:auto;display:grid;gap:4px;padding:10px 3px;font-size:16px}
-.sanctuary-actions small{font:12px Arial}
-.wish-link{cursor:pointer;background:#20162fdb;border:1px solid #b68b53;border-radius:25px;padding:10px 18px;font:bold 15px Georgia;color:#ffdf91}
-#sanctuary-body .pity-strip{background:#100c20ab;gap:12px;justify-content:center}
-#sanctuary-body .wish-path{margin:0}
-#reveal-grid .reveal-slot{width:min(155px,47%);min-width:0}
-#reveal-grid .reveal-slot :is(.inf-card,.card-back-reveal){width:100%;min-width:0}
-#reveal-grid{gap:10px;margin-bottom:16px}
-@media(prefers-reduced-motion:no-preference){
-#app-main:not(.summon-still) .just-drawn{animation:unseal .42s var(--delay) both}
-#app-main:not(.summon-still) .grimoire-crystals{animation:orbitGems 28s linear infinite}
-#app-main:not(.summon-still) .is-charging .grimoire-core{animation:chargeGem .55s both}
-}
-@keyframes unseal{from{transform:perspective(700px) rotateY(88deg) scale(.8);opacity:0}}
-@keyframes orbitGems{to{transform:rotate(360deg)}}
-@keyframes chargeGem{to{box-shadow:0 0 60px 16px #fff3a8;transform:scale(.88)}}
-@media(max-width:920px){
-.sanctuary-topbar{gap:7px;margin-bottom:7px}
-.sanctuary-topbar>div:last-child{display:grid!important;grid-template-columns:repeat(3,1fr);width:100%}
-.sanctuary-topbar .res-strip{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
-.res-strip .res-chip{flex:none;padding:4px;font-size:11px}
-#sanctuary-body .sanctuary-stage{padding:10px;gap:8px}
-#sanctuary-body .sanctuary-header h2{font-size:20px}
-#sanctuary-body .portal-item{height:74px;flex-basis:99px}
-#sanctuary-body .portal-item strong{font-size:14px}
-#sanctuary-body .pity-strip{font-size:11px;gap:6px}
-}
-@media(max-height:520px) and (orientation:landscape){
-#sanctuary-body .sanctuary-stage{display:grid;grid-template-columns:34% 1fr}
-#sanctuary-body .sanctuary-altar-wrap{grid-column:1;grid-row:1/4}
-#sanctuary-body .sanctuary-stage :is(.pity-strip,.wish-path){grid-column:1/-1}
-#sanctuary-body .sanctuary-stage>*{justify-self:center}
-}
-#sanctuary-body{width:100%;min-width:0}
-@media(max-height:520px) and (orientation:landscape){
-.sanctuary-topbar{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center}
-.sanctuary-topbar>div:last-child{width:auto}
-#sanctuary-body .portal-item{height:56px;padding:5px}
-#sanctuary-body .sanctuary-stage{gap:4px;padding:6px}
-#sanctuary-body .sanctuary-header p{display:none}
-#sanctuary-body .sanctuary-actions button{padding:6px 3px}
-#grimoire-touch-btn{width:126px}
-#sanctuary-body .sanctuary-altar-wrap{padding:5px}
-#sanctuary-body .sanctuary-header h2{font-size:17px}
-}
-
-
-.reward-banner,.reward-filters,.reward-book header{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
-.reward-list img{width:37px;height:29px;object-fit:cover;border:1px solid #deb973;border-radius:6px;margin-right:-11px}
-.reward-list img:last-of-type{margin-right:5px}
-.reward-book{background:#161123;color:#f6ead7;width:min(900px,95vw);max-height:88dvh;overflow:auto;border:1px solid #c79955;border-radius:16px;padding:0 18px 18px;line-height:1.45;overscroll-behavior:contain}
-.reward-book::backdrop{background:#080511dc}
-.reward-book header{justify-content:space-between;position:sticky;top:0;background:#161123;padding:12px 0;color:#ffdd97;font:22px Georgia}
-.reward-book details{background:#302340;padding:12px;border-radius:9px}
-.reward-book summary,.reward-grid button{cursor:pointer}
-.reward-book p{margin:10px 0;font-size:14px}
-.reward-filters{justify-content:start;margin-bottom:8px}
 .reward-filters input[type=search],.reward-filters select{color:white;background:#231b33;border:1px solid #96795c;padding:9px;border-radius:7px;max-width:100%}
 .reward-options{display:grid;gap:8px;margin:12px 0}
 .reward-options .btn{white-space:normal;height:auto;padding:12px}
@@ -89,3 +9,23 @@
 .reward-grid img{width:100%;height:100px;object-fit:cover}
 .reward-grid span{color:var(--tier);font-size:12px}
 .reward-grid small{color:#d7cce3}
+
+.vault{max-width:1160px;margin:auto;color:#f6ead7;line-height:1.45;padding-bottom:50px}
+.vault header,.vault header>div,.vault nav,.vhead,.vault .reward-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vault header,.vhead{justify-content:space-between}
+.vault b,.vault h2,.vault h3{color:#ffdc95}
+.vault nav button,.vportals button{background:#211731;color:#e8dcff;border:1px solid #554664;border-radius:12px;padding:10px;cursor:pointer}
+.vault button[aria-pressed=true],.vault nav button:hover,.vportals button:hover{border-color:#ffce81;color:#ffe4a0;box-shadow:inset 0 0 14px #f4bb4633}
+.vportals{display:flex;gap:10px;margin:14px 0;overflow:auto}
+.vportals button{isolation:isolate;position:relative;overflow:hidden;text-align:left;min-width:134px;flex:1;padding-top:46px;font:16px Georgia}
+.vportals img,.vportals button:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;z-index:-2}
+.vportals button:after{content:'';background:linear-gradient(transparent,#120a1cf5 84%);z-index:-1}
+.vportals span{display:block;color:#ffdf91;font:600 12px system-ui}
+.vhero{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding:clamp(16px,3vw,40px);background-size:cover;background-position:center 32%;border-radius:16px;border:1px solid #85643d;text-shadow:0 2px 6px black}
+.vhero h2{font:clamp(26px,3vw,42px) Georgia;margin:6px 0}
+.vbuy{display:grid;gap:10px;text-align:center}
+.vbuy button{display:grid;gap:4px;height:auto;padding:12px;white-space:normal}
+.vbuy button:disabled{opacity:.76;background:#271d32;color:#eadac5}
+.vault .reward-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+.vault .reward-filters{margin-bottom:10px}
+@media(prefers-reduced-motion:no-preference){.vresults button{animation:unseal .38s ease-out}@keyframes unseal{from{opacity:0;transform:translateY(12px) rotateY(55deg)}}}

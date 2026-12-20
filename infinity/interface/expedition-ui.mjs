@@ -81,6 +81,7 @@ export class ExpeditionView {
   }
 
   handleCombatOutcome(endState, node) {
+    this.app.recordMatch(endState,'player');
     document.body.classList.remove("in-match");
     const won = endState.winner === "player";
     if (!won) {

@@ -38,6 +38,6 @@ export function redeem(p,id,now){
   const h=p.heritage??={};h.claimed??={};
   if(h.claimed[id])return 0;
   h.claimed[id]=true;
-  p.resources.sceaux+=g.seals;
+  p.resources.cristaux+=g.seals;
   return g.seals;
 }

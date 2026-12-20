@@ -104,7 +104,7 @@ export function book(p){
 }
 export function balance(p){
  const q=book(p);
- return q.keys+Math.floor(p.stats.summonsTotal/5)-q.spent;
+ return p.resources.or;
 }
 export function milestones(p,c){
  const q=book(p);
@@ -115,7 +115,7 @@ export function collect(p,c,id){
  const item=milestones(p,c).find(x=>x.id===id);
  if(!item||item.paid||item.n<item.max)return false;
  const q=book(p);
- q.claimed[id]=true;q.keys+=item.max===60?3:2;
+ q.claimed[id]=true;p.resources.or+=item.max===60?3:2;
  return true;
 }
 export function encounter(p,c,id,i,god,seed=Date.now()){
@@ -143,27 +143,7 @@ export function complete(p,m){
  if(first)q.wins[id]=step+1;
  if(mission)q.missions[god]=true;
  const keys=(first?[2,3,6][i]:0)+(mission?3:0),seals=first?[3,5,10][i]:0,xp=first?[60,100,180][i]:0;
- q.keys+=keys;p.xp+=xp;p.resources.sceaux+=seals;
- if(seals)recordResourceChange(p,'sceaux',seals,paths[id][4]);
+ p.xp+=xp;p.resources.or+=keys+seals;
+ if(keys+seals)recordResourceChange(p,'or',keys+seals,paths[id][4]);
  return {first,mission,keys,seals,xp};
-}
-export function portals(p){
- const best=Math.max(0,...Object.values(book(p).wins));
- return ['deck','family','card'].slice(0,best);
-}
-export function targets(p,c,type,value){
- const pool=getEligiblePool(c,getPortal('classique')).filter(x=>(p.ownedCards[x.id]||0)<keepLimit(x));
- if(type==='card')return pool.filter(x=>x.id===value);
- if(type==='family')return pool.filter(x=>x.family===value);
- const d=decks.find(x=>x.id===value);
- return d?pool.filter(x=>Object.values(d.list).flat().some(e=>e.id===x.id&&e.copies>(p.ownedCards[x.id]||0))):[];
-}
-export function invoke(p,c,type,value,random=Math.random){
- if(!portals(p).includes(type))return null;
- const cost=type==='card'?4:1,list=targets(p,c,type,value);
- if(!list.length||balance(p)<cost)return null;
- const x=list[Math.floor(random()*list.length)];
- book(p).spent+=cost;
- p.ownedCards[x.id]=(p.ownedCards[x.id]||0)+1;
- return x;
 }

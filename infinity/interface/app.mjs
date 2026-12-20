@@ -9,6 +9,7 @@ import { OFFICIAL_DECKS } from "../engine/decks.mjs";
 import { createMatch } from "../engine/match.mjs";
 import { createDailyChallenge, createTutorialMatch } from "../engine/puzzles.mjs";
 import { AI_PERSONALITIES } from "../ai/personalities.mjs";
+import {Friends} from '../network/friends.mjs';
 import { InfinityNetworkClient } from "../network/client.mjs";
 import {
   getLevelFromXp,
@@ -60,7 +61,7 @@ class InfinityApp {
     this.profile = loadProfile();
     refreshStarter(this.profile);
     this.screen = "portal";
-    this.net = new InfinityNetworkClient("");
+    this.net = location.hostname.endsWith(".github.io") || location.search.includes("direct=1") ? new Friends(this) : new InfinityNetworkClient("");
     this.board = new BoardController(this);
     this.deckbuilder = new DeckbuilderView(this);
     this.codex = new CodexView(this);
@@ -80,7 +81,7 @@ class InfinityApp {
     this.net.onUpdate = (room) => {
       if (room?.match) {
         if (!this.board.isOnline || this.board.state?.matchId !== room.match.matchId) {
-          this.enterMatchChrome();
+          this.closeModal();this.enterMatchChrome();
           this.board.startOnlineMatch(room, this.net.side);
         } else {
           this.board.updateOnlineRoom(room);
@@ -222,9 +223,9 @@ class InfinityApp {
       `;
       center.innerHTML = "";
       right.innerHTML = `
-        <button class="game-pill" id="chrome-seals-pill" title="Sceaux d'Invocation — Ouvrir le Sanctuaire" style="padding:7px 13px;font-size:0.84rem;">
+        <button class="game-pill" id="chrome-seals-pill" title="Ouvrir les invocations" style="padding:7px 13px;font-size:0.84rem;">
           <span class="res-dot" style="background:#6fc8ff;"></span>
-          <span>${this.profile.resources?.sceaux ?? 0} Sceaux</span>
+          <span>${this.profile.resources.cristaux} Cristaux</span>
         </button>
         <button class="profile-badge-btn" id="chrome-profile-btn">
           <img class="profile-badge-emblem" src="${escapeHtml(rank.icon)}" alt="${escapeHtml(rank.label)}">

@@ -11,20 +11,20 @@ export function starterFloor(profile,id){
 }
 export function refreshStarter(profile){
  const deck=OFFICIAL_DECKS.find(d=>d.id===profile.starterId);
- if(deck)for(const [id,n] of counts(deck))profile.ownedCards[id]=Math.max(n,profile.ownedCards[id]||0);
+ if(deck)for(const [id,n] of counts(deck))profile.ownedCards[id]=1;
 }
 export function chooseStarter(profile,id){
  const deck=OFFICIAL_DECKS.find(d=>d.id===id);
  if(!deck||profile.starterId)return false;
  const owned={...profile.ownedCards};
- for(const [card,n] of counts(deck))owned[card]=Math.max(owned[card]||0,n);
+ for(const [card,n] of counts(deck))owned[card]=1;
  profile.ownedCards=owned;
  profile.starterId=id;
  return true;
 }
 export function missing(p,d){
  let n=0;
- for(const [id,count] of counts(d))n+=Math.max(0,count-(p.ownedCards[id]||0));
+ for(const [id,count] of counts(d))n+=(p.ownedCards[id]?0:count);
  return n;
 }
 export function playable(app,d){

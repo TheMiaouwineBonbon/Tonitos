@@ -39,7 +39,7 @@ export class CampaignView {
 
       <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:14px;">
         <strong>Adversaire :</strong> ${escapeHtml(chapter.enemyName)} (${chapter.enemyLife} PV) ·
-        <strong>Récompenses 1re victoire :</strong> ${chapter.rewards.or} Or, ${chapter.rewards.sceaux} Sceaux${chapter.rewards.fragments ? `, ${chapter.rewards.fragments} Fragments Divins` : ""}
+        <strong>Récompenses 1re victoire :</strong> ${chapter.rewards.or} Or, ${chapter.rewards.cristaux} Cristaux${chapter.rewards.fragments ? `, ${chapter.rewards.fragments} Fragments Divins` : ""}
       </div>
 
       <div style="display:flex;gap:10px;justify-content:flex-end;">
@@ -57,6 +57,7 @@ export class CampaignView {
         viewerSide: "player",
         aiConfig: { side: "opponent", difficultyId: chapter.difficulty, personalityId: chapter.personality },
         onMatchFinished: (endState) => {
+          this.app.recordMatch(endState,'player');
           document.body.classList.remove("in-match");
           if (endState.winner === "player") {
             const rewardInfo = grantCampaignRewards(this.app.profile, chapter);
@@ -66,7 +67,7 @@ export class CampaignView {
               <div style="text-align:center;">
                 <h2 style="font-family:var(--font-display);color:var(--text-gold);margin-top:0;">Chapitre ${chapter.number} Accompli !</h2>
                 <p style="font-style:italic;color:var(--text-main);">« ${escapeHtml(chapter.outro)} »</p>
-                ${rewardInfo.firstClear ? `<p style="color:var(--accent-green);font-weight:700;">+${chapter.rewards.or} Or · +${chapter.rewards.sceaux} Sceaux · +${chapter.rewards.cristaux} Cristaux${chapter.rewards.fragments ? ` · +${chapter.rewards.fragments} Fragments Divins` : ""}</p>` : ""}
+                ${rewardInfo.firstClear ? `<p style="color:var(--accent-green);font-weight:700;">+${chapter.rewards.or} Or · +${chapter.rewards.cristaux} Cristaux${chapter.rewards.fragments ? ` · +${chapter.rewards.fragments} Fragments Divins` : ""}</p>` : ""}
                 <button class="btn btn-primary" id="camp-done-ok" style="margin-top:12px;">Continuer la Campagne</button>
               </div>
             `);
@@ -92,7 +93,7 @@ export class CampaignView {
 
     main.innerHTML = `
       <div class="section-header">
-        <p style="margin:0;color:var(--text-muted);">Traverse les six royaumes d'Aetheria, affronte ses champions et débloque Sceaux &amp; Fragments Divins (${done.size}/${CAMPAIGN_CHAPTERS.length} chapitres).</p>
+        <p style="margin:0;color:var(--text-muted);">Traverse les six royaumes d'Aetheria, affronte ses champions et débloque Or et Cristaux (${done.size}/${CAMPAIGN_CHAPTERS.length} chapitres).</p>
         <div style="display:flex;align-items:center;gap:8px;">
           <label style="font-size:0.82rem;color:var(--text-muted);">Deck :</label>
           <select class="select" id="camp-deck-sel">
@@ -115,7 +116,7 @@ export class CampaignView {
                 </div>
               </div>
               <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Adversaire : <strong>${escapeHtml(ch.enemyName)}</strong> (${ch.enemyLife} PV)</p>
-              <div style="font-size:0.78rem;color:var(--text-gold);">Récompenses : ${ch.rewards.or} Or · ${ch.rewards.sceaux} Sceaux${ch.rewards.fragments ? ` · ${ch.rewards.fragments} Fragments` : ""}</div>
+              <div style="font-size:0.78rem;color:var(--text-gold);">Récompenses : ${ch.rewards.or} Or · ${ch.rewards.cristaux} Cristaux${ch.rewards.fragments ? ` · ${ch.rewards.fragments} Fragments` : ""}</div>
               <button class="btn ${isDone ? "" : "btn-primary"} btn-sm camp-open-btn" data-ch="${ch.id}" ${unlocked ? "" : "disabled"} style="margin-top:auto;">
                 ${isDone ? "Rejouer le chapitre" : unlocked ? "Ouvrir le chapitre" : "Termine le chapitre précédent"}
               </button>

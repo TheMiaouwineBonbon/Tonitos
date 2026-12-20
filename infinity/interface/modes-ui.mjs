@@ -85,7 +85,7 @@ export function renderPortalScreen(app) {
           <button class="home-tile" id="tile-sanctuary">
             ${icon("spark", "ui-ico home-tile-ico")}
             <span class="home-tile-title">Sanctuaire</span>
-            <span class="home-tile-sub">${app.profile.summonState?.lastDailyDate !== new Date().toISOString().slice(0, 10) ? "Invocation gratuite prête · Forge" : `${app.profile.resources?.sceaux ?? 0} Sceaux · Invocations & Forge`}</span>
+            <span class="home-tile-sub">5 portails · ${app.profile.summonState.wishes||0} vœux</span>
           </button>
 
           <button class="home-tile" id="tile-decks">
@@ -278,9 +278,9 @@ export async function renderMultiplayerScreen(app) {
 
   main.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
-      <p style="margin:0;color:var(--text-muted);">Serveur arbitre autoritaire · Brouillard de Guerre strict · Codes d'invitation uniques &amp; spectateurs.</p>
+      <p style="margin:0;color:var(--text-muted);">${app.net.direct?"Entre amis · Partage le lien ou le code. L’hôte doit garder cet onglet ouvert. Une connexion directe peut révéler ton adresse IP à ton ami.":"Serveur local · Codes d’invitation et spectateurs"}</p>
       <span class="sync-indicator ${serverOk ? "" : "reconnecting"}">
-        ${serverOk ? "Serveur INFINITY en ligne" : "Serveur local non détecté (node infinity/server.mjs)"}
+        ${serverOk ? (app.net.direct?"Connexion directe":"Serveur INFINITY en ligne") : "Serveur local non détecté (node infinity/server.mjs)"}
       </span>
     </div>
 
@@ -303,7 +303,7 @@ export async function renderMultiplayerScreen(app) {
           </select>
           <label style="font-size:0.84rem;color:var(--text-muted);"><input type="checkbox" id="mp-spec-chk" checked> Autoriser les spectateurs</label>
           <label style="font-size:0.84rem;color:var(--text-muted);"><input type="checkbox" id="mp-evt-chk"> Activer les Événements d'Aetheria</label>
-          <button class="btn btn-primary" id="mp-create-btn" ${serverOk ? "" : "disabled"}>Générer un Salon Sécurisé</button>
+          <button class="btn btn-primary" id="mp-create-btn" ${serverOk ? "" : "disabled"}>Créer un salon</button>
         </div>
         <div id="mp-waiting-box" style="margin-top:14px;"></div>
       </section>
@@ -385,6 +385,7 @@ export async function renderMultiplayerScreen(app) {
         deityId: document.getElementById("mp-join-deity").value,
         role
       });
+      if(app.net.direct)return;
       if (data.room?.match) {
         app.board.startOnlineMatch(data.room, data.side);
       } else {

@@ -11,7 +11,7 @@ export function chronicle(view,body){
   const owned=pool.filter(c=>p.ownedCards[c.id]>0).length;
   body.innerHTML=`<section class="legacy"><div class="legacy-head"><h2>Héritage</h2>Collection · ${owned} / ${pool.length} cartes hors jetons et invocations spéciales</div>
   <h3>Quêtes et constellations</h3>
-  <div class="quests">${goals(p).map(g=>`<article><strong>${g.title}</strong><progress value="${g.value}" max="${g.cap}"></progress><div>${Math.min(g.value,g.cap)} / ${g.cap} <button class="btn btn-sm" data-claim="${g.id}" ${g.value<g.cap||h.claimed?.[g.id]?'disabled':''}>${h.claimed?.[g.id]?'Obtenu':'+'+g.seals+' sceau'+(g.seals>1?'x':'')}</button></div></article>`).join("")}</div>
+  <div class="quests">${goals(p).map(g=>`<article><strong>${g.title}</strong><progress value="${g.value}" max="${g.cap}"></progress><div>${Math.min(g.value,g.cap)} / ${g.cap} <button class="btn btn-sm" data-claim="${g.id}" ${g.value<g.cap||h.claimed?.[g.id]?'disabled':''}>${h.claimed?.[g.id]?'Obtenu':'+'+g.seals+(g.seals>1?' cristaux':' cristal')}</button></div></article>`).join("")}</div>
   <h3>Maîtrise des cartes</h3>
   <p>Un point par utilisation en duel terminé depuis cette mise à jour. Cadre doré dès cinq utilisations.</p>
   <div class="deck-strip" id="masters"></div>
@@ -19,7 +19,7 @@ export function chronicle(view,body){
   <div class="deck-strip" id="miracles"></div></section>`;
   for(const btn of body.querySelectorAll('[data-claim]'))btn.onclick=()=>{
     const candidate=structuredClone(p);const n=redeem(candidate,btn.dataset.claim);
-    if(n){recordResourceChange(candidate,'sceaux',n,'Héritage');if(!app.commitRewards(candidate))return;view.render();app.toast('Récompense reçue · +'+n)}
+    if(n){recordResourceChange(candidate,'cristaux',n,'Héritage');if(!app.commitRewards(candidate))return;view.render();app.toast('Récompense reçue · +'+n)}
   };
   function tile(id,c,label,fn){
     const button=document.createElement('button');

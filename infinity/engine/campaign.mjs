@@ -29,7 +29,7 @@ export const CAMPAIGN_CHAPTERS = Object.freeze([
       { speaker: "Marinéhote d'Elturel", text: "Avant de traverser les royaumes d'Aetheria, prouve que tu maîtrises l'harmonie de la Lumière et de la Nature." }
     ],
     outro: "Le sceau de Bordeciel s'illumine. Aldia reconnaît ta valeur et t'ouvre la route vers la Canopée.",
-    rewards: { or: 150, sceaux: 2, cristaux: 1, fragments: 0 }
+    rewards: { or: 150, cristaux: 1 }
   },
   {
     id: "ch2-ruche",
@@ -49,8 +49,8 @@ export const CAMPAIGN_CHAPTERS = Object.freeze([
       { speaker: "Héro de Rena", text: "La Ruche s'agite depuis que les énergies d'Aetheria se sont réveillées. Les larves déferlent hors des racines." },
       { speaker: "Reine Parasite", text: "Seul celui qui résiste à l'essaim mérite d'entendre la voix de Rena." }
     ],
-    outro: "L'essaim s'incline. La sève primordiale te confie de nouveaux Sceaux d'Invocation.",
-    rewards: { or: 200, sceaux: 3, cristaux: 1, fragments: 1 }
+    outro: "L'essaim s'incline. La sève primordiale te confie de nouveaux Cristaux.",
+    rewards: { or: 200, cristaux: 1 }
   },
   {
     id: "ch3-anciens",
@@ -71,7 +71,7 @@ export const CAMPAIGN_CHAPTERS = Object.freeze([
       { speaker: "Daemon", text: "Affronte le Réseau Antique et vois si ta stratégie tient face à l'immortalité." }
     ],
     outro: "Les automates antiques abaissent leurs boucliers. Daemon t'enseigne le secret des évolutions.",
-    rewards: { or: 240, sceaux: 3, cristaux: 2, fragments: 1 }
+    rewards: { or: 240, cristaux: 2 }
   },
   {
     id: "ch4-abysses",
@@ -92,7 +92,7 @@ export const CAMPAIGN_CHAPTERS = Object.freeze([
       { speaker: "Umi", text: "Ton élan se figera dans les abysses si tu ne sais pas lire le rythme des marées." }
     ],
     outro: "Les flots se calment. Les Archives de l'Éternité résonnent désormais dans ton Sanctuaire.",
-    rewards: { or: 280, sceaux: 4, cristaux: 2, fragments: 2 }
+    rewards: { or: 280, cristaux: 2 }
   },
   {
     id: "ch5-ulgod",
@@ -113,7 +113,7 @@ export const CAMPAIGN_CHAPTERS = Object.freeze([
       { speaker: "Ulgod", text: "Montre-moi ta fureur ou retourne en cendres !" }
     ],
     outro: "Même le brasier d'Ulgod s'écarte devant ta maîtrise. Un seul sanctuaire demeure dans l'ombre.",
-    rewards: { or: 350, sceaux: 5, cristaux: 3, fragments: 2 }
+    rewards: { or: 350, cristaux: 3 }
   },
   {
     id: "ch6-ascension",
@@ -134,7 +134,7 @@ export const CAMPAIGN_CHAPTERS = Object.freeze([
       { speaker: "Bhaal", text: "Seul un véritable Architecte de l'Infini peut briser le cycle de la mort !" }
     ],
     outro: "Les cinq énergies d'Aetheria s'unissent en harmonie ! Tu es couronné Champion de l'Ascension d'Aetheria.",
-    rewards: { or: 500, sceaux: 8, cristaux: 5, fragments: 5 }
+    rewards: { or: 500, cristaux: 5 }
   }
 ]);
 

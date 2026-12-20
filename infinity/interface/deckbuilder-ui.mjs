@@ -68,7 +68,7 @@ export class DeckbuilderView {
     const card = this.app.catalog.get(cardId);
     if (!card || card.kind === "token" || card.isSpecialSummon) return;
     const existing = this.draft.entries.find((e) => e.id === cardId);
-    if((existing?.copies||0)>=(this.app.profile.ownedCards[cardId]||0))return this.app.toast("Invoque un exemplaire supplémentaire au Sanctuaire.");
+    if(!this.app.profile.ownedCards[cardId])return this.app.toast("Débloque cette carte au Sanctuaire.");
     const limit = copyLimit(card);
     if (existing) {
       if (existing.copies >= limit) {
@@ -188,7 +188,7 @@ export class DeckbuilderView {
 
     main.innerHTML = `
       <div class="section-header">
-        <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">Forge tes decks de 40 à 60 cartes, analyse ta courbe de mana ou laisse l'assistant bâtir autour d'une carte phare.</p>
+        <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">Crée tes decks de 40 à 60 cartes, analyse ta courbe de mana ou laisse l'assistant bâtir autour d'une carte phare.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <select class="select" id="db-load-preset">
             <option value="">Charger un deck / modèle…</option>

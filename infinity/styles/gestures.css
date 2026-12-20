@@ -49,3 +49,4 @@ body .inf-card img.card-art,body.in-match .battle-row .inf-card img.card-art,bod
 .hand-heading.opening-header{flex-wrap:wrap;z-index:5;gap:4px}.opening-header .redraw-tools{width:100%;font:13px system-ui}.redraw-tools button{border:1px solid #c9ab73;border-radius:6px;color:#ffe4a8;background:#352644}.redraw-tools button:disabled{opacity:.55}
 
 .duel-zoom *, .card-inspector *{pointer-events:none!important}
+.altar-midbar>div:first-child:has(.evo-now,.btn-fusion-trigger){overflow-x:auto;justify-content:flex-start;flex-wrap:nowrap!important}.altar-midbar button{flex:none}
