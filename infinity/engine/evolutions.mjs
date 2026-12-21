@@ -184,6 +184,14 @@ export const FUSION_RECIPES = Object.freeze([
   }
 ]);
 
+export function fusionGroups(recipe) {
+  return recipe.ingredientsByGroup ?? recipe.ingredients.map(id=>[id]);
+}
+
+export function recipesFor(id) {
+  return FUSION_RECIPES.filter(recipe=>fusionGroups(recipe).some(group=>group.includes(id)));
+}
+
 export function canUnitEvolve(unit) {
   if (!unit || unit.id === "roi-sorcier-connor" || unit.life <= 0 || unit.evolved) return false;
   if (unit.isToken && !/daemon/i.test(unit.id)) return false;

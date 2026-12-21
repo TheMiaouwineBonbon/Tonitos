@@ -129,8 +129,9 @@ export function arrangeTable(main, game, me, opp) {
     if(name.length>18)heading.classList.add('long-name');
     const tag=node.querySelector('.card-kind-tag');
     if(tag && state)tag.textContent=state;
-    node.title=[name,state,'Cliquer pour agrandir'].filter(Boolean).join(' · ');
-    node.setAttribute('aria-label',[name,state,...Array.from(node.querySelectorAll('.stat-badge'),n=>n.textContent)].join(' '));
+    const fusion=node.querySelector('.fusion-sign')?.title;
+    node.title=[name,state,fusion,'Cliquer pour agrandir'].filter(Boolean).join(' · ');
+    node.setAttribute('aria-label',[name,state,fusion,...Array.from(node.querySelectorAll('.stat-badge'),n=>n.textContent)].join(' '));
 
   }
   hidden.setAttribute('aria-label',opp.handCount+' cartes adverses');

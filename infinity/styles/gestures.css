@@ -50,3 +50,10 @@ body .inf-card img.card-art,body.in-match .battle-row .inf-card img.card-art,bod
 
 .duel-zoom *, .card-inspector *{pointer-events:none!important}
 .altar-midbar>div:first-child:has(.evo-now,.btn-fusion-trigger){overflow-x:auto;justify-content:flex-start;flex-wrap:nowrap!important}.altar-midbar button{flex:none}
+
+.inf-card .fusion-sign{position:absolute;z-index:6;left:3%;top:45%;display:flex;align-items:center;gap:3px;padding:2px 5px;border:1px solid #edcd82;border-radius:12px;background:#1a1037ed;color:#fff4cb;font:bold 10px Georgia;pointer-events:none}
+.fusion-sign::before{content:"";width:15px;height:15px;background:url(../art292/fusion.webp) center/contain no-repeat}
+.inf-card .fusion-ready{background:#074336;color:#fff;border-color:#94ffcc;box-shadow:0 0 8px #48ffc1}
+.card-loupe .fusion-info{position:absolute;z-index:3;top:21%;width:86%;max-height:53%;overflow:auto;background:#150f27fa;color:#fff5da;border:1px solid #dfbe75;border-radius:10px;padding:14px;font:15px/1.35 Georgia}
+.fusion-info strong{color:#ffdc95}
+.fusion-info p{margin:4px 0 10px}

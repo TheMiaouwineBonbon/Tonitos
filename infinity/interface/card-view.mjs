@@ -2,6 +2,7 @@
 // Spellaho : INFINITY — Rendu des Cartes Authentiques & Inspecteur Agrandi
 // ============================================================================
 
+import {recipesFor, fusionGroups} from '../engine/evolutions.mjs';
 import {artwork} from '../engine/artwork.mjs';
 import {decorate} from './atmosphere.mjs';
 import { COLOR_META, describeLandProduction, describeManaCost } from "../engine/mana.mjs";
@@ -77,6 +78,15 @@ export function renderCardElement(card, opts = {}) {
     <div class="card-footer">${footerHtml}</div>
   `;
 
+  const recipes=recipesFor(card.id);
+  if(recipes.length){
+    const ready=opts.readyFusions?.length;
+    const mark=document.createElement('span');
+    mark.className='fusion-sign'+(ready?' fusion-ready':'');
+    mark.textContent=ready?'Prête':'Fusion';
+    mark.title=(ready?'Fusion prête · ':'Fusion · ')+(ready?opts.readyFusions:recipes.map(r=>r.name)).join(' / ');
+    el.append(mark);
+  }
   const picture = el.querySelector(".card-art");
   picture.addEventListener("load", () => el.style.setProperty("--picture", "url(" + JSON.stringify(picture.src) + ")"));
   el.setAttribute("aria-label", card.name + " · " + (card.abilityText || card.type || ""));
@@ -184,6 +194,28 @@ export function enlargeCard(app, card, label, action) {
   art.hidden = true;
   dialog.prepend(art);
   const svg = dialog.querySelector('svg');
+  const recipes=recipesFor(full.id);
+  if(recipes.length){
+    const panel=document.createElement('section');
+    panel.className='fusion-info';
+    panel.hidden=true;
+    const listed=app.catalog;
+    for(const recipe of recipes){
+      const title=document.createElement('strong');
+      title.textContent=recipe.name;
+      const partners=fusionGroups(recipe).filter(group=>!group.includes(full.id)).flat();
+      const line=document.createElement('p');
+      line.textContent=(partners.length?'Avec '+partners.map(id=>listed.get(id)?.name||id).join(' ou '):'Sans partenaire')+
+        (recipe.minTurns?' · '+recipe.minTurns+' tours sur le plateau pour chaque carte.':' · Dès que les deux cartes sont en jeu.');
+      panel.append(title,line);
+    }
+    dialog.append(panel);
+    const info=button('Fusions',()=>{
+      panel.hidden=!panel.hidden;
+      info.textContent=panel.hidden?'Fusions':'Masquer les fusions';
+    });
+    svg.querySelector('image[href="./art292/fusion.webp"]')?.parentNode.addEventListener('click',e=>{e.stopPropagation();info.click()});
+  }
   const level=decorate(dialog,full,app);
   if(level>=20){
     const original=artwork[full.id]||({'trios-heros':'Images/Trios des Héros.webp','maree-inversee':null})[full.id];

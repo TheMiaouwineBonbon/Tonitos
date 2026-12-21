@@ -19,7 +19,7 @@ import { COLOR_META, planPayment } from "../engine/mana.mjs";
 import { canUnitAttack, legalAttackTargets } from "../engine/combat.mjs";
 import { cardAcceptsAllyTarget, cardAcceptsEnemyTarget } from "../engine/effects.mjs";
 import { ASCENSION_THRESHOLDS, getDeity } from "../engine/deities.mjs";
-import { EVOLUTION_BRANCHES, canUnitEvolve, FUSION_RECIPES } from "../engine/evolutions.mjs";
+import { EVOLUTION_BRANCHES, canUnitEvolve, findAvailableFusions, FUSION_RECIPES } from "../engine/evolutions.mjs";
 import { getAetheriaEvent } from "../engine/events.mjs";
 import {
   dispatchAction,
@@ -661,6 +661,7 @@ export class BoardController {
 
     // Remplit le plateau du joueur
     const myBoardEl = document.getElementById("my-board");
+    const readyFusions = myTurn ? findAvailableFusions(me).filter(f=>me.availableFusions?.some(a=>a.recipeId===f.recipe.id)) : [];
     if (me.board.length === 0) {
       myBoardEl.innerHTML = `<span class="battle-empty">Invoque des créatures depuis ta main</span>`;
     } else {
@@ -673,6 +674,7 @@ export class BoardController {
           selected: this.selectedAttackerUid === unit.uid,
           validTarget: isValidAllyTarget,
           evolvable: readyToEvolve,
+          readyFusions: readyFusions.filter(f=>f.sacrificeUids.includes(unit.uid)).map(f=>f.recipe.name),
           onClick: () => {
             if (myTurn && isValidAllyTarget) {
               this.performAction({ type: "PLAY_CARD", cardUid: this.selectedSpellCard.uid, targetUid: unit.uid });

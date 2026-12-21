@@ -823,6 +823,7 @@ function dessinerCarte(card, contexte) {
   <rect x="${G.marge + 8}" y="${G.H - G.marge - 10}" width="${G.W - (G.marge + 8) * 2}" height="10" rx="5" fill="none" stroke="${MATIERE.orSombre}" stroke-width="1.5" opacity="0.9"/>
   <rect x="${G.marge + 14}" y="${G.H - G.marge - 9}" width="${G.W - (G.marge + 14) * 2}" height="2" rx="1" fill="${MATIERE.or}" opacity="0.55"/>
   ${numeroCollection(card.numero)}
+  ${recipesFor(card.id).length ? '<g><title>Fusion possible</title><rect x="64" y="539" width="175" height="68" rx="22" fill="#180e32" stroke="#f3d588" stroke-width="3"/><image href="./art292/fusion.webp" x="70" y="544" width="56" height="56"/><text x="129" y="583" fill="#fff3c9" font-size="30" font-weight="bold">Fusion</text></g>' : ''}
 </svg>`;
 }
 
@@ -842,6 +843,8 @@ const IDENTIFIANTS_INTERNES = [
 // `prefixe` rend les identifiants propres a une instance. La Collection
 // s en passe - chaque SVG y est un document separe - mais le jeu les
 // injecte cote a cote dans une meme page.
+import {recipesFor} from '../engine/evolutions.mjs';
+
 export function cardSvg(card, contexte) {
   const svg = dessinerCarte(card, contexte);
   const prefixe = contexte && contexte.prefixe;
