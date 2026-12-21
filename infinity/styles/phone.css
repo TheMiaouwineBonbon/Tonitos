@@ -63,3 +63,33 @@ body[data-screen=sanctuary] #app-main{display:block}
  .vault .vbuy{min-width:0;width:100%}
  .vault .vhero-sigil{animation:none}
 }
+
+body[data-quality=standard] #sky3 i:nth-child(even),body.eco3 #sky3,body.eco3 .sky-glow,body.eco3 .sky-disc{display:none}
+body[data-quality=standard] .living3,body.eco3 .duel-altar .living3,body.eco3 .realm{animation:none!important;filter:none!important}
+body.eco3 .duel-altar *{backdrop-filter:none!important}
+@media(max-width:700px) and (orientation:portrait){
+ .in-match .duel-altar{--rack:clamp(72px,11dvh,102px);--edge:calc(50% - 25px)}
+ .in-match .duel-altar>.battle-row{left:2%!important;width:96%!important;right:auto!important;transform:none!important;overflow-x:auto;justify-content:safe center;gap:4px;padding:3px}
+ .in-match #opp-board{bottom:auto!important;top:23%!important;height:calc(27% - 27px)!important}
+ .in-match #my-board{top:calc(50% + 27px)!important;bottom:auto!important;height:calc(19% - 27px)!important}
+ .in-match .duel-altar .battle-row .inf-card{height:min(14dvh,27vw)!important;width:min(10dvh,20vw)!important;flex-shrink:0}
+ .in-match .duel-altar>:is(.table-lands,.table-pile,.zone-pill,.hero-bar){transform:none!important;top:auto!important;bottom:auto!important;height:var(--rack)!important;padding:2px!important}
+ .in-match .duel-altar>:is(.table-lands,.table-pile,.zone-pill,.hero-bar).north{top:11%!important}
+ .in-match .duel-altar>:is(.table-lands,.table-pile,.zone-pill,.hero-bar).south{top:69%!important}
+ .in-match .duel-altar>.table-lands{left:20%!important;width:42%!important}
+ .in-match .duel-altar>.table-pile{left:64%!important;width:13%!important;align-items:end}
+ .in-match .duel-altar>.zone-pill{left:79%!important;width:19%!important}
+ .in-match .duel-altar>.hero-bar{left:1%!important;width:18%!important}
+ .in-match .duel-altar>.table-menu{right:3%;top:max(5px,env(safe-area-inset-top))}
+ .in-match .duel-altar>.hand-guide{bottom:19%!important}
+ .in-match .duel-altar>.player-tray{bottom:env(safe-area-inset-bottom);height:19%}
+ .in-match .duel-altar>.altar-midbar{width:96%;min-height:42px}
+}
+
+@media(max-width:700px) and (orientation:portrait){
+ .in-match .duel-altar>.altar-midbar{left:2%;align-items:center}
+ .in-match #btn-end-turn{min-height:42px}
+ .in-match .duel-altar>.table-pile:before{top:5%;width:auto;height:68%}
+ .in-match .duel-altar>.hand-guide{top:6%;bottom:auto!important}
+ .in-match .duel-altar>.table-lands.north{top:12%!important;height:10%!important}
+}

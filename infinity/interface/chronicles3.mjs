@@ -23,9 +23,42 @@ export function checkpoint(b){
   localStorage.setItem(traceKey,JSON.stringify({build:'3.0',time:new Date().toISOString(),mode:s.mode,seed:s.seed,turn:s.turn,version:s.version,
    decks:Object.values(s.sides).map(x=>x.deckId),actions:(s.history||s.log).slice(-30),errors:read(traceKey)?.errors||[]}));
   if(b.isOnline||!aiConfig)return;
-  if(s.phase==='over'){if(read(key(app))?.state?.matchId===s.matchId)localStorage.removeItem(key(app));return}
+  if(s.phase==='over'){clearRecovery(app);localStorage.removeItem(key(app)+':backup');if(read(key(app))?.state?.matchId===s.matchId)localStorage.removeItem(key(app));return}
+  const last=read(key(app))
+  if(last?.state?.matchId===s.matchId)localStorage.setItem(key(app)+':backup',JSON.stringify(last))
   localStorage.setItem(key(app),JSON.stringify({state:s,aiConfig,initOptionsForReplay,resumeNode,puzzleInfo}));
+  sessionStorage.setItem(key(app)+':active',s.matchId);
  }catch(e){if(!b.warned){b.warned=true;app.toast('Sauvegarde locale indisponible.');report(e)}}
+}
+export function clearRecovery(app){
+ try{sessionStorage.removeItem(key(app)+':active')}catch{}
+}
+export function recover(app){
+ try{
+  const k=key(app),id=sessionStorage.getItem(k+':active')
+  if(!id)return false
+  clearRecovery(app)
+  for(const name of [k,k+':backup']){
+   const x=read(name),s=x?.state
+   if(!x?.aiConfig||s?.matchId!==id||s.phase==='over'||!['player','opponent'].every(side=>{
+    const v=s.sides?.[side]
+    return Number.isFinite(v?.life)&&['deck','hand','board','lands','graveyard'].every(f=>Array.isArray(v[f]))
+   }))continue
+   try{
+    app.board.snapshot=s
+    resume(app,x)
+    if(app.board.state!==s)return false
+    setTimeout(()=>{
+     try{
+      if(app.board.state===s&&document.body.classList.contains('in-match'))sessionStorage.setItem(k+':active',id)
+     }catch{}
+    },3500)
+    app.toast('Partie restaurée · tour '+s.turn)
+    return true
+   }catch(e){report(e);app.board.cancelTurn()}
+  }
+ }catch{}
+ return false
 }
 function resume(app,x){
  const {state,aiConfig,initOptionsForReplay,resumeNode,puzzleInfo}=x;
@@ -102,7 +135,7 @@ export function book(app){
  }else{
  body.innerHTML='<h2>Parties et performances</h2><p>Les sauvegardes restent sur ce navigateur. Le diagnostic contient les 30 dernières actions et les erreurs récentes. Il ne sera envoyé à personne automatiquement.</p><button class="btn">Exporter le diagnostic</button>';
  body.querySelector('button').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(read(traceKey),null,2)],{type:'application/json'}));a.download='spellaho-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
- for(const [key,label] of [['adaptive','Qualité adaptative'],['weather','Météo du plateau'],['voices','Voix françaises des champions']]){
+ for(const [key,label] of [['weather','Météo du plateau'],['voices','Voix françaises des champions']]){
  const row=document.createElement('p');row.innerHTML='<label><input type="checkbox" '+(p.settings[key]!==false?'checked':'')+'> '+label+'</label>';row.querySelector('input').onchange=e=>{p.settings[key]=e.target.checked;app.saveCurrentProfile()};body.append(row)
  }
  const saved=read(key(app));if(saved){const b=document.createElement('button');b.textContent='Reprendre · tour '+saved.state.turn;b.onclick=()=>{d.close();resume(app,saved)};body.append(b)}

@@ -1,4 +1,5 @@
-import {checkpoint,report} from './chronicles3.mjs';
+import {warmDeck} from './mini.mjs';
+import {checkpoint,report,clearRecovery} from './chronicles3.mjs';
 import {appearance,ambience} from './atmosphere.mjs';
 import {combatSpeed} from './tempo.mjs';
 import {bindGestures} from './gestures.mjs';
@@ -54,6 +55,7 @@ export class BoardController {
   }
 
   cancelTurn() {
+    clearRecovery(this.app);
     document.getElementById('sky3')?.remove();
     document.querySelectorAll('.god3').forEach(n=>n.remove());
     document.body.classList.remove('eco3');
@@ -546,6 +548,7 @@ export class BoardController {
     const view = this.getViewState();
     const main = document.getElementById("app-main");
     if (!view || !main) return;
+    if(this.snapshot!==this.state&&!this.isOnline)warmDeck(this);
     checkpoint(this);
 
     // Applique l'énergie dominante sur l'autel vivant !
@@ -770,6 +773,13 @@ export class BoardController {
               return;
             }
             const evolve = readyToEvolve && this.selectedAttackerUid !== unit.uid;
+            if(readyToAttack&&!evolve&&matchMedia('(pointer:coarse)').matches){
+              this.selectedSpellCard=null;
+              this.selectedAttackerUid=this.selectedAttackerUid===unit.uid?null:unit.uid;
+              this.render();
+              if(this.selectedAttackerUid)this.app.toast('Touche une cible adverse ou retouche la créature pour annuler.');
+              return;
+            }
             enlargeCard(this.app,unit,evolve ? "Évoluer" : readyToAttack ? (this.selectedAttackerUid === unit.uid ? "Annuler" : "Attaquer") : null,()=>{
             if (!myBoardEl.isConnected) return this.app.toast("Le plateau a changé.");
             if (evolve) {

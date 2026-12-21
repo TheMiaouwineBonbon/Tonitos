@@ -1,736 +1,575 @@
-// ============================================================================
-// Spellaho : INFINITY — Cinématique Pixel Art HD-2D « Les Légendes d'Aetheria »
-// ----------------------------------------------------------------------------
-// Restaure et sublime les 14 scènes 16-bit (480×270) conçues pour Spellaho :
-//   - Rendu pixel art 100 % net (image-rendering: pixelated, ratio 16:9 exact)
-//   - Surcouche atmosphérique HD-2D débrayable (rayons volumétriques, braises,
-//     poussières d'or, aurores astrales, Ambilight dynamique par scène)
-//   - Boîte de dialogue RPG 16-bit retravaillée avec portrait de Rena
-//   - Barre cinéma discrète (Play/Pause, 14 chapitres cliquables, vitesse,
-//     mode HD-2D / Pur 16-bit, frise chronologique interactive, Passer/Quitter)
-// ============================================================================
-
-import { ParticleField, PALETTE, clearLayerCache, makeRandom } from "../../histoire-art.mjs";
-import { clearSkyCache } from "../../histoire-ciel.mjs";
-import { CHAPITRES } from "../../histoire-scenes.mjs";
-import { prechargerHistoire } from "../../histoire-assets.mjs";
-import {
-  dureeChapitreEffective,
-  dureeSceneEffective,
-  etatDialogue
-} from "../../histoire-timeline.mjs";
+import { paint } from "../prologue/stage.mjs";
+import { CINEMA_ACTS } from "./cinema-scenes.mjs";
 import { audio } from "./audio.mjs";
 import { escapeHtml as esc } from "./card-view.mjs";
 
-const NATIVE_W = 480;
-const NATIVE_H = 270;
-const TRANSITION_SEC = 0.6;
+const FADE_IN_SEC = 0.55;
+const FADE_OUT_SEC = 0.48;
 
-export const CINEMA_SCENES_META = Object.freeze({
-  ouverture:    { roman: "I",    title: "Le Grimoire",            mood: "arcane",    ambient: "#9b5de5", music: "codex" },
-  prologue:     { roman: "I",    title: "Le Grimoire",            mood: "arcane",    ambient: "#9b5de5", music: "codex" },
-  titre:        { roman: "II",   title: "Aetheria",               mood: "dawn",      ambient: "#ffd47a", music: "expedition" },
-  royaumes:     { roman: "III",  title: "Les Royaumes",           mood: "dawn",      ambient: "#78d6ff", music: "expedition" },
-  dieux:        { roman: "IV",   title: "Les Six Puissances",     mood: "cosmic",    ambient: "#c78bff", music: "light" },
-  guerre:       { roman: "V",    title: "La Guerre des Dieux",    mood: "war",       ambient: "#ff5a52", music: "fire" },
-  consequences: { roman: "VI",   title: "Les Cendres",            mood: "ember",     ambient: "#ff8c42", music: "water" },
-  monstres:     { roman: "VII",  title: "Le Bestiaire",           mood: "shadow",    ambient: "#ff4f7a", music: "dark" },
-  heros:        { roman: "VIII", title: "Les Quatre Héros",       mood: "heroic",    ambient: "#ffd066", music: "victory" },
-  legendes:     { roman: "IX",   title: "Naissance des Légendes", mood: "archive",   ambient: "#e5b96f", music: "codex" },
-  taverne:      { roman: "X",    title: "La Taverne",             mood: "hearth",    ambient: "#ffaa4d", music: "earth" },
-  partout:      { roman: "XI",   title: "Des Villages aux Palais",mood: "royal",     ambient: "#85dcff", music: "earth" },
-  memoire:      { roman: "XII",  title: "La Mémoire des Cartes",  mood: "arcane",    ambient: "#c78bff", music: "codex" },
-  joueur:       { roman: "XIII", title: "L’Appel",                mood: "awakening", ambient: "#ffd47a", music: "portal" },
-  logo:         { roman: "XIV",  title: "Spellaho : INFINITY",    mood: "infinity",  ambient: "#e29bff", music: "portal" }
-});
+const TYPE_CHARS_PER_SEC = 44;
+function clamp01(v) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
 
-const PRISM_COLORS = ["#fff2b2", "#52d6ff", "#d07eff", "#ff5b66", "#55f29d"];
+function smoothstep(t) {
+  const x = clamp01(t);
+  return x * x * (3 - 2 * x);
+}
 
-function createAtmoParticles(count = 42) {
-  return Array.from({ length: count }, (_, i) => ({
-    x: (i * 0.6180339) % 1,
-    y: ((i * 0.381966) + 0.13) % 1,
-    size: 1.2 + (i % 4) * 0.75,
-    speed: 0.014 + (i % 5) * 0.008,
-    drift: ((i % 7) - 3) * 0.004,
-    phase: i * 1.37
-  }));
+export function getPrologueDuration() {
+  return CINEMA_ACTS.reduce((sum, act) => sum + act.duration, 0);
 }
 
 export class CinemaPlayer {
   constructor(app) {
     this.app = app;
-    this.chapitre = CHAPITRES[0];
     this.root = null;
-    this.pixelCanvas = null;
-    this.pixelCtx = null;
-    this.atmoCanvas = null;
-    this.atmoCtx = null;
-
-    this.particules = new ParticleField(200);
-    this.atmoMotes = createAtmoParticles(46);
+    this.stageEl = null;
+    this.backdropEl = null;
+    this.foregroundEl = null;
+    this.vfxCanvas = null;
+    this.vfxCtx = null;
+    this.veilEl = null;
+    this.actCardEl = null;
+    this.locTagEl = null;
+    this.dialogueEl = null;
+    this.lineEl = null;
+    this.counterEl = null;
+    this.playBtn = null;
+    this.speedBtn = null;
+    this.drawerEl = null;
+    this.endEl = null;
+    this.segFills = [];
 
     this.raf = 0;
     this.running = false;
     this.paused = false;
     this.finished = false;
-    this.hd2d = true;
+    this.reduced = false;
     this.speed = 1;
 
-    this.sceneIndex = 0;
-    this.sceneTime = 0;
+    this.actIndex = 0;
+    this.actTime = 0;
     this.lastFrameTs = 0;
-    this.shake = 0;
-    this.playedSfx = new Set();
     this.currentMusic = null;
+    this.shotNodes = [];
+    this.specialState = null;
+    this.firedEvents = new Set();
     this.dialogueIndex = -1;
     this.dialogueComplete = false;
     this.idleTimer = null;
+    this.shakeTimer = null;
+
+
+    this.bolts = [];
+    this.boltCooldown = 0.5;
+    this.vfxClock = 0;
+    this.resizeObs = null;
 
     this._onKeyDown = this._onKeyDown.bind(this);
     this._onVisibility = this._onVisibility.bind(this);
     this._tick = this._tick.bind(this);
   }
 
-  get scene() {
-    return this.chapitre.scenes[this.sceneIndex] || null;
-  }
-
-  get meta() {
-    const id = this.scene?.id || "prologue";
-    return CINEMA_SCENES_META[id] || { roman: "✦", title: id, mood: "arcane", ambient: "#ffd47a", music: "portal" };
+  get act() {
+    return CINEMA_ACTS[this.actIndex] || null;
   }
 
   async open(startSceneIndex = 0) {
     this.close({ silent: true });
 
-    const reduced = Boolean(
+    this.reduced = Boolean(
       this.app.profile?.settings?.reducedMotion ||
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
     );
-    this.reduced = reduced;
 
     const root = document.createElement("section");
-    root.className = "cinema-theater";
+    root.className = "cinema-theater controls-visible";
     root.dataset.state = "loading";
-    root.dataset.hd2d = String(this.hd2d);
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-modal", "true");
-    root.setAttribute("aria-label", "Cinématique — Les Légendes d'Aetheria");
+    root.setAttribute("aria-label", "Cinématique — Les Légendes d’Aetheria");
 
-    const sceneButtons = this.chapitre.scenes.map((sc, i) => {
-      const m = CINEMA_SCENES_META[sc.id] || { roman: String(i + 1), title: sc.id };
-      return `<button type="button" class="cinema-chapter-btn" data-jump="${i}"><span>${m.roman}</span><strong>${esc(m.title)}</strong></button>`;
-    }).join("");
+    const totalDur = getPrologueDuration();
 
-    const timelineSegs = this.chapitre.scenes.map((sc, i) => {
-      const m = CINEMA_SCENES_META[sc.id] || { roman: String(i + 1), title: sc.id };
-      const weight = Math.max(8, Math.round(dureeSceneEffective(sc)));
-      return `<button type="button" class="cinema-seg" data-seg="${i}" style="flex:${weight}" title="${m.roman} · ${esc(m.title)}" aria-label="Aller à la scène ${i + 1} : ${esc(m.title)}"><i></i></button>`;
-    }).join("");
 
     root.innerHTML = `
       <div class="cinema-ambilight" aria-hidden="true"></div>
       <div class="cinema-stage">
-        <canvas class="cinema-pixel" width="${NATIVE_W}" height="${NATIVE_H}" tabindex="-1"></canvas>
-        <canvas class="cinema-atmo" aria-hidden="true"></canvas>
+        <div class="cinema-backdrop" title="Cliquer pour avancer le dialogue"></div>
+        <div class="cinema-foreground" aria-hidden="true"></div>
+        <canvas class="cinema-vfx" aria-hidden="true"></canvas>
         <div class="cinema-vignette" aria-hidden="true"></div>
+        <div class="cinema-transition-veil" aria-hidden="true"></div>
 
-        <div class="cinema-loading">
+        <div class="cinema-loading" aria-live="polite">
           <div class="cinema-loading-ring"></div>
-          <p>Ouverture des Archives d’Aetheria…</p>
+          <span>Ouverture du Grimoire d’Aetheria…</span>
         </div>
 
         <div class="cinema-act-card" aria-hidden="true">
-          <small id="cinema-act-roman">ACTE I</small>
-          <strong id="cinema-act-title">Le Grimoire</strong>
+          <small></small>
+          <strong></strong>
         </div>
 
-        <div class="cinema-infinity-crown hidden" id="cinema-infinity-crown" aria-hidden="true">
-          <span>I N F I N I T Y</span>
-        </div>
+        <div class="cinema-location-tag" aria-hidden="true"></div>
 
         <header class="cinema-topbar">
           <div class="cinema-brand">
-            <span class="cinema-badge">PROLOGUE · PIXEL ART</span>
-            <span class="cinema-counter" id="cinema-counter">1 / ${this.chapitre.scenes.length}</span>
+            <span class="cinema-badge">LES LÉGENDES D’AETHERIA</span>
+            <span class="cinema-counter">Acte I · Le Grimoire</span>
           </div>
           <div class="cinema-controls">
-            <button type="button" class="cinema-ctl" id="cin-prev" title="Scène précédente (←)" aria-label="Scène précédente">⏮</button>
-            <button type="button" class="cinema-ctl" id="cin-play" title="Pause / Lecture (P)" aria-label="Pause ou lecture">⏸</button>
-            <button type="button" class="cinema-ctl" id="cin-next" title="Scène suivante (→)" aria-label="Scène suivante">⏭</button>
-            <button type="button" class="cinema-ctl cinema-ctl--pill" id="cin-chapters-btn" title="Choisir une scène">Scènes ▾</button>
-            <button type="button" class="cinema-ctl cinema-ctl--pill" id="cin-hd2d" title="Basculer HD-2D / Pur 16-bit">HD-2D</button>
-            <button type="button" class="cinema-ctl cinema-ctl--pill" id="cin-speed" title="Vitesse de lecture">×1</button>
-            <button type="button" class="cinema-ctl cinema-ctl--pill" id="cin-skip">Passer</button>
-            <button type="button" class="cinema-ctl" id="cin-close" title="Fermer (Échap)" aria-label="Fermer">✕</button>
+            <button type="button" class="cinema-ctl" data-action="prev" title="Acte précédent (←)" aria-label="Acte précédent">⏮</button>
+            <button type="button" class="cinema-ctl" data-action="toggle" title="Pause / Lecture (P)" aria-label="Mettre en pause">⏸</button>
+            <button type="button" class="cinema-ctl" data-action="next" title="Acte suivant (→)" aria-label="Acte suivant">⏭</button>
+            <button type="button" class="cinema-ctl cinema-ctl--pill" data-action="chapters" aria-expanded="false">Scènes ▾</button>
+            <button type="button" class="cinema-ctl cinema-ctl--pill" data-action="speed" title="Vitesse de lecture">×1</button>
+            <button type="button" class="cinema-ctl cinema-ctl--pill" data-action="skip">Passer</button>
+            <button type="button" class="cinema-ctl" data-action="close" title="Fermer (Échap)" aria-label="Fermer la cinématique">✕</button>
           </div>
         </header>
 
-        <div class="cinema-chapters-drawer hidden" id="cinema-chapters-drawer" role="menu">
+        <aside class="cinema-chapters-drawer hidden" aria-label="Choisir un acte">
           <div class="cinema-drawer-head">
-            <strong>Les 14 tableaux d’Aetheria</strong>
-            <button type="button" class="cinema-ctl" id="cin-drawer-close" aria-label="Fermer la liste">✕</button>
+            <strong>Les 14 Actes d’Aetheria</strong>
+            <button type="button" class="cinema-ctl" data-action="close-drawer" aria-label="Fermer le sommaire">✕</button>
           </div>
-          <div class="cinema-chapters-grid">${sceneButtons}</div>
-        </div>
+          <div class="cinema-chapters-grid">
+            ${CINEMA_ACTS.map((a, idx) => `
+              <button type="button" class="cinema-chapter-btn" data-jump="${idx}">
+                <span>${esc(a.roman)}</span>${esc(a.title)}
+              </button>
+            `).join("")}
+          </div>
+        </aside>
 
-        <div class="cinema-dialogue" id="cinema-dialogue" hidden>
+        <div class="cinema-dialogue" hidden data-complete="false" aria-live="polite">
           <figure class="cinema-portrait">
-            <img src="../Images/Dieux/Rena.webp" alt="Rena, Déesse de la Nature">
+
             <figcaption>RENA</figcaption>
           </figure>
-          <div class="cinema-dialogue-body">
-            <div class="cinema-speaker">Rena · Voix d’Aetheria</div>
-            <p class="cinema-line" id="cinema-line"></p>
-            <span class="cinema-hint">Cliquer ou Entrée pour continuer</span>
-          </div>
+          <div class="cinema-speaker">Rena · Déesse de la nature</div>
+          <p class="cinema-line"></p>
+          <span class="cinema-hint">Cliquer ou Espace ▸</span>
         </div>
 
-        <div class="cinema-timeline" aria-label="Chronologie des 14 scènes">${timelineSegs}</div>
+        <nav class="cinema-timeline" aria-label="Progression de la cinématique">
+          ${CINEMA_ACTS.map((a, idx) => {
+            const pct = (a.duration / totalDur) * 100;
+            return `<button type="button" class="cinema-seg" style="flex:0 0 ${pct.toFixed(3)}%" data-jump="${idx}" title="Acte ${esc(a.roman)} — ${esc(a.title)}" aria-label="Aller à l’acte ${esc(a.roman)} : ${esc(a.title)}"><i></i></button>`;
+          }).join("")}
+        </nav>
 
-        <div class="cinema-end hidden" id="cinema-end">
-          <small>PROLOGUE ACHEVÉ</small>
+        <div class="cinema-end hidden">
+          <small>PROLOGUE ACCOMPLI</small>
           <h2>SPELLAHO : INFINITY</h2>
-          <p>Aetheria t’a confié ses légendes. À toi d’écrire la suite sur l’Autel.</p>
+          <p>Les légendes d’Aetheria t’ont été confiées. Choisis ta divinité, forge ton deck et écris le prochain chapitre.</p>
           <div class="cinema-end-actions">
-            <button type="button" class="btn btn-primary" id="cin-end-play">Entrer dans l’Arène</button>
-            <button type="button" class="btn" id="cin-end-replay">Revoir le Prologue</button>
-            <button type="button" class="btn" id="cin-end-scenes">Choisir une scène</button>
-            <button type="button" class="btn" id="cin-end-exit">Retour</button>
+            <button type="button" class="btn btn-primary" data-action="replay">↻ Revoir depuis l’Acte I</button>
+            <button type="button" class="btn" data-action="conquest">⚔ Explorer la Conquête</button>
+            <button type="button" class="btn" data-action="close">Retour à l’accueil</button>
           </div>
         </div>
       </div>
     `;
 
-    document.body.classList.add("cinema-open");
     document.body.append(root);
+    document.body.classList.add("cinema-open");
+
     this.root = root;
+    this.stageEl = root.querySelector(".cinema-stage");
+    this.backdropEl = root.querySelector(".cinema-backdrop");
+    this.foregroundEl = root.querySelector(".cinema-foreground");
+    this.vfxCanvas = root.querySelector(".cinema-vfx");
+    this.vfxCtx = this.vfxCanvas.getContext("2d");
+    this.veilEl = root.querySelector(".cinema-transition-veil");
+    this.actCardEl = root.querySelector(".cinema-act-card");
+    this.locTagEl = root.querySelector(".cinema-location-tag");
+    this.dialogueEl = root.querySelector(".cinema-dialogue");
+    this.lineEl = root.querySelector(".cinema-line");
+    this.counterEl = root.querySelector(".cinema-counter");
+    this.playBtn = root.querySelector('[data-action="toggle"]');
+    this.speedBtn = root.querySelector('[data-action="speed"]');
+    this.drawerEl = root.querySelector(".cinema-chapters-drawer");
+    this.endEl = root.querySelector(".cinema-end");
+    this.segFills = [...root.querySelectorAll(".cinema-seg i")];
 
-    this.pixelCanvas = root.querySelector(".cinema-pixel");
-    this.pixelCtx = this.pixelCanvas.getContext("2d", { alpha: false });
-    this.pixelCtx.imageSmoothingEnabled = false;
+    this._bindEvents();
+    this._syncCanvasSize();
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObs = new ResizeObserver(() => this._syncCanvasSize());
+      this.resizeObs.observe(this.stageEl);
+    }
 
-    this.atmoCanvas = root.querySelector(".cinema-atmo");
-    this.atmoCtx = this.atmoCanvas.getContext("2d");
-
-    this._bindUi();
-    window.addEventListener("keydown", this._onKeyDown);
-    document.addEventListener("visibilitychange", this._onVisibility);
-
-    await prechargerHistoire();
-    if (this.root !== root) return;
-
-    root.dataset.state = "playing";
-    this._resizeAtmo();
+    // Préchargement prioritaire (acte de départ + 2 suivants + essentiels), plafonné à 2,2 s
+    const safeStart = Math.max(0, Math.min(CINEMA_ACTS.length - 1, Number(startSceneIndex) || 0));
+    this.root.dataset.state = "playing";
     this.running = true;
     this.paused = false;
     this.finished = false;
-    this.jumpToScene(startSceneIndex, { resetTime: true });
+    this.speed = 1;
+    this._updateSpeedLabel();
+
+    this._enterAct(safeStart, { announce: true });
+    this._nudgeControls();
+
     this.lastFrameTs = performance.now();
-    this._pokeControls();
     this.raf = requestAnimationFrame(this._tick);
   }
 
-  _bindUi() {
-    const r = this.root;
-    const stage = r.querySelector(".cinema-stage");
-    const drawer = r.querySelector("#cinema-chapters-drawer");
+  close({ silent = false } = {}) {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.running = false;
+    this.paused = false;
+    this.finished = false;
+    clearTimeout(this.idleTimer);
+    clearTimeout(this.shakeTimer);
+    this.resizeObs?.disconnect();
+    this.resizeObs = null;
+    window.removeEventListener("keydown", this._onKeyDown);
+    document.removeEventListener("visibilitychange", this._onVisibility);
+    if (this.root) {
+      this.root.remove();
+      this.root = null;
+    }
+    document.body.classList.remove("cinema-open");
+    if (!silent && this.currentMusic) {
+      this.currentMusic = null;
+      audio.playMusic("portal");
+    }
+  }
 
-    r.addEventListener("pointermove", () => this._pokeControls());
-    this.pixelCanvas.addEventListener("pointerdown", (e) => {
-      if (e.button !== undefined && e.button !== 0) return;
-      if (!drawer.classList.contains("hidden")) {
-        drawer.classList.add("hidden");
+  // =========================================================================
+  // ÉVÉNEMENTS & NAVIGATION
+  // =========================================================================
+  _bindEvents() {
+    window.addEventListener("keydown", this._onKeyDown);
+    document.addEventListener("visibilitychange", this._onVisibility);
+
+    this.root.addEventListener("pointermove", () => this._nudgeControls());
+    this.root.addEventListener("pointerdown", () => this._nudgeControls());
+
+    this.backdropEl.addEventListener("click", () => {
+      if (!this.drawerEl.classList.contains("hidden")) {
+        this._toggleDrawer(false);
         return;
       }
-      this._pokeControls();
-      this.advanceDialogue();
+      this._advanceDialogueOrAct();
     });
 
-    r.querySelector("#cin-prev").onclick = () => this.jumpToScene(this.sceneIndex - 1);
-    r.querySelector("#cin-next").onclick = () => this.jumpToScene(this.sceneIndex + 1);
-    r.querySelector("#cin-play").onclick = () => this.togglePause();
-    r.querySelector("#cin-skip").onclick = () => this.showEndScreen();
-    r.querySelector("#cin-close").onclick = () => this.close();
-
-    r.querySelector("#cin-chapters-btn").onclick = (e) => {
-      e.stopPropagation();
-      drawer.classList.toggle("hidden");
-      this._syncChapterHighlight();
-    };
-    r.querySelector("#cin-drawer-close").onclick = () => drawer.classList.add("hidden");
-
-    r.querySelectorAll("[data-jump]").forEach((btn) => {
-      btn.onclick = () => {
-        drawer.classList.add("hidden");
-        this.jumpToScene(Number(btn.dataset.jump));
-      };
-    });
-    r.querySelectorAll("[data-seg]").forEach((btn) => {
-      btn.onclick = () => this.jumpToScene(Number(btn.dataset.seg));
-    });
-
-    const hdBtn = r.querySelector("#cin-hd2d");
-    hdBtn.onclick = () => {
-      this.hd2d = !this.hd2d;
-      r.dataset.hd2d = String(this.hd2d);
-      hdBtn.textContent = this.hd2d ? "HD-2D" : "16-bit";
-      if (!this.hd2d && this.atmoCtx) {
-        this.atmoCtx.clearRect(0, 0, this.atmoCanvas.width, this.atmoCanvas.height);
+    this.root.addEventListener("click", (e) => {
+      const jumpBtn = e.target.closest("[data-jump]");
+      if (jumpBtn) {
+        const idx = Number(jumpBtn.dataset.jump);
+        if (Number.isFinite(idx)) {
+          audio.playSfx("click");
+          this._toggleDrawer(false);
+          this._enterAct(idx, { announce: true });
+        }
+        return;
       }
-    };
 
-    const spdBtn = r.querySelector("#cin-speed");
-    const speeds = [1, 1.5, 0.75];
-    spdBtn.onclick = () => {
-      const idx = (speeds.indexOf(this.speed) + 1) % speeds.length;
-      this.speed = speeds[idx];
-      spdBtn.textContent = `×${this.speed}`;
-    };
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
 
-    r.querySelector("#cin-end-replay").onclick = () => {
-      r.querySelector("#cinema-end").classList.add("hidden");
-      this.finished = false;
-      this.running = true;
-      this.paused = false;
-      this.jumpToScene(0);
-      this.lastFrameTs = performance.now();
-      if (!this.raf) this.raf = requestAnimationFrame(this._tick);
-    };
-    r.querySelector("#cin-end-scenes").onclick = () => {
-      r.querySelector("#cinema-end").classList.add("hidden");
-      this.finished = false;
-      this.running = true;
-      this.paused = true;
-      this._updatePlayBtn();
-      drawer.classList.remove("hidden");
-      this._syncChapterHighlight();
-    };
-    r.querySelector("#cin-end-play").onclick = () => {
-      this.close();
-      this.app.navigate("play");
-    };
-    r.querySelector("#cin-end-exit").onclick = () => this.close();
-
-    window.addEventListener("resize", () => this._resizeAtmo(), { passive: true });
-    stage.addEventListener("touchstart", () => this._pokeControls(), { passive: true });
-  }
-
-  _pokeControls() {
-    if (!this.root) return;
-    this.root.classList.add("controls-visible");
-    clearTimeout(this.idleTimer);
-    this.idleTimer = setTimeout(() => {
-      if (this.root && !this.paused && this.root.querySelector("#cinema-chapters-drawer")?.classList.contains("hidden")) {
-        this.root.classList.remove("controls-visible");
+      if (action === "close" || action === "skip") {
+        audio.playSfx("click");
+        this.close();
+      } else if (action === "toggle") {
+        audio.playSfx("click");
+        this._setPaused(!this.paused);
+      } else if (action === "prev") {
+        audio.playSfx("click");
+        if (this.actTime > 2.2) this._enterAct(this.actIndex, { announce: false });
+        else this._enterAct(Math.max(0, this.actIndex - 1), { announce: true });
+      } else if (action === "next") {
+        audio.playSfx("click");
+        if (this.actIndex < CINEMA_ACTS.length - 1) {
+          this._enterAct(this.actIndex + 1, { announce: true });
+        } else {
+          this._showEndScreen();
+        }
+      } else if (action === "chapters") {
+        audio.playSfx("click");
+        this._toggleDrawer();
+      } else if (action === "close-drawer") {
+        audio.playSfx("click");
+        this._toggleDrawer(false);
+      } else if (action === "speed") {
+        audio.playSfx("click");
+        this.speed = this.speed === 1 ? 1.5 : this.speed === 1.5 ? 2 : 1;
+        this._updateSpeedLabel();
+      } else if (action === "replay") {
+        audio.playSfx("portal");
+        this.endEl.classList.add("hidden");
+        this.finished = false;
+        this.paused = false;
+        this._enterAct(0, { announce: true });
+        this.lastFrameTs = performance.now();
+      } else if (action === "conquest") {
+        audio.playSfx("click");
+        this.close();
+        this.app.navigate("campaign");
       }
-    }, 3200);
-  }
-
-  _resizeAtmo() {
-    if (!this.atmoCanvas) return;
-    const rect = this.atmoCanvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    this.atmoCanvas.width = Math.round(rect.width * dpr);
-    this.atmoCanvas.height = Math.round(rect.height * dpr);
-    this.atmoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
   }
 
   _onKeyDown(e) {
     if (!this.root) return;
     if (e.key === "Escape") {
       e.preventDefault();
-      this.close();
-      return;
-    }
-    if (this.finished) return;
-    if (e.target?.closest?.("button")) return;
-    if (e.key === "Enter" || e.key === " ") {
+      if (!this.drawerEl.classList.contains("hidden")) this._toggleDrawer(false);
+      else this.close();
+    } else if (e.key === " " || e.key === "Enter") {
+      if (e.target.closest("button")) return;
       e.preventDefault();
-      this.advanceDialogue();
+      this._advanceDialogueOrAct();
+    } else if (e.key === "p" || e.key === "P") {
+      e.preventDefault();
+      this._setPaused(!this.paused);
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      this.jumpToScene(this.sceneIndex + 1);
+      if (this.actIndex < CINEMA_ACTS.length - 1) this._enterAct(this.actIndex + 1, { announce: true });
+      else this._showEndScreen();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      this.jumpToScene(this.sceneIndex - 1);
-    } else if (e.key.toLowerCase() === "p") {
-      e.preventDefault();
-      this.togglePause();
+      if (this.actTime > 2.2) this._enterAct(this.actIndex, { announce: false });
+      else this._enterAct(Math.max(0, this.actIndex - 1), { announce: true });
     }
   }
 
   _onVisibility() {
-    if (document.hidden) {
-      if (this.raf) cancelAnimationFrame(this.raf);
-      this.raf = 0;
-    } else if (this.running && !this.paused && !this.raf) {
-      this.lastFrameTs = performance.now();
-      this.raf = requestAnimationFrame(this._tick);
+    if (document.hidden && this.running && !this.finished) {
+      this._setPaused(true);
     }
   }
 
-  togglePause() {
-    if (!this.running || this.finished) return;
-    this.paused = !this.paused;
-    if (this.root) this.root.dataset.state = this.paused ? "paused" : "playing";
-    this._updatePlayBtn();
-    this._pokeControls();
-    if (!this.paused) {
-      this.lastFrameTs = performance.now();
-      if (!this.raf) this.raf = requestAnimationFrame(this._tick);
+  _nudgeControls() {
+    if (!this.root) return;
+    this.root.classList.add("controls-visible");
+    clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => {
+      if (this.root && !this.paused && this.drawerEl.classList.contains("hidden") && !this.finished) {
+        this.root.classList.remove("controls-visible");
+      }
+    }, 2800);
+  }
+
+  _toggleDrawer(force) {
+    const show = typeof force === "boolean" ? force : this.drawerEl.classList.contains("hidden");
+    this.drawerEl.classList.toggle("hidden", !show);
+    this.root.querySelector('[data-action="chapters"]')?.setAttribute("aria-expanded", String(show));
+    if (show) this.root.classList.add("controls-visible");
+  }
+
+  _setPaused(next) {
+    this.paused = Boolean(next);
+    if (this.playBtn) {
+      this.playBtn.textContent = this.paused ? "▶" : "⏸";
+      this.playBtn.setAttribute("aria-label", this.paused ? "Reprendre la lecture" : "Mettre en pause");
     }
+    if (!this.paused) this.lastFrameTs = performance.now();
+    this._nudgeControls();
   }
 
-  _updatePlayBtn() {
-    const btn = this.root?.querySelector("#cin-play");
-    if (btn) btn.textContent = this.paused ? "▶" : "⏸";
+  _updateSpeedLabel() {
+    if (this.speedBtn) this.speedBtn.textContent = `×${this.speed}`;
   }
 
-  advanceDialogue() {
-    if (!this.running || this.finished || !this.scene) return;
-    this._updateDialogue();
-    if (this.dialogueIndex >= 0 && !this.dialogueComplete) {
-      this.dialogueComplete = true;
-      this._updateDialogue();
+  _advanceDialogueOrAct() {
+    if (this.finished) return;
+    const act = this.act;
+    if (!act) return;
+    const lines = act.dialogues || [];
+    const cur = lines[this.dialogueIndex];
+
+    // Si la réplique en cours est en train de s'écrire, la terminer instantanément
+    if (cur && !this.dialogueComplete) {
+      const revealTime = cur.at + (cur.texte.length / TYPE_CHARS_PER_SEC) + 0.05;
+      this.actTime = Math.min(cur.end - 0.15, Math.max(this.actTime, revealTime));
+      this._renderDialogue(act, this.actTime);
       return;
     }
-    const nextLine = this.scene.dialogues?.[this.dialogueIndex + 1];
+
+    // Sinon sauter à la prochaine réplique de l'acte ou à l'acte suivant
+    const nextLine = lines.find((d) => d.at > this.actTime + 0.15);
     if (nextLine) {
-      this.sceneTime = Math.max(this.sceneTime, nextLine.at);
-      this.particules.clear();
-      this.shake = 0;
-      this.dialogueIndex = -1;
-      this._updateDialogue();
-      this._updateTimeline();
-      if (this.paused) this._renderFrame(1 / 60, true);
+      this.actTime = nextLine.at;
+      this._renderFrame(act, this.actTime, 0);
+    } else if (this.actIndex < CINEMA_ACTS.length - 1) {
+      this._enterAct(this.actIndex + 1, { announce: true });
     } else {
-      this.jumpToScene(this.sceneIndex + 1);
+      this._showEndScreen();
     }
   }
 
-  jumpToScene(index) {
-    if (index >= this.chapitre.scenes.length) {
-      this.showEndScreen();
-      return;
-    }
-    this.sceneIndex = Math.max(0, Math.min(this.chapitre.scenes.length - 1, Math.trunc(index)));
-    this.sceneTime = 0;
-    this.particules.clear();
-    this.shake = 0;
-    this.playedSfx.clear();
+  // =========================================================================
+  // CHANGEMENT D'ACTE & SCÉNOGRAPHIE
+  // =========================================================================
+  _enterAct(index, { announce = true } = {}) {
+    this.actIndex = Math.max(0, Math.min(CINEMA_ACTS.length - 1, index));
+    this.actTime = 0;
     this.dialogueIndex = -1;
     this.dialogueComplete = false;
+    this.firedEvents.clear();
+    this.bolts = [];
+    this.boltCooldown = 0.45;
     this.finished = false;
-    this.root?.querySelector("#cinema-end")?.classList.add("hidden");
+    this.endEl.classList.add("hidden");
 
-    const m = this.meta;
-    this.root?.style.setProperty("--cinema-ambient", m.ambient);
-    this._showActCard(m);
-    this._syncChapterHighlight();
+    const act = this.act;
+    if (!act) return;
 
-    if (m.music && m.music !== this.currentMusic) {
-      this.currentMusic = m.music;
-      audio.playMusic(m.music);
-    }
+    this.root.style.setProperty("--cinema-ambient", act.ambient || "#ffd47a");
+    this.counterEl.textContent = `Acte ${act.roman} · ${act.title}`;
 
-    this._renderFrame(1 / 60, true);
-    this._updateDialogue(true);
-    this._updateTimeline();
-    if (this.running && !this.paused && !this.raf) {
-      this.lastFrameTs = performance.now();
-      this.raf = requestAnimationFrame(this._tick);
-    }
-  }
-
-  _showActCard(meta) {
-    const card = this.root?.querySelector(".cinema-act-card");
-    if (!card) return;
-    card.querySelector("#cinema-act-roman").textContent = `ACTE ${meta.roman}`;
-    card.querySelector("#cinema-act-title").textContent = meta.title;
-    card.classList.remove("is-showing");
-    void card.offsetWidth;
-    card.classList.add("is-showing");
-  }
-
-  _syncChapterHighlight() {
-    if (!this.root) return;
-    this.root.querySelectorAll("[data-jump]").forEach((b) => {
-      b.setAttribute("aria-current", String(Number(b.dataset.jump) === this.sceneIndex));
+    // Mise à jour du tiroir des chapitres
+    this.root.querySelectorAll(".cinema-chapter-btn").forEach((btn) => {
+      btn.setAttribute("aria-current", String(Number(btn.dataset.jump) === this.actIndex));
     });
-  }
 
-  _playSfx(key) {
-    if (this.playedSfx.has(key)) return;
-    this.playedSfx.add(key);
-    if (/logo|divin|eclair|eveil|ascension/i.test(key)) audio.playSfx("ascension");
-    else if (/guerre|impact|choc|tonnerre|feu/i.test(key)) audio.playSfx("hit");
-    else if (/carte|taverne|page|grimoire/i.test(key)) audio.playSfx("cardPlay");
-    else audio.playSfx("portal");
+    // Mise à jour de la frise
+    this.segFills.forEach((fill, idx) => {
+      fill.style.transform = idx < this.actIndex ? "scaleX(1)" : "scaleX(0)";
+    });
+
+    // Musique synchronisée (clés valides de audio.mjs)
+    if (act.music && act.music !== this.currentMusic) {
+      this.currentMusic = act.music;
+      audio.playMusic(act.music);
+    }
+
+    // Carton d'acte
+    this.actCardEl.classList.remove("is-showing");
+    if (announce) {
+      this.actCardEl.querySelector("small").textContent = `ACTE ${act.roman}`;
+      this.actCardEl.querySelector("strong").textContent = act.title;
+      void this.actCardEl.offsetWidth;
+      this.actCardEl.classList.add("is-showing");
+    }
+
+    // Réinitialisation étiquette lieu + boîte de dialogue
+    this.locTagEl.classList.remove("visible");
+    this.locTagEl.textContent = "";
+    this.dialogueEl.hidden = true;
+    this.lineEl.textContent = "";
+
+    this._renderFrame(act, 0, 0);
   }
 
   _tick(now) {
-    if (!this.running || this.paused || this.finished) {
-      this.raf = 0;
-      return;
-    }
-    const rawDt = Math.max(0, Math.min(0.05, (now - this.lastFrameTs) / 1000));
-    this.lastFrameTs = now;
-    const dt = rawDt * this.speed;
-    this.sceneTime += dt;
-
-    const sc = this.scene;
-    if (!sc) {
-      this.showEndScreen();
-      return;
-    }
-
-    const dur = dureeSceneEffective(sc);
-    if (this.sceneTime >= dur) {
-      if (this.sceneIndex + 1 >= this.chapitre.scenes.length) {
-        this.showEndScreen();
-        return;
-      }
-      this.jumpToScene(this.sceneIndex + 1);
-      this.raf = requestAnimationFrame(this._tick);
-      return;
-    }
-
-    this._renderFrame(dt, false);
-    this._updateDialogue(false);
-    this._updateTimeline();
+    if (!this.running || !this.root) return;
     this.raf = requestAnimationFrame(this._tick);
-  }
 
-  _renderFrame(dt, silent = false) {
-    const ctx = this.pixelCtx;
-    const sc = this.scene;
-    if (!ctx || !sc) return;
-    const dur = dureeSceneEffective(sc);
+    if(this.paused||this.finished||document.hidden){this.lastFrameTs=now;return}
+    const low=this.app.profile?.settings?.graphicsQuality==='eco'||navigator.hardwareConcurrency<=4
+    if(now-this.lastFrameTs<(low?48:32))return
+    const rawDt = Math.min(0.12, Math.max(0, (now - this.lastFrameTs) / 1000));
+    this.lastFrameTs = now;
 
-    ctx.save();
-    if (this.shake > 0.05 && !this.reduced) {
-      const rnd = makeRandom((((Math.floor(this.sceneTime * 60) + 1) * 2654435761) ^ this.sceneIndex) >>> 0);
-      const dx = Math.round((rnd() - 0.5) * this.shake * 2);
-      const dy = Math.round((rnd() - 0.5) * this.shake * 2);
-      ctx.translate(dx, dy);
-      this.shake *= 0.86;
-    } else {
-      this.shake = 0;
-    }
+    const act = this.act;
+    if (!act) return;
 
-    ctx.fillStyle = PALETTE["0"];
-    ctx.fillRect(-8, -8, NATIVE_W + 16, NATIVE_H + 16);
-
-    sc.dessiner(ctx, {
-      t: this.sceneTime,
-      k: Math.min(1, this.sceneTime / dur),
-      dt,
-      W: NATIVE_W,
-      H: NATIVE_H,
-      par: this.particules,
-      reduit: this.reduced,
-      sfx: (key) => { if (!silent) this._playSfx(key); },
-      shake: (force) => { if (!silent && !this.reduced) this.shake = Math.max(this.shake, force); }
-    });
-
-    if (!this.reduced) {
-      this.particules.update(dt);
-      this.particules.draw(ctx);
-    }
-    ctx.restore();
-
-    // Fondu doux d'entrée/sortie entre les tableaux
-    const fadeIn = Math.min(1, this.sceneTime / TRANSITION_SEC);
-    const fadeOut = Math.min(1, (dur - this.sceneTime) / TRANSITION_SEC);
-    const veil = 1 - Math.min(fadeIn, fadeOut);
-    if (veil > 0.01) {
-      ctx.globalAlpha = veil;
-      ctx.fillStyle = PALETTE["0"];
-      ctx.fillRect(0, 0, NATIVE_W, NATIVE_H);
-      ctx.globalAlpha = 1;
-    }
-
-    // Couronne INFINITY sur le tableau final (logo)
-    const crown = this.root?.querySelector("#cinema-infinity-crown");
-    if (crown) {
-      const showCrown = sc.id === "logo" && this.sceneTime >= 3.2;
-      crown.classList.toggle("hidden", !showCrown);
-    }
-
-    if (this.hd2d && !this.reduced) {
-      this._renderAtmo(dt, veil);
-    }
-  }
-
-  _renderAtmo(dt, veil) {
-    const ctx = this.atmoCtx;
-    const canvas = this.atmoCanvas;
-    if (!ctx || !canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
-    if (!w || !h) return;
-
-    ctx.clearRect(0, 0, w, h);
-    if (veil > 0.85) return;
-
-    const m = this.meta;
-    const alphaScale = Math.max(0, 1 - veil);
-
-    // 1. Rayons volumétriques doux (HD-2D light shafts)
-    ctx.save();
-    ctx.globalAlpha = 0.16 * alphaScale;
-    if (["dawn", "heroic", "royal", "archive", "awakening"].includes(m.mood)) {
-      const rayGrad = ctx.createLinearGradient(w * 0.12, 0, w * 0.65, h * 0.9);
-      rayGrad.addColorStop(0, m.ambient);
-      rayGrad.addColorStop(0.55, "rgba(255, 224, 150, 0.25)");
-      rayGrad.addColorStop(1, "transparent");
-      ctx.fillStyle = rayGrad;
-      for (let i = 0; i < 3; i += 1) {
-        const shift = Math.sin(this.sceneTime * 0.45 + i * 1.9) * w * 0.02;
-        ctx.beginPath();
-        ctx.moveTo(w * (0.04 + i * 0.22) + shift, 0);
-        ctx.lineTo(w * (0.14 + i * 0.22) + shift, 0);
-        ctx.lineTo(w * (0.34 + i * 0.22) + shift, h);
-        ctx.lineTo(w * (0.20 + i * 0.22) + shift, h);
-        ctx.closePath();
-        ctx.fill();
+    const dt = this.paused || this.finished ? 0 : rawDt * this.speed;
+    if (dt > 0) {
+      this.actTime += dt;
+      if (this.actTime >= act.duration) {
+        if (this.actIndex < CINEMA_ACTS.length - 1) {
+          this._enterAct(this.actIndex + 1, { announce: true });
+          return;
+        } else {
+          this.actTime = act.duration;
+          this._renderFrame(act, this.actTime, 0);
+          this._showEndScreen();
+          return;
+        }
       }
-    } else if (m.mood === "hearth") {
-      const flick = 0.85 + Math.sin(this.sceneTime * 8.5) * 0.15;
-      const fire = ctx.createRadialGradient(w * 0.18, h * 0.65, 8, w * 0.22, h * 0.65, w * 0.45);
-      fire.addColorStop(0, `rgba(255, 174, 72, ${0.42 * flick})`);
-      fire.addColorStop(1, "transparent");
-      ctx.fillStyle = fire;
-      ctx.fillRect(0, 0, w, h);
-    } else if (m.mood === "war" || m.mood === "ember") {
-      const pulse = 0.75 + Math.sin(this.sceneTime * 5.2) * 0.25;
-      const heat = ctx.createLinearGradient(0, h, 0, h * 0.25);
-      heat.addColorStop(0, `rgba(255, 88, 52, ${0.42 * pulse})`);
-      heat.addColorStop(1, "transparent");
-      ctx.fillStyle = heat;
-      ctx.fillRect(0, 0, w, h);
-    } else if (m.mood === "infinity" || m.mood === "cosmic") {
-      const aura = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, w * 0.52);
-      aura.addColorStop(0, "rgba(255, 224, 146, 0.35)");
-      aura.addColorStop(0.45, "rgba(155, 93, 229, 0.26)");
-      aura.addColorStop(0.75, "rgba(82, 214, 255, 0.16)");
-      aura.addColorStop(1, "transparent");
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, w, h);
     }
-    ctx.restore();
 
-    // 2. Particules atmosphériques HD-2D (braises montantes, poussières dorées, étoiles)
-    const rising = ["war", "ember", "hearth", "awakening", "infinity"].includes(m.mood);
-    ctx.save();
-    for (let i = 0; i < this.atmoMotes.length; i += 1) {
-      const mote = this.atmoMotes[i];
-      mote.y += (rising ? -1 : 0.45) * mote.speed * dt * 2.2;
-      mote.x += (mote.drift + Math.sin(this.sceneTime * 0.9 + mote.phase) * 0.008) * dt * 2;
-      if (mote.y < -0.04) mote.y = 1.04;
-      if (mote.y > 1.04) mote.y = -0.04;
-      if (mote.x < -0.04) mote.x = 1.04;
-      if (mote.x > 1.04) mote.x = -0.04;
-
-      const twinkle = 0.45 + 0.55 * Math.sin(this.sceneTime * 2.6 + mote.phase);
-      const col = m.mood === "infinity"
-        ? PRISM_COLORS[i % PRISM_COLORS.length]
-        : m.mood === "war" || m.mood === "ember"
-          ? (i % 2 ? "#ff7a48" : "#ffd27a")
-          : m.ambient;
-
-      ctx.globalAlpha = twinkle * 0.52 * alphaScale;
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.arc(mote.x * w, mote.y * h, mote.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
+    this._renderFrame(act, this.actTime, dt > 0 ? dt : (this.paused ? 0 : rawDt * 0.35));
   }
 
-  _updateDialogue(silent = false) {
-    const sc = this.scene;
-    const box = this.root?.querySelector("#cinema-dialogue");
-    const lineEl = this.root?.querySelector("#cinema-line");
-    if (!sc || !box || !lineEl) return;
+  _renderFrame(act, t, dt) {
+    paint(this.vfxCtx,this.actIndex,t);
+    this._renderTransitionVeil(act,t);
+    this._renderDialogue(act, t);
 
-    const state = etatDialogue(sc, this.sceneTime, false);
-    const idx = state?.index ?? -1;
-
-    if (idx !== this.dialogueIndex) {
-      this.dialogueIndex = idx;
-      this.dialogueComplete = false;
-      if (idx >= 0 && !silent) audio.playSfx("click");
+    // Progression frise
+    const fill = this.segFills[this.actIndex];
+    if (fill) {
+      fill.style.transform = `scaleX(${clamp01(t / act.duration).toFixed(4)})`;
     }
 
-    if (idx < 0) {
-      box.hidden = true;
+  }
+  _renderTransitionVeil(act, t) {
+    let op = 0;
+    if (t < FADE_IN_SEC) {
+      op = 1 - smoothstep(t / FADE_IN_SEC);
+    } else if (t > act.duration - FADE_OUT_SEC && this.actIndex < CINEMA_ACTS.length - 1) {
+      op = smoothstep((t - (act.duration - FADE_OUT_SEC)) / FADE_OUT_SEC);
+    }
+    this.veilEl.style.opacity = op.toFixed(3);
+  }
+
+  _renderDialogue(act, t) {
+    const lines = act.dialogues || [];
+    let foundIdx = -1;
+    for (let i = 0; i < lines.length; i++) {
+      if (t >= lines[i].at && t <= lines[i].end) {
+        foundIdx = i;
+        break;
+      }
+    }
+
+    if (foundIdx === -1) {
+      this.dialogueIndex = -1;
+      this.dialogueComplete = false;
+      this.dialogueEl.hidden = true;
       return;
     }
 
-    if (state.complete) this.dialogueComplete = true;
-    box.hidden = false;
-    const visible = this.dialogueComplete ? state.replique.texte : state.texte;
-    if (lineEl.textContent !== visible) lineEl.textContent = visible;
-    box.dataset.complete = String(this.dialogueComplete);
-  }
+    const line = lines[foundIdx];
+    this.dialogueIndex = foundIdx;
+    this.dialogueEl.hidden = false;
 
-  _updateTimeline() {
-    if (!this.root || !this.scene) return;
-    const counter = this.root.querySelector("#cinema-counter");
-    if (counter) {
-      counter.textContent = `${this.sceneIndex + 1} / ${this.chapitre.scenes.length} · ${this.meta.title}`;
+    const elapsed = Math.max(0, t - line.at);
+    const totalChars = line.texte.length;
+    const visibleChars = this.reduced
+      ? totalChars
+      : Math.min(totalChars, Math.floor(elapsed * TYPE_CHARS_PER_SEC) + 1);
+    const textSlice = line.texte.slice(0, visibleChars);
+    if (this.lineEl.textContent !== textSlice) {
+      this.lineEl.textContent = textSlice;
     }
-    const dur = Math.max(0.01, dureeSceneEffective(this.scene));
-    const ratio = Math.min(1, this.sceneTime / dur);
-    this.root.querySelectorAll("[data-seg]").forEach((seg) => {
-      const idx = Number(seg.dataset.seg);
-      const fill = seg.querySelector("i");
-      if (!fill) return;
-      if (idx < this.sceneIndex) fill.style.transform = "scaleX(1)";
-      else if (idx === this.sceneIndex) fill.style.transform = `scaleX(${ratio})`;
-      else fill.style.transform = "scaleX(0)";
-    });
+
+    const complete = visibleChars >= totalChars;
+    this.dialogueComplete = complete;
+    this.dialogueEl.dataset.complete = String(complete);
   }
 
-  showEndScreen() {
-    if (this.finished) return;
+  _triggerShake() {
+    if (this.reduced || !this.stageEl) return;
+    this.stageEl.classList.remove("is-shaking");
+    void this.stageEl.offsetWidth;
+    this.stageEl.classList.add("is-shaking");
+    clearTimeout(this.shakeTimer);
+    this.shakeTimer = setTimeout(() => this.stageEl?.classList.remove("is-shaking"), 380);
+  }
+
+  _showEndScreen() {
     this.finished = true;
     this.paused = true;
-    if (this.raf) cancelAnimationFrame(this.raf);
-    this.raf = 0;
-    const dlg = this.root?.querySelector("#cinema-dialogue");
-    if (dlg) dlg.hidden = true;
-    this.root?.querySelector("#cinema-end")?.classList.remove("hidden");
-    this.root?.classList.add("controls-visible");
-    audio.playSfx("victory");
+    this.dialogueEl.hidden = true;
+    this.segFills.forEach((f) => { f.style.transform = "scaleX(1)"; });
+    this.endEl.classList.remove("hidden");
+    this.root.classList.add("controls-visible");
   }
 
-  close({ silent = false } = {}) {
-    if (this.raf) cancelAnimationFrame(this.raf);
-    this.raf = 0;
-    clearTimeout(this.idleTimer);
-    this.running = false;
-    this.paused = false;
-    this.finished = false;
-    window.removeEventListener("keydown", this._onKeyDown);
-    document.removeEventListener("visibilitychange", this._onVisibility);
-    this.particules.clear();
-    this.playedSfx.clear();
-    this.currentMusic = null;
-    clearLayerCache();
-    clearSkyCache();
-    this.root?.remove();
-    this.root = null;
-    document.body.classList.remove("cinema-open");
-    if (!silent) audio.playMusic("portal");
-  }
-}
-
-export function getPrologueDuration() {
-  return dureeChapitreEffective(CHAPITRES[0]);
+  // =========================================================================
+  // COUCHE VFX ATMOSPHÉRIQUE HD (CANVAS 2D)
+  // =========================================================================
+  _syncCanvasSize() { this.vfxCanvas.width=480; this.vfxCanvas.height=270; }
 }

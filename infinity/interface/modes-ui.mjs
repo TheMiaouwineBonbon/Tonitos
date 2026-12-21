@@ -747,7 +747,8 @@ export function openSettingsModal(app) {
       </label>
       <label><input type="checkbox" id="set-hc" ${s.highContrast ? "checked" : ""}> Contraste renforcé</label>
       <label><input type="checkbox" id="set-rm" ${s.reducedMotion ? "checked" : ""}> Réduire les animations et particules</label>
-      <label><input type="checkbox" id="set-eco" ${s.graphicsQuality==="eco"?"checked":""}> Économie d’énergie · moins de particules</label>
+      <label>Graphismes <select id="set-eco">${Object.entries({auto:"Automatique",eco:"Bas",standard:"Moyen",high:"Élevé"}).map(([v,n])=>`<option value="${v}" ${s.graphicsQuality===v?'selected':''}>${n}</option>`).join('')}</select></label>
+      <button class="btn" type="button" id="install-game">Installer sur l’écran d’accueil</button>
       <label><input type="checkbox" id="set-soft" ${s.softLight?"checked":""}> Atténuer les éclats et les secousses</label>
       <button class="btn" type="button" id="set-offline">Conserver les illustrations des cartes hors ligne</button>
       <small role="status" id="offline-state">Téléchargement facultatif sur cet appareil · Wi-Fi conseillé.</small>
@@ -779,10 +780,15 @@ export function openSettingsModal(app) {
     }catch{status.textContent="Stockage hors ligne indisponible sur cet appareil."}
     finally{button.disabled=false}
   };
+  document.getElementById('install-game')?.addEventListener('click',async()=>{
+    if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)return app.toast('Application déjà installée.')
+    if(!installEvent)return app.toast('Menu du navigateur ou Partager → Ajouter à l’écran d’accueil.')
+    const prompt=installEvent;installEvent=null;await prompt.prompt()
+  })
   document.getElementById("set-save")?.addEventListener("click", () => {
     s.musicVolume = Number(document.getElementById("set-music").value);
     s.sfxVolume = Number(document.getElementById("set-sfx").value);
-    s.graphicsQuality=document.getElementById("set-eco").checked?"eco":"auto";
+    s.graphicsQuality=document.getElementById("set-eco").value;
     s.softLight=document.getElementById("set-soft").checked;
     s.fontScale = Number(document.getElementById("set-font").value);
     s.animSpeed = Number(document.getElementById("set-speed").value);
@@ -858,3 +864,6 @@ export function openPuzzleEditorModal(app) {
     });
   });
 }
+
+let installEvent
+if(typeof window!=='undefined')window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEvent=event})

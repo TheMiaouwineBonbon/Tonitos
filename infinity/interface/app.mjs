@@ -32,7 +32,7 @@ import { BoardController } from "./board-ui.mjs";
 import { DeckbuilderView } from "./deckbuilder-ui.mjs";
 import { CodexView } from "./codex-ui.mjs";
 import { ExpeditionView } from "./expedition-ui.mjs";
-import {hub} from './chronicles3.mjs';
+import {hub,recover} from './chronicles3.mjs';
 import { SanctuaryView } from "./sanctuary-ui.mjs";
 import {conquest} from './conquest.mjs';
 import { CampaignView } from "./campaign-ui.mjs";
@@ -106,6 +106,7 @@ class InfinityApp {
 
       this.saveCurrentProfile({ skipCloud: true });
       this.syncCloudOnStartup();
+      if(!new URLSearchParams(location.search).has('room') && recover(this))return;
       this.maybePlayIntroSequence();
       if(this.profile.accountType==="guest")this.toast("Invité · progression limitée à cette session.");
 

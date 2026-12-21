@@ -25,7 +25,11 @@ export function ambience(b,me){
  root.style.setProperty('--stage3',Math.min(0.6,.12*(me.deity?.stage||1)));
  if(b.skySession===b.session)return;
  b.skySession=b.session;
- root.classList.remove('eco3');
+ const auto=!s.graphicsQuality||s.graphicsQuality==='auto'
+ const levels=['eco','standard','high']
+ let level=auto?(navigator.deviceMemory<=2||navigator.hardwareConcurrency<=4?0:matchMedia('(pointer:coarse)').matches?1:2):levels.indexOf(s.graphicsQuality)
+ const apply=()=>{root.dataset.quality=levels[level]||'high';root.classList.toggle('eco3',level===0)}
+ apply()
  if(s.reducedMotion||reduced())return;
  const sky=document.createElement('div');sky.id='sky3';root.append(sky);
  if(s.weather!==false)for(let i=0;i<18;i++){
@@ -33,15 +37,18 @@ export function ambience(b,me){
   mote.style.cssText='left:'+((i*37)%100)+'%;animation-delay:-'+i*1.7+'s;animation-duration:'+(7+i%6)+'s;font-size:'+(10+i%4*3)+'px';
   sky.append(mote);
  }
- if(s.adaptive===false)return;
+ if(!auto)return;
+ let stable=0;const session=b.session;
  let frames=0,last=performance.now();
  function measure(now){
-   if(b.session!==b.skySession||!sky.isConnected)return;
+   if(b.session!==session||!sky.isConnected)return;
    if(document.hidden){frames=0;last=now}
    if(now-last>1800){
      const fps=1000*frames/(now-last);
-     if(fps<33)root.classList.add('eco3');
-     if(fps>51)root.classList.remove('eco3');
+     if(fps<38){level=Math.max(0,level-1);stable=0}
+     else if(fps>54&&++stable>=4){level=Math.min(2,level+1);stable=0}
+     else if(fps<=54)stable=0
+     apply()
      frames=0;last=now;
    }
    frames++;requestAnimationFrame(measure);
