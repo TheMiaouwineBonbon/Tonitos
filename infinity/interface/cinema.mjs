@@ -210,6 +210,7 @@ export class CinemaPlayer {
       new Promise((r) => setTimeout(r, 2000))
     ]);
     if (!this.root) return;
+    drawRenaPortraitCanvas(root.querySelector(".cinema-portrait-canvas"));
     this.root.dataset.state = "playing";
     this.running = true;
     this.paused = false;
@@ -604,5 +605,5 @@ export class CinemaPlayer {
   // =========================================================================
   // COUCHE VFX ATMOSPHÉRIQUE HD (CANVAS 2D)
   // =========================================================================
-  _syncCanvasSize() { this.vfxCanvas.width=480; this.vfxCanvas.height=270; }
+  _syncCanvasSize() { this.vfxCanvas.width=960; this.vfxCanvas.height=540;this.vfxCtx.setTransform(2,0,0,2,0,0); }
 }

@@ -31,8 +31,9 @@ const { sin, cos, round: R, floor: F, abs, min, max, PI } = Math;
 export const ENERGY_COLS = Object.freeze(["#fff2b2", "#52d6ff", "#cc7dff", "#ff6654", "#5ce89b"]);
 
 // 100 % code : aucun chargement image bloquant !
+import {loadModels,models,drawRig} from "./rig.mjs";
 export function preloadStageSprites() {
-  return Promise.resolve([]);
+  return loadModels();
 }
 
 export const rand = (i) => abs(sin(i * 42.77 + 5.13) * 4394.17) % 1;
@@ -318,7 +319,7 @@ export function createPainter(c, t) {
     } = opts;
 
     const seq = [1, 2, 3, 2];
-    const pose = mode === "walk" ? seq[F(t * speed + phase) % 4] : 0;
+    const pose = mode === "walk" ? seq[F(t * speed + phase) % 4] : (t+phase)%3.8<.12?4:0;
     const sp = getPnjSprite(kind, pose);
     if (!sp) return;
 
@@ -348,6 +349,7 @@ export function createPainter(c, t) {
     c.globalAlpha = alpha;
     c.translate(rx, ry + bob);
     c.scale(dir >= 0 ? 1 : -1, 1);
+    c.imageSmoothingEnabled=true;
     c.drawImage(sp.canvas, R(-dw / 2), -dh, dw, dh);
     c.restore();
 
@@ -388,14 +390,14 @@ export function createPainter(c, t) {
 
     const meta = CAST[id];
     const h = R(heightPx * meta.scale);
-    const pose = hit > 0.06 ? 4+R(hit*8) : step>0.2 ? [0,1,0,2][F(t*12+id)%4] :
+    const pose = hit > 0.06 ? 4+max(1,R(hit*8)) : step>0.2 ? [0,13,0,14][F(t*12+id)%4] :
       (t+id*.53)%3.7 < .115 ? 4 : [0,1,0,2][F(t*2.7+id)%4];
-    const sp = getCharacterSprite(id, pose);
+    const sp = models[id] || getCharacterSprite(id, pose);
     if (!sp) return;
 
-    const scale = h / sp.h;
-    const dw = R(sp.w * scale);
-    const dh = R(sp.h * scale);
+    const scale = h / 148;
+    const dw = R(sp.w * h/sp.h);
+    const dh = R(h);
     const u = t * 3.1 + id * 1.7;
 
     const walkHop = step > 0 ? abs(sin(t * 11 + id)) * 4.5 * step : 0;
@@ -429,7 +431,7 @@ export function createPainter(c, t) {
     }
 
     if (hit > 0.32) {
-      const ghost = getCharacterSprite(id, pose, meta.magic);
+      const ghost = models[id] || getCharacterSprite(id, pose, meta.magic);
       if (ghost) {
         for (let gIdx = 2; gIdx >= 1; gIdx--) {
           c.save();
@@ -446,10 +448,12 @@ export function createPainter(c, t) {
     c.translate(drawX, drawY);
     c.rotate(tilt);
     c.scale(dir * (1 + hit * 0.05), 1 - hit * 0.04);
-    c.drawImage(sp.canvas, R(-dw / 2), -dh, dw, dh);
+    c.imageSmoothingEnabled=true;
+    const grip=models[id]?drawRig(c,sp,id,t,dw,dh,hit,step):null;
+    if(!grip)c.drawImage(sp.canvas,R(-dw/2),-dh,dw,dh);
 
     if (flash > 0.08) {
-      const wSp = getCharacterSprite(id, pose, "#ffffff");
+      const wSp = models[id]?null:getCharacterSprite(id, pose, "#ffffff");
       if (wSp) {
         c.globalAlpha = min(0.75, flash);
         c.drawImage(wSp.canvas, R(-dw / 2), -dh, dw, dh);
@@ -459,7 +463,7 @@ export function createPainter(c, t) {
     if(id===7){
       // L'épée suit le poing cuirassé, y compris pendant la fente.
       const extension=pose>=5?(pose-4)/8:0;
-      const x=(24+9*extension)*scale, y=(82-20*extension+(pose===1?-1:0))*scale-dh;
+      const x=grip?.x??(24+9*extension)*scale, y=grip?.y??((82-20*extension+(pose===1?-1:0))*scale-dh);
       const angle=-1.24+hit*.99+sin(u)*.065, dx=cos(angle),dy=sin(angle);
       const blade=(r,b)=>[x+scale*(dx*r-dy*b),y+scale*(dy*r+dx*b)];
       const edge=(r,b,s,d,col,w)=>line(...blade(r,b),...blade(s,d),col,w);
@@ -471,13 +475,13 @@ export function createPainter(c, t) {
       oval(x,y,4,4,"#242036");box(x-3,y-2,6,2,"#8897ae");
       glow(...blade(40,0),12+hit*15,"#ff573955");
     }
-    drawSignatureFx(meta, dw, dh, hit, u);
+    drawSignatureFx(meta, dw, dh, hit, u,grip);
     c.restore();
   }
 
-  function drawSignatureFx(meta, sw, sh, hit, u) {
-    const fx = meta.fx==="daemon"?(-22-hit*9)*sw/104:(meta.focus.x - 0.5) * sw;
-    const fy = meta.fx==="daemon"?-sh+(82-hit*22)*sh/148:-sh + meta.focus.y * sh;
+  function drawSignatureFx(meta, sw, sh, hit, u,grip) {
+    const fx = grip?grip.x:meta.fx==="daemon"?(-22-hit*9)*sw/104:(meta.focus.x - 0.5) * sw;
+    const fy = grip?grip.y:meta.fx==="daemon"?-sh+(82-hit*22)*sh/148:-sh + meta.focus.y * sh;
 
     switch (meta.fx) {
       case "ulgod": {
@@ -581,11 +585,12 @@ export function createPainter(c, t) {
     box(-cw / 2 + 3, -ch / 2 + 3, cw - 6, ch - 20, bg);
     glow(0, -10, 30, meta.magic + "66");
 
-    const sp = getCharacterSprite(id, 0);
+    const sp = models[id] || getCharacterSprite(id, 0);
     if (sp) {
       const s = 76 / sp.h;
       const dw = R(sp.w * s);
       const dh = R(sp.h * s);
+      c.imageSmoothingEnabled=true;
       c.drawImage(sp.canvas, R(-dw / 2), -ch / 2 + 4, dw, dh);
     }
 

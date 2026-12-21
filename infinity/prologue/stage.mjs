@@ -30,7 +30,6 @@ import {
   DEMON,
   ROBOT,
   ORC,
-  MORTVIVANT,
   CREATURE_MARINE,
   BETE_CORROMPUE
 } from "./histoire-sprites.mjs";
@@ -95,12 +94,12 @@ export function paint(c, a, t) {
   function gildedTitle(x,y,text,sub,color){
     const grad=c.createLinearGradient(x-110,0,x+110,0);
     for(const [k,v] of [[0,"00"],[.2,"cb"],[.5,"fe"],[.8,"cb"],[1,"00"]])grad.addColorStop(k,"#100e23"+v);
-    box(x-110,y-17,220,68,grad);
+    box(x-110,y-9,220,42,grad);
     for(const d of [-1,1]){
       for(let j=0;j<86;j++)box(x+d*(6+j),y+18,1,1,j%5===0?color:GOLD);
       line(x+d*5,y+18,x,y+14,GOLD);line(x+d*5,y+18,x,y+22,GOLD);
     }
-    box(x-1,y+17,3,3,color);label(text,x,y-4,2,"#fff4d2");label(sub,x,y+28,1,color);
+    box(x-1,y+17,3,3,color);label(text,x,y-4,2,"#fff4d2");label(sub,x,y+22,1,color);
   }
   function atmosphere(){
     const warm=[0,1,9,10].includes(a);
@@ -376,8 +375,8 @@ export function paint(c, a, t) {
           drawBush(c, tx + 14, 206 + (i % 2) * 10, 9, i + 7);
         }
         // Voyageuse et elfe forestier pur code marchant sur la route
-        drawCodePnj("elfe", 214 + lt * 20, 216, 48, { dir: 1, mode: "walk", speed: 6.6, phase: 2 });
-        drawCodePnj("voyageuse", 174 + lt * 20, 218, 50, { dir: 1, mode: "walk", speed: 7.0, lanternGlow: true });
+        drawCodePnj("elfe", 231 + lt * 17, 216, 109, { dir: 1, mode: "walk", speed: 6.6, phase: 2 });
+        drawCodePnj("voyageuse", 147 + lt * 17, 218, 113, { dir: 1, mode: "walk", speed: 7.0, lanternGlow: true });
 
         for (let i = 0; i < 34; i++) {
           const lx = rand(i * 3) * 480 + sin(t * 1.4 + i) * 8;
@@ -490,8 +489,8 @@ export function paint(c, a, t) {
           if(x<205)box(x,crest+rand(x)*38,2,2,"#ffaf58");
         }
         // La voyageuse fuyant le cataclysme divin sur la berge
-        drawCodePnj("voyageuse", ((t * 36 + 34) % 205), 216, 40, { dir: 1, mode: "walk", speed: 10.5, lanternGlow: true });
-        drawCodePnj("elfe", ((t * 34 + 98) % 205), 217, 40, { dir: 1, mode: "walk", speed: 10.5, phase: 2 });
+        drawCodePnj("voyageuse", ((t * 29 + 34) % 330)-38, 236, 112, { dir: 1, mode: "walk", speed: 10.5, lanternGlow: true });
+        drawCodePnj("elfe", ((t * 29 + 123) % 330)-38, 237, 114, { dir: 1, mode: "walk", speed: 10.5, phase: 2 });
       } else if (phase === 1) {
         // Piliers de lumière d'Aldia vs lames d'ombre de Nilith
         for (let i = 0; i < 3; i++) {
@@ -587,7 +586,7 @@ export function paint(c, a, t) {
       }
 
       // La voyageuse avançant prudemment dans les cendres, lanterne allumée
-      drawCodePnj("voyageuse", 86 + t * 8, 212, 46, { dir: 1, mode: "walk", speed: 4.8, lanternGlow: true });
+      drawCodePnj("voyageuse", 86 + t * 8, 212, 92, { dir: 1, mode: "walk", speed: 4.8, lanternGlow: true });
 
       // Pluie de cendres et braises
       for (let i = 0; i < 72; i++) {
@@ -669,7 +668,7 @@ export function paint(c, a, t) {
         box(0, 188, 480, 82, "#241c33");
         box(0, 188, 480, 4, "#594868");
         for (let i = 0; i < 4; i++) {
-          drawModel(6 + i, 96 + i * 94 + min(18, t * 5), 206, 88, { dir: 1, step: 0.78, aura: false });
+          drawModel(6 + i, 65 + i * 110 + min(18, t * 5), 216, 151, { dir: 1, step: 0.78, aura: false });
         }
       } else if (heroId === 6) {
         // MARINÉHOTE : Clairière enchantée + elfes émerveillés + fleurs éclosant
@@ -685,8 +684,8 @@ export function paint(c, a, t) {
         box(0, 182, 480, 4, "#3b8a54");
         for (let i = 0; i < 6; i++) oak(22 + i * 92, 198, 86 + (i % 2) * 20, i + 40);
         // La voyageuse & un elfe pur code contemplant la magie de Marinéhote
-        drawCodePnj("elfe", 68, 206, 48, { dir: 1, mode: "idle", phase: 2 });
-        drawCodePnj("voyageuse", 118, 208, 52, { dir: 1, mode: "idle", lanternGlow: true, emote: "spark" });
+        drawCodePnj("elfe", 65, 217, 171, { dir: 1, mode: "idle", phase: 2 });
+        drawCodePnj("voyageuse", 168, 219, 174, { dir: 1, mode: "idle", lanternGlow: true, emote: "spark" });
         for (let i = 0; i < 12; i++) {
           const fx = 16 + i * 41;
           const hFl = R(min(1, lt / 1.8) * (24 + (i % 3) * 14));
@@ -706,8 +705,8 @@ export function paint(c, a, t) {
           box(bx + 10, 26, 4, 48, GOLD);
           sigil(bx + 12, 54, 9, GOLD, 0.4);
         }
-        drawCodePnj("garde", 98, 208, 54, { dir: 1, mode: "idle", emote: "!" });
-        drawCodePnj("garde", 174, 204, 50, { dir: 1, mode: "idle", phase: 2 });
+        drawCodePnj("garde", 66, 218, 175, { dir: 1, mode: "idle", emote: "!" });
+        drawCodePnj("garde", 169, 214, 170, { dir: 1, mode: "idle", phase: 2 });
       } else if (heroId === 8) {
         // DAEMON : Cimetière lunaire + morts-vivants + éclairs sur le bras bionique
         skyBands(["#07091c", "#131838", "#232a54", "#3c4374"], 186);
@@ -735,17 +734,17 @@ export function paint(c, a, t) {
           box(gx + 6, sy, 2, 3, "#d6f7ff");
         }
         // Silhouettes de morts-vivants défiées par Daemon + éclair du ciel
-        drawNpc(MORTVIVANT, 82, 208, { scale: 1.7, step: 0.6, phase: 0 });
-        drawNpc(MORTVIVANT, 158, 212, { scale: 1.8, step: 0.5, phase: 2 });
+        drawCodePnj("revenant",64,214,167,{mode:"idle"});
+        drawCodePnj("revenant",169,218,172,{mode:"idle",phase:2});
         if (sin(t * 7) > 0.55) pixelBolt(312, 0, 316, 118, "#52d6ff", 29);
       } else if (heroId === 9) {
         // DYKLANNE : Taverne chaleureuse + tavernier derrière le bar + voyageuse !
         drawCleanTavern({
           showBar: true,
           showFireplace: true,
-          behindBar: () => drawCodePnj("tavernier", 216, 162, 50, { dir: 1, mode: "idle" })
+          behindBar: () => drawCodePnj("tavernier", 212, 178, 136, { dir: 1, mode: "idle" })
         });
-        drawCodePnj("voyageuse", 148, 208, 58, { dir: 1, mode: "idle", lanternGlow: true, emote: "spark" });
+        drawCodePnj("voyageuse", 88, 215, 159, { dir: 1, mode: "idle", lanternGlow: true, emote: "spark" });
         for (let i = 0; i < 20; i++) {
           box(400 + sin(i + t * 2) * 18, 160 - ((i * 13 + t * 24) % 74), 2, 2, GOLD);
         }
@@ -759,7 +758,7 @@ export function paint(c, a, t) {
           aura: false,
           hit: heroId === 7 || heroId === 8 ? max(0, sin(t * 3.4) * 0.45) : 0
         });
-        gildedTitle(127,90,meta.name,meta.sub,meta.magic);
+        gildedTitle(127,11,meta.name,meta.sub,meta.magic);
       }
       break;
     }
@@ -863,14 +862,14 @@ export function paint(c, a, t) {
       drawCleanTavern({
         showBar: true,
         showFireplace: true,
-        behindBar: () => drawCodePnj("tavernier", 204, 160, 48, { dir: 1, mode: "idle" })
+        behindBar: () => drawCodePnj("tavernier", 182, 170, 105, { dir: 1, mode: "idle" })
       });
       // La voyageuse & l'elfe observent la partie de Spellaho entre Dyklanne et Connor !
-      drawCodePnj("voyageuse", 232, 186, 58, { dir: -1, mode: "idle", lanternGlow: true, emote: "card" });
-      drawCodePnj("elfe", 280, 186, 56, { dir: -1, mode: "idle", phase: 2, emote: "!" });
+      drawCodePnj("voyageuse", 233, 190, 113, { dir: -1, mode: "idle", lanternGlow: true, emote: "card" });
+      drawCodePnj("elfe", 284, 190, 112, { dir: -1, mode: "idle", phase: 2, emote: "!" });
 
       // Dyklanne & Connor face à face autour de la table
-      drawModel(9, 108, 212, 128, { dir: 1, shadow: false, aura: false });
+      drawModel(9, 99, 212, 144, { dir: 1, shadow: false, aura: false });
       drawModel(7, 362, 212, 134, { dir: -1, shadow: false, aura: false });
 
       drawTableForeground(176);
@@ -917,9 +916,9 @@ export function paint(c, a, t) {
         drawCleanTavern({
           showBar: true,
           showFireplace: true,
-          behindBar: () => drawCodePnj("tavernier", 216, 160, 48, { dir: 1, mode: "idle" })
+          behindBar: () => drawCodePnj("tavernier", 188, 167, 107, { dir: 1, mode: "idle" })
         });
-        drawCodePnj("voyageuse", 242, 186, 56, { dir: 1, mode: "idle", lanternGlow: true, emote: "card" });
+        drawCodePnj("voyageuse", 249, 191, 118, { dir: 1, mode: "idle", lanternGlow: true, emote: "card" });
         drawModel(9, 128, 212, 122, { dir: 1, shadow: false, aura: false });
         drawModel(6, 344, 212, 128, { dir: -1, shadow: false, aura: false });
         drawTableForeground(176);
@@ -938,24 +937,24 @@ export function paint(c, a, t) {
         });
         box(204, 200, 68, 14, "#6b3c22");
         box(204, 200, 68, 2, "#a86c3e");
-        drawCodePnj("voyageuse", 118 + lt * 26, 218, 52, { dir: 1, mode: "walk", speed: 6.8, emote: "card" });
-        drawCodePnj("elfe", 304, 214, 50, { dir: -1, mode: "idle", phase: 2, emote: "spark" });
+        drawCodePnj("voyageuse", 89 + lt * 15, 218, 122, { dir: 1, mode: "walk", speed: 6.8, emote: "card" });
+        drawCodePnj("elfe", 340, 214, 119, { dir: -1, mode: "idle", phase: 2, emote: "spark" });
         for (let j = 0; j < 3; j++) drawSpellahoCard(198 + j * 40, 152 + sin(t * 3 + j) * 3, j + 6, 0.46);
       } else if (t < 11.8) {
         // 3. L'Académie : étudiants mages & voyageuse autour des cartes
         const lt = t - 7.9;
         drawAcademyScene(c, { W: 480, H: 270, temps: t });
-        drawCodePnj("etudiant", 156, 216, 54, { dir: 1, mode: "idle", emote: "card" });
-        drawCodePnj("etudiant", 322, 216, 54, { dir: -1, mode: "idle", phase: 2, emote: "!" });
-        drawCodePnj("voyageuse", 76 + lt * 16, 216, 52, { dir: 1, mode: "walk", speed: 6.2, lanternGlow: true });
+        drawCodePnj("etudiant", 136, 216, 117, { dir: 1, mode: "idle", emote: "card" });
+        drawCodePnj("etudiant", 342, 216, 117, { dir: -1, mode: "idle", phase: 2, emote: "!" });
+        drawCodePnj("voyageuse", 38 + lt * 5, 216, 118, { dir: 1, mode: "walk", speed: 6.2, lanternGlow: true });
         for (let j = 0; j < 3; j++) drawSpellahoCard(192 + j * 48, 148 + sin(t * 3 + j) * 3, j, 0.48);
       } else {
         // 4. Le Palais Royal : Gardes Royaux & Nobles en duel devant le trône !
         drawPalaceScene(c, { W: 480, H: 270, temps: t });
-        drawCodePnj("garde", 76, 204, 54, { dir: 1, mode: "idle" });
-        drawCodePnj("garde", 404, 204, 54, { dir: -1, mode: "idle", phase: 2 });
-        drawCodePnj("noble", 158, 218, 56, { dir: 1, mode: "idle", emote: "card" });
-        drawCodePnj("noble", 322, 218, 56, { dir: -1, mode: "idle", phase: 3, emote: "!" });
+        drawCodePnj("garde", 50, 204, 110, { dir: 1, mode: "idle" });
+        drawCodePnj("garde", 430, 204, 110, { dir: -1, mode: "idle", phase: 2 });
+        drawCodePnj("noble", 145, 218, 123, { dir: 1, mode: "idle", emote: "card" });
+        drawCodePnj("noble", 335, 218, 123, { dir: -1, mode: "idle", phase: 3, emote: "!" });
         for (let j = 0; j < 3; j++) drawSpellahoCard(192 + j * 48, 152 + sin(t * 3 + j) * 3, j + 3, 0.48);
       }
       break;
@@ -1015,7 +1014,7 @@ export function paint(c, a, t) {
       // La voyageuse pur code s'approchant face à la table lumineuse au moment de l'appel
       if (t > 4.6) {
         const jAlpha = min(1, (t - 4.6) / 1.4);
-        drawCodePnj("voyageuse", 118, 224, 72, { dir: 1, mode: "idle", lanternGlow: true, alpha: jAlpha });
+        drawCodePnj("voyageuse", 118, 224, 140, { dir: 1, mode: "idle", lanternGlow: true, alpha: jAlpha });
       }
       break;
     }
