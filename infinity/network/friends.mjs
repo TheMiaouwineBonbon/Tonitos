@@ -44,6 +44,7 @@ export class Friends {
  }
  status(detail){this.onStatusChange?.({status:'connected',detail})}
  disconnect(){
+   this.stopRecovery?.();this.stopRecovery=null;this.retryLink=null;
    const peer=this.peer;this.peer=null;peer?.destroy();this.side=null;this.state=null;this.links=new Map();this.guest=null;
    this.pending?.({ok:false,error:'Connexion fermée.'});this.pending=null;
  }
@@ -54,8 +55,8 @@ export class Friends {
    await new Promise((ok,fail)=>{
      const timer=setTimeout(()=>fail(Error('Service de connexion indisponible. Réessaie.')),14000);
      peer.once('open',()=>{clearTimeout(timer);ok()});
-     peer.on('error',e=>{clearTimeout(timer);fail(Error(e.message));this.status('Connexion impossible · '+e.type);this.fail?.(Error('Salon inaccessible. Vérifie le code et le réseau.'))});
-     peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
+     peer.on('error',e=>{if(peer!==this.peer)return;if(this.retryLink&&e.type==='peer-unavailable'){this.retryLink();return}clearTimeout(timer);fail(Error(e.message));this.status('Connexion impossible · '+e.type);this.fail?.(Error('Salon inaccessible. Vérifie le code et le réseau.'))});
+     peer.on('disconnected',()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()});
    });
    return peer;
  }
@@ -82,7 +83,7 @@ export class Friends {
            if(resume){
              for(const [old,r] of this.links)if(r==='opponent'){this.links.delete(old);old.close()}
            }else if(!watch)this.guest={...slot(msg.payload,this.app.catalog),key:msg.payload.key};
-           this.links.set(link,role);
+           this.links.set(link,role);if(resume)this.status("Adversaire reconnecté");
            if(resume){this.broadcast();this.runBoss()}else if(!watch)this.start();else link.send({room:this.room(role)});
          }else if(role==='opponent'){
            if(msg.type==='action')this.act(role,msg.action,msg.version);
@@ -155,22 +156,52 @@ export class Friends {
    payload={...payload,key:prior?.code===id&&prior.side==='opponent'?prior.payload.key:crypto.randomUUID()};
    const peer=await this.open(prefix+crypto.randomUUID());
    this.side=payload.role==='spectator'?'spectator':'opponent';this.code=id;
-   const link=this.link=peer.connect(prefix+id,{reliable:true});
+   let connected=false,attempt=0,retry,deadline,done=false
+   const lost=()=>{
+     if(done||this.peer!==peer||retry||!connected)return
+     clearTimeout(deadline)
+     this.pending?.({ok:false,error:'Connexion interrompue. Vérifie le plateau après la reprise.'})
+     this.onStatusChange?.({status:'reconnecting',detail:'Reconnexion au salon '+id+'…'})
+     retry=setTimeout(()=>{
+       retry=null
+       if(this.peer!==peer||done)return
+       if(peer.destroyed){this.app.toast('Reprends le salon depuis Multijoueur.');return}
+       if(navigator.onLine===false||peer.disconnected){lost();return}
+       attach()
+     },Math.min(10000,800*2**Math.min(4,attempt++)))
+   }
+   const online=()=>{if(!this.link?.open)lost()}
+   window.addEventListener('online',online)
+   this.stopRecovery=()=>{done=true;clearTimeout(retry);clearTimeout(deadline);window.removeEventListener('online',online)}
+   let attach
    return new Promise((resolve,reject)=>{
      const timer=setTimeout(()=>this.fail?.(Error('Connexion impossible. Essaie un autre réseau.')),22000);
-     this.fail=err=>{clearTimeout(timer);this.fail=null;peer.destroy();reject(err)};
-     link.on('open',()=>link.send({type:'join',payload}));
-     link.on('close',()=>{if(peer!==this.peer||peer.destroyed)return;this.app.toast('Connexion perdue. Reprends le salon dans Multijoueur.');this.status('Hôte déconnecté');this.pending?.({ok:false,error:'Connexion fermée.'})});
+     this.fail=err=>{this.stopRecovery?.();clearTimeout(timer);this.fail=null;peer.destroy();reject(err)};
+     attach=()=>{
+     const old=this.link
+     const link=this.link=peer.connect(prefix+id,{reliable:true})
+     old?.close()
+     if(connected)deadline=setTimeout(lost,12000)
+     link.on('open',()=>link.send({type:'join',payload}))
+     link.on('error',()=>{if(link===this.link)lost()})
+     link.on('close',()=>{if(link===this.link)lost()})
      link.on('data',m=>{
+       if(link!==this.link||peer!==this.peer||done)return
+       if(m.error&&attempt){this.stopRecovery();this.app.toast(m.error);return}
        if(m.error){this.fail?.(Error(m.error));this.pending?.({ok:false,error:m.error});return}
        if(!m.room)return;
        if(peer!==this.peer)return;
        if(m.room.match?.phase==='over')this.forget();else if(this.side==='opponent')this.remember({side:'opponent',payload,code:id});
+       if(attempt)this.app.toast('Connexion rétablie · plateau synchronisé')
+       clearTimeout(deadline);clearTimeout(retry);retry=null;attempt=0
+       connected=true;this.retryLink=lost;this.status('En ligne · '+id)
+       if(m.room.match?.phase==='over')connected=false
        clearTimeout(timer);this.fail=null;this.lastVersion=m.room.matchVersion;
        this.pending?.({ok:true,room:m.room,events:m.room.match?.lastEvents});
        this.onUpdate?.(m.room);
        resolve({code:id,room:m.room,side:this.side});
      });
+     };attach()
    });
  }
  act(role,action,version){

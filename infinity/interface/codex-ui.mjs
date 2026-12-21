@@ -32,7 +32,7 @@ export class CodexView {
   openFullscreenCard(card) {
     const isFav = this.app.profile.favorites.includes(card.id);
     this.app.openModal(`
-      <div style="display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start;">
+      <div class="touch-reading" style="display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start;">
         <img src="${escapeHtml(card.imageResolved)}" alt="${escapeHtml(card.name)}" id="art-zoom" role="button" tabindex="0" aria-label="Agrandir l’illustration" style="width:100%;border-radius:12px;border:2px solid var(--border-gold);">
         <div>
           <h2 style="font-family:var(--font-display);color:var(--text-gold);margin:0 0 4px;">${escapeHtml(card.name)}</h2>

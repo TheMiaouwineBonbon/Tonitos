@@ -93,3 +93,16 @@ body.eco3 .duel-altar *{backdrop-filter:none!important}
  .in-match .duel-altar>.hand-guide{top:6%;bottom:auto!important}
  .in-match .duel-altar>.table-lands.north{top:12%!important;height:10%!important}
 }
+
+@media(max-width:700px){
+ .touch-reading{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;max-height:80dvh;overflow:auto;overscroll-behavior:contain;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+ .touch-reading #art-zoom{max-height:32dvh;object-fit:contain}
+ .touch-reading .btn{min-height:44px}
+ .touch-reading h2{font-size:21px}
+ .in-match .inf-card{-webkit-touch-callout:none;user-select:none}
+}
+
+@media(max-width:700px){
+ #modal-backdrop:has(.touch-reading){padding:0;justify-content:center}
+ #modal-box:has(.touch-reading){width:94vw;max-width:94vw;min-width:0;margin:auto;box-sizing:border-box;padding:14px}
+}
