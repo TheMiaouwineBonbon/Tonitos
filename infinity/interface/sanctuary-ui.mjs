@@ -37,7 +37,9 @@ export class SanctuaryView{
     <button class="btn" id="vgains">Voir les gains et les probabilités</button></div><div class="vbuy">${pt.costSingle?price(5,5):''}${price(20,pt.costMulti)}<small>+1 vœu par tirage, quel que soit le format</small></div></div>
     <p>Chaque partie rapporte <b>100 Or et 1 Cristal</b>. Une victoire en ligne ajoute <b>1 Fragment</b>. Un seul exemplaire débloque la carte dans Mes decks, dans la limite des copies autorisées.</p>
     <div class="vhead"><h3>Aperçu des gains</h3><span>${fmt(items.reduce((s,x)=>s+(p.ownedCards[x.card.id]?0:x.probability),0))} de chance de nouveauté par carte</span></div><div class="reward-grid"></div>`;
-    body.querySelector('.vhero').style.backgroundImage='linear-gradient(90deg,#100b1ceb,#130e2088,#160d20ed),url("'+c.get(pt.cover).imageResolved+'")';
+    const hero=body.querySelector('.vhero');
+    hero.dataset.portal=pt.id;
+    hero.style.setProperty('--scene','url("'+new URL(c.get(pt.cover).imageResolved,document.baseURI).href+'")');
     body.querySelector('#vgains').onclick=()=>go('pool');
     tiles(items.filter((x,i)=>items.findIndex(y=>classifyCardRarity(x.card)===classifyCardRarity(y.card))===i),body.querySelector('.reward-grid'));
     for(const b of body.querySelectorAll('[data-count]'))b.onclick=()=>{

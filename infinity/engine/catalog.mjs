@@ -243,6 +243,8 @@ for (const [largeur, hauteur, anchors] of [
 }
 
 export function cardFraming(card) {
+  if(['nid-ruche','reine-parasite'].includes(card.id))return {dimensions:{largeur:1264,hauteur:843},position:'50% 45%'};
+  if(['gardien-parasite','parasite-renard'].includes(card.id))return {dimensions:{largeur:1364,hauteur:768},position:newArtFocus.get(card.id)+'% 50%'};
   if(newArtFocus.has(card.id)){
     const [largeur,hauteur]=card.id==='trios-heros'?[1448,1086]:card.id==='fureur-divine'?[1774,887]:[1672,941];
     return {dimensions:{largeur,hauteur},position:newArtFocus.get(card.id)+'% 50%'};

@@ -21,7 +21,7 @@
 .vportals img,.vportals button:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;z-index:-2}
 .vportals button:after{content:'';background:linear-gradient(transparent,#120a1cf5 84%);z-index:-1}
 .vportals span{display:block;color:#ffdf91;font:600 12px system-ui}
-.vhero{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding:clamp(16px,3vw,40px);background-size:cover;background-position:center 32%;border-radius:16px;border:1px solid #85643d;text-shadow:0 2px 6px black}
+.vhero{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding:clamp(16px,3vw,40px);background:#100b1c;position:relative;isolation:isolate;overflow:hidden;border-radius:16px;border:1px solid #85643d;text-shadow:0 2px 6px black}
 .vhero h2{font:clamp(26px,3vw,42px) Georgia;margin:6px 0}
 .vbuy{display:grid;gap:10px;text-align:center}
 .vbuy button{display:grid;gap:4px;height:auto;padding:12px;white-space:normal}
@@ -29,3 +29,24 @@
 .vault .reward-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
 .vault .reward-filters{margin-bottom:10px}
 @media(prefers-reduced-motion:no-preference){.vresults button{animation:unseal .38s ease-out}@keyframes unseal{from{opacity:0;transform:translateY(12px) rotateY(55deg)}}}
+
+.vbody{container-type:inline-size}
+.vhero::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--scene) 55% var(--focus,0%) / cover no-repeat;mask-image:linear-gradient(90deg,transparent 22%,#000 46%,#000 66%,transparent 82%)}
+
+@container(min-width:791px){
+ .vhero:not([data-portal=compagnons])::before{inset:0 16% 0 23%;background-size:cover;mask-image:linear-gradient(90deg,transparent,#000 34%,#000 68%,transparent)}
+ .vhero[data-portal=champions]::before{background-size:auto 183%}
+
+ .vhero[data-portal=compagnons]::before{inset:0 20% 0 34%;background-size:100% auto;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 73%,transparent)}
+ .vhero[data-portal=compagnons]>div:first-child{max-width:34%}
+}
+.vhero[data-portal=creatures]{--focus:24%}
+
+
+.vhero>div:first-child{max-width:38%}
+@container(max-width:790px){
+ .vhero{display:grid;grid-template-columns:1fr;text-align:center;padding-top:clamp(155px,41cqw,248px);gap:14px}
+ .vhero>div:first-child{max-width:none}
+ .vhero::before{height:clamp(170px,46cqw,275px);background-size:cover;background-position:center var(--focus,0%);mask-image:linear-gradient(black 68%,transparent)}
+ .vhero p{margin:6px 0 10px}
+}
