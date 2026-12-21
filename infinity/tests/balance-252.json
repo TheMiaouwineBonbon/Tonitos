@@ -1,0 +1,699 @@
+{
+  "generatedAt": "2026-12-18T17:33:53.128Z",
+  "totalGames": 11000,
+  "pairsTested": 55,
+  "matchesPerPair": 200,
+  "durationSec": 332.2,
+  "avgActionsPerMatch": 55.8,
+  "avgTurns": 7.6,
+  "firstPlayerWinPct": 49,
+  "secondPlayerWinPct": 51,
+  "drawPct": 0,
+  "unfinished": [],
+  "matchups": [
+    {
+      "a": "blanc-vert",
+      "b": "blanc-bleu",
+      "winsA": 124,
+      "winsB": 76,
+      "draws": 0,
+      "startsA": 65,
+      "startsB": 41,
+      "turns": 1632
+    },
+    {
+      "a": "blanc-vert",
+      "b": "noir-blanc",
+      "winsA": 93,
+      "winsB": 107,
+      "draws": 0,
+      "startsA": 38,
+      "startsB": 45,
+      "turns": 1985
+    },
+    {
+      "a": "blanc-vert",
+      "b": "blanc-rouge",
+      "winsA": 97,
+      "winsB": 103,
+      "draws": 0,
+      "startsA": 49,
+      "startsB": 52,
+      "turns": 1306
+    },
+    {
+      "a": "blanc-vert",
+      "b": "bleu-noir",
+      "winsA": 106,
+      "winsB": 94,
+      "draws": 0,
+      "startsA": 42,
+      "startsB": 36,
+      "turns": 1791
+    },
+    {
+      "a": "blanc-vert",
+      "b": "rouge-bleu",
+      "winsA": 133,
+      "winsB": 67,
+      "draws": 0,
+      "startsA": 62,
+      "startsB": 29,
+      "turns": 1587
+    },
+    {
+      "a": "blanc-vert",
+      "b": "bleu-vert",
+      "winsA": 94,
+      "winsB": 106,
+      "draws": 0,
+      "startsA": 51,
+      "startsB": 57,
+      "turns": 1489
+    },
+    {
+      "a": "blanc-vert",
+      "b": "rouge-noir",
+      "winsA": 115,
+      "winsB": 85,
+      "draws": 0,
+      "startsA": 58,
+      "startsB": 43,
+      "turns": 1678
+    },
+    {
+      "a": "blanc-vert",
+      "b": "noir-vert",
+      "winsA": 117,
+      "winsB": 83,
+      "draws": 0,
+      "startsA": 57,
+      "startsB": 40,
+      "turns": 1537
+    },
+    {
+      "a": "blanc-vert",
+      "b": "rouge-vert",
+      "winsA": 98,
+      "winsB": 102,
+      "draws": 0,
+      "startsA": 50,
+      "startsB": 52,
+      "turns": 1422
+    },
+    {
+      "a": "blanc-vert",
+      "b": "rouge-noir-ulgod",
+      "winsA": 105,
+      "winsB": 95,
+      "draws": 0,
+      "startsA": 56,
+      "startsB": 51,
+      "turns": 1407
+    },
+    {
+      "a": "blanc-bleu",
+      "b": "noir-blanc",
+      "winsA": 100,
+      "winsB": 100,
+      "draws": 0,
+      "startsA": 43,
+      "startsB": 43,
+      "turns": 1819
+    },
+    {
+      "a": "blanc-bleu",
+      "b": "blanc-rouge",
+      "winsA": 87,
+      "winsB": 113,
+      "draws": 0,
+      "startsA": 45,
+      "startsB": 58,
+      "turns": 1275
+    },
+    {
+      "a": "blanc-bleu",
+      "b": "bleu-noir",
+      "winsA": 84,
+      "winsB": 116,
+      "draws": 0,
+      "startsA": 44,
+      "startsB": 60,
+      "turns": 1661
+    },
+    {
+      "a": "blanc-bleu",
+      "b": "rouge-bleu",
+      "winsA": 115,
+      "winsB": 85,
+      "draws": 0,
+      "startsA": 54,
+      "startsB": 39,
+      "turns": 1538
+    },
+    {
+      "a": "blanc-bleu",
+      "b": "bleu-vert",
+      "winsA": 90,
+      "winsB": 110,
+      "draws": 0,
+      "startsA": 44,
+      "startsB": 54,
+      "turns": 1483
+    },
+    {
+      "a": "blanc-bleu",
+      "b": "rouge-noir",
+      "winsA": 93,
+      "winsB": 107,
+      "draws": 0,
+      "startsA": 37,
+      "startsB": 44,
+      "turns": 1669
+    },
+    {
+      "a": "blanc-bleu",
+      "b": "noir-vert",
+      "winsA": 96,
+      "winsB": 104,
+      "draws": 0,
+      "startsA": 47,
+      "startsB": 51,
+      "turns": 1488
+    },
+    {
+      "a": "blanc-bleu",
+      "b": "rouge-vert",
+      "winsA": 96,
+      "winsB": 104,
+      "draws": 0,
+      "startsA": 48,
+      "startsB": 52,
+      "turns": 1389
+    },
+    {
+      "a": "blanc-bleu",
+      "b": "rouge-noir-ulgod",
+      "winsA": 95,
+      "winsB": 105,
+      "draws": 0,
+      "startsA": 46,
+      "startsB": 51,
+      "turns": 1427
+    },
+    {
+      "a": "noir-blanc",
+      "b": "blanc-rouge",
+      "winsA": 100,
+      "winsB": 100,
+      "draws": 0,
+      "startsA": 46,
+      "startsB": 46,
+      "turns": 1414
+    },
+    {
+      "a": "noir-blanc",
+      "b": "bleu-noir",
+      "winsA": 87,
+      "winsB": 113,
+      "draws": 0,
+      "startsA": 37,
+      "startsB": 50,
+      "turns": 1844
+    },
+    {
+      "a": "noir-blanc",
+      "b": "rouge-bleu",
+      "winsA": 105,
+      "winsB": 95,
+      "draws": 0,
+      "startsA": 54,
+      "startsB": 49,
+      "turns": 1668
+    },
+    {
+      "a": "noir-blanc",
+      "b": "bleu-vert",
+      "winsA": 94,
+      "winsB": 106,
+      "draws": 0,
+      "startsA": 43,
+      "startsB": 49,
+      "turns": 1868
+    },
+    {
+      "a": "noir-blanc",
+      "b": "rouge-noir",
+      "winsA": 96,
+      "winsB": 104,
+      "draws": 0,
+      "startsA": 48,
+      "startsB": 52,
+      "turns": 1668
+    },
+    {
+      "a": "noir-blanc",
+      "b": "noir-vert",
+      "winsA": 90,
+      "winsB": 110,
+      "draws": 0,
+      "startsA": 44,
+      "startsB": 54,
+      "turns": 1652
+    },
+    {
+      "a": "noir-blanc",
+      "b": "rouge-vert",
+      "winsA": 88,
+      "winsB": 112,
+      "draws": 0,
+      "startsA": 42,
+      "startsB": 54,
+      "turns": 1613
+    },
+    {
+      "a": "noir-blanc",
+      "b": "rouge-noir-ulgod",
+      "winsA": 102,
+      "winsB": 98,
+      "draws": 0,
+      "startsA": 51,
+      "startsB": 49,
+      "turns": 1556
+    },
+    {
+      "a": "blanc-rouge",
+      "b": "bleu-noir",
+      "winsA": 90,
+      "winsB": 110,
+      "draws": 0,
+      "startsA": 44,
+      "startsB": 54,
+      "turns": 1439
+    },
+    {
+      "a": "blanc-rouge",
+      "b": "rouge-bleu",
+      "winsA": 98,
+      "winsB": 102,
+      "draws": 0,
+      "startsA": 53,
+      "startsB": 55,
+      "turns": 1332
+    },
+    {
+      "a": "blanc-rouge",
+      "b": "bleu-vert",
+      "winsA": 100,
+      "winsB": 100,
+      "draws": 0,
+      "startsA": 55,
+      "startsB": 55,
+      "turns": 1307
+    },
+    {
+      "a": "blanc-rouge",
+      "b": "rouge-noir",
+      "winsA": 88,
+      "winsB": 112,
+      "draws": 0,
+      "startsA": 41,
+      "startsB": 53,
+      "turns": 1429
+    },
+    {
+      "a": "blanc-rouge",
+      "b": "noir-vert",
+      "winsA": 102,
+      "winsB": 98,
+      "draws": 0,
+      "startsA": 50,
+      "startsB": 48,
+      "turns": 1302
+    },
+    {
+      "a": "blanc-rouge",
+      "b": "rouge-vert",
+      "winsA": 90,
+      "winsB": 110,
+      "draws": 0,
+      "startsA": 42,
+      "startsB": 52,
+      "turns": 1251
+    },
+    {
+      "a": "blanc-rouge",
+      "b": "rouge-noir-ulgod",
+      "winsA": 82,
+      "winsB": 118,
+      "draws": 0,
+      "startsA": 47,
+      "startsB": 65,
+      "turns": 1341
+    },
+    {
+      "a": "bleu-noir",
+      "b": "rouge-bleu",
+      "winsA": 98,
+      "winsB": 102,
+      "draws": 0,
+      "startsA": 49,
+      "startsB": 51,
+      "turns": 1562
+    },
+    {
+      "a": "bleu-noir",
+      "b": "bleu-vert",
+      "winsA": 89,
+      "winsB": 111,
+      "draws": 0,
+      "startsA": 40,
+      "startsB": 51,
+      "turns": 1593
+    },
+    {
+      "a": "bleu-noir",
+      "b": "rouge-noir",
+      "winsA": 114,
+      "winsB": 86,
+      "draws": 0,
+      "startsA": 59,
+      "startsB": 45,
+      "turns": 1626
+    },
+    {
+      "a": "bleu-noir",
+      "b": "noir-vert",
+      "winsA": 86,
+      "winsB": 114,
+      "draws": 0,
+      "startsA": 35,
+      "startsB": 49,
+      "turns": 1581
+    },
+    {
+      "a": "bleu-noir",
+      "b": "rouge-vert",
+      "winsA": 80,
+      "winsB": 120,
+      "draws": 0,
+      "startsA": 34,
+      "startsB": 54,
+      "turns": 1534
+    },
+    {
+      "a": "bleu-noir",
+      "b": "rouge-noir-ulgod",
+      "winsA": 102,
+      "winsB": 98,
+      "draws": 0,
+      "startsA": 56,
+      "startsB": 54,
+      "turns": 1535
+    },
+    {
+      "a": "rouge-bleu",
+      "b": "bleu-vert",
+      "winsA": 77,
+      "winsB": 123,
+      "draws": 0,
+      "startsA": 35,
+      "startsB": 58,
+      "turns": 1478
+    },
+    {
+      "a": "rouge-bleu",
+      "b": "rouge-noir",
+      "winsA": 97,
+      "winsB": 103,
+      "draws": 0,
+      "startsA": 45,
+      "startsB": 48,
+      "turns": 1521
+    },
+    {
+      "a": "rouge-bleu",
+      "b": "noir-vert",
+      "winsA": 96,
+      "winsB": 104,
+      "draws": 0,
+      "startsA": 51,
+      "startsB": 55,
+      "turns": 1470
+    },
+    {
+      "a": "rouge-bleu",
+      "b": "rouge-vert",
+      "winsA": 82,
+      "winsB": 118,
+      "draws": 0,
+      "startsA": 40,
+      "startsB": 58,
+      "turns": 1428
+    },
+    {
+      "a": "rouge-bleu",
+      "b": "rouge-noir-ulgod",
+      "winsA": 109,
+      "winsB": 91,
+      "draws": 0,
+      "startsA": 54,
+      "startsB": 45,
+      "turns": 1478
+    },
+    {
+      "a": "bleu-vert",
+      "b": "rouge-noir",
+      "winsA": 98,
+      "winsB": 102,
+      "draws": 0,
+      "startsA": 46,
+      "startsB": 48,
+      "turns": 1520
+    },
+    {
+      "a": "bleu-vert",
+      "b": "noir-vert",
+      "winsA": 109,
+      "winsB": 91,
+      "draws": 0,
+      "startsA": 59,
+      "startsB": 50,
+      "turns": 1453
+    },
+    {
+      "a": "bleu-vert",
+      "b": "rouge-vert",
+      "winsA": 121,
+      "winsB": 79,
+      "draws": 0,
+      "startsA": 63,
+      "startsB": 42,
+      "turns": 1456
+    },
+    {
+      "a": "bleu-vert",
+      "b": "rouge-noir-ulgod",
+      "winsA": 115,
+      "winsB": 85,
+      "draws": 0,
+      "startsA": 61,
+      "startsB": 46,
+      "turns": 1459
+    },
+    {
+      "a": "rouge-noir",
+      "b": "noir-vert",
+      "winsA": 97,
+      "winsB": 103,
+      "draws": 0,
+      "startsA": 51,
+      "startsB": 54,
+      "turns": 1471
+    },
+    {
+      "a": "rouge-noir",
+      "b": "rouge-vert",
+      "winsA": 105,
+      "winsB": 95,
+      "draws": 0,
+      "startsA": 50,
+      "startsB": 45,
+      "turns": 1445
+    },
+    {
+      "a": "rouge-noir",
+      "b": "rouge-noir-ulgod",
+      "winsA": 126,
+      "winsB": 74,
+      "draws": 0,
+      "startsA": 65,
+      "startsB": 39,
+      "turns": 1542
+    },
+    {
+      "a": "noir-vert",
+      "b": "rouge-vert",
+      "winsA": 106,
+      "winsB": 94,
+      "draws": 0,
+      "startsA": 55,
+      "startsB": 49,
+      "turns": 1376
+    },
+    {
+      "a": "noir-vert",
+      "b": "rouge-noir-ulgod",
+      "winsA": 108,
+      "winsB": 92,
+      "draws": 0,
+      "startsA": 48,
+      "startsB": 40,
+      "turns": 1384
+    },
+    {
+      "a": "rouge-vert",
+      "b": "rouge-noir-ulgod",
+      "winsA": 112,
+      "winsB": 88,
+      "draws": 0,
+      "startsA": 55,
+      "startsB": 43,
+      "turns": 1389
+    }
+  ],
+  "decks": [
+    {
+      "id": "bleu-vert",
+      "name": "Vengeance de la Ruche",
+      "colors": "Bleu / Vert",
+      "games": 2000,
+      "wins": 1099,
+      "losses": 901,
+      "draws": 0,
+      "totalTurns": 15106,
+      "winRatePct": 54.9,
+      "avgTurns": 7.6
+    },
+    {
+      "id": "blanc-vert",
+      "name": "Serment de la Canopée",
+      "colors": "Blanc / Vert",
+      "games": 2000,
+      "wins": 1082,
+      "losses": 918,
+      "draws": 0,
+      "totalTurns": 15834,
+      "winRatePct": 54.1,
+      "avgTurns": 7.9
+    },
+    {
+      "id": "rouge-vert",
+      "name": "Fureur Primordiale",
+      "colors": "Rouge / Vert",
+      "games": 2000,
+      "wins": 1046,
+      "losses": 954,
+      "draws": 0,
+      "totalTurns": 14303,
+      "winRatePct": 52.3,
+      "avgTurns": 7.2
+    },
+    {
+      "id": "rouge-noir",
+      "name": "Pacte des Cendres",
+      "colors": "Rouge / Noir",
+      "games": 2000,
+      "wins": 1027,
+      "losses": 973,
+      "draws": 0,
+      "totalTurns": 15569,
+      "winRatePct": 51.3,
+      "avgTurns": 7.8
+    },
+    {
+      "id": "noir-vert",
+      "name": "Racines du Néant",
+      "colors": "Noir / Vert",
+      "games": 2000,
+      "wins": 1021,
+      "losses": 979,
+      "draws": 0,
+      "totalTurns": 14714,
+      "winRatePct": 51,
+      "avgTurns": 7.4
+    },
+    {
+      "id": "bleu-noir",
+      "name": "Abysses de l'Oubli",
+      "colors": "Bleu / Noir",
+      "games": 2000,
+      "wins": 1002,
+      "losses": 998,
+      "draws": 0,
+      "totalTurns": 16166,
+      "winRatePct": 50.1,
+      "avgTurns": 8.1
+    },
+    {
+      "id": "noir-blanc",
+      "name": "Jugement des Ombres",
+      "colors": "Noir / Blanc",
+      "games": 2000,
+      "wins": 969,
+      "losses": 1031,
+      "draws": 0,
+      "totalTurns": 17087,
+      "winRatePct": 48.4,
+      "avgTurns": 8.5
+    },
+    {
+      "id": "blanc-rouge",
+      "name": "Légion de l'Aube",
+      "colors": "Blanc / Rouge",
+      "games": 2000,
+      "wins": 966,
+      "losses": 1034,
+      "draws": 0,
+      "totalTurns": 13396,
+      "winRatePct": 48.3,
+      "avgTurns": 6.7
+    },
+    {
+      "id": "rouge-noir-ulgod",
+      "name": "Cour d'Ulgod",
+      "colors": "Rouge / Noir",
+      "games": 2000,
+      "wins": 944,
+      "losses": 1056,
+      "draws": 0,
+      "totalTurns": 14518,
+      "winRatePct": 47.2,
+      "avgTurns": 7.3
+    },
+    {
+      "id": "blanc-bleu",
+      "name": "Héritage des Anciens",
+      "colors": "Blanc / Bleu",
+      "games": 2000,
+      "wins": 932,
+      "losses": 1068,
+      "draws": 0,
+      "totalTurns": 15381,
+      "winRatePct": 46.6,
+      "avgTurns": 7.7
+    },
+    {
+      "id": "rouge-bleu",
+      "name": "Tempête de Braise",
+      "colors": "Rouge / Bleu",
+      "games": 2000,
+      "wins": 912,
+      "losses": 1088,
+      "draws": 0,
+      "totalTurns": 15062,
+      "winRatePct": 45.6,
+      "avgTurns": 7.5
+    }
+  ]
+}

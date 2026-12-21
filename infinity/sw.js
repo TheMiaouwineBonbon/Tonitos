@@ -2,7 +2,7 @@
 // Spellaho : INFINITY — Service Worker PWA (Cache versionné & Hors-ligne)
 // ============================================================================
 
-const CACHE_NAME = "spellaho-infinity-v3.0.4";
+const CACHE_NAME = "spellaho-infinity-v3.0.5";
 const CORE_ASSETS = ["./styles/chronicles3.css","./interface/atmosphere.mjs","./interface/chronicles3.mjs","./progression/weekly.mjs","./styles/conquest.css","./interface/conquest.mjs","./progression/conquest.mjs",
   "./",
   "./styles/realms.css","./interface/signatures.mjs","./interface/realms.mjs","./interface/origin.mjs","./progression/origin.mjs",
@@ -60,6 +60,7 @@ const CORE_ASSETS = ["./styles/chronicles3.css","./interface/atmosphere.mjs","./
   "./engine/random.mjs",
   "./engine/summoning.mjs",
   "./network/client.mjs",
+  "./progression/cloud.mjs",
   "./progression/expedition.mjs",
   "./progression/profile.mjs",
   "./styles/arena.css",

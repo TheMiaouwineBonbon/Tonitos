@@ -16,9 +16,15 @@ import {
   getRankFromMmr,
   loadProfile,
   recordMatchOutcome,
-  saveProfile,
-
+  saveProfile
 } from "../progression/profile.mjs";
+import {
+  isCloudConfigured,
+  loadCloudSession,
+  pullOnlineProfile,
+  pushOnlineProfile,
+  resolveCloudConflict
+} from "../progression/cloud.mjs";
 import { audio } from "./audio.mjs";
 import { fx } from "./fx.mjs";
 import { icon } from "./icons.mjs";
@@ -70,6 +76,8 @@ class InfinityApp {
     this.sanctuary = new SanctuaryView(this);
     this.campaign = new CampaignView(this);
     this.replays = new ReplayView(this);
+    this._cloudPushTimer = null;
+    this.cloudStatus = loadCloudSession() ? "idle" : "signed-out";
   }
 
   async init() {
@@ -93,7 +101,8 @@ class InfinityApp {
     try {
       this.catalog = await loadCatalogBrowser("../data/", "../");
 
-      this.saveCurrentProfile();
+      this.saveCurrentProfile({ skipCloud: true });
+      this.syncCloudOnStartup();
       this.maybePlayIntroSequence();
       if(this.profile.accountType==="guest")this.toast("Invité · progression limitée à cette session.");
 
@@ -156,6 +165,10 @@ class InfinityApp {
     });
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !document.querySelector("dialog[open]")) this.closeModal();
+    });
+    window.addEventListener("online", () => {
+      const s = loadCloudSession();
+      if (s?.pendingSync && !s.conflict) this.flushCloudPush();
     });
   }
 
@@ -315,18 +328,167 @@ class InfinityApp {
     }
     Object.assign(this.profile,candidate);
     this.renderChrome();
+    this.scheduleCloudPush();
     return true;
   }
 
-  saveCurrentProfile() {
+  saveCurrentProfile({ skipCloud = false } = {}) {
     saveProfile(this.profile);
     this.renderChrome();
+    if (!skipCloud) this.scheduleCloudPush();
   }
 
   recordMatch(matchState, side, initOptionsForReplay = null) {
     const res = recordMatchOutcome(this.profile, matchState, side, initOptionsForReplay);
     this.renderChrome();
+    this.scheduleCloudPush();
     return res;
+  }
+
+  applyCloudProfile(nextProfile) {
+    this.profile = nextProfile;
+    refreshStarter(this.profile);
+    saveProfile(this.profile);
+    this.applyAccessibilitySettings();
+    this.renderChrome();
+  }
+
+  scheduleCloudPush() {
+    if (!isCloudConfigured() || this.profile.accountType === "guest") return;
+    const session = loadCloudSession();
+    if (!session || session.conflict) return;
+    clearTimeout(this._cloudPushTimer);
+    this._cloudPushTimer = setTimeout(() => this.flushCloudPush(), 900);
+  }
+
+  async flushCloudPush() {
+    if (!isCloudConfigured() || this.profile.accountType === "guest") return null;
+    const session = loadCloudSession();
+    if (!session || session.conflict) return null;
+    this.cloudStatus = "syncing";
+    const res = await pushOnlineProfile(this.profile);
+    if (res.status === "saved") {
+      this.cloudStatus = "synced";
+    } else if (res.status === "conflict") {
+      this.cloudStatus = "conflict";
+      if (!document.body.classList.contains("in-match")) {
+        this.openCloudConflictModal(res.conflict);
+      } else {
+        this.toast("Sauvegarde plus récente détectée sur un autre appareil (à résoudre dans Profil).");
+      }
+    } else if (res.status === "expired") {
+      this.cloudStatus = "signed-out";
+      this.toast(res.error || "Session en ligne expirée. Reconnecte-toi dans Profil.");
+    } else if (res.status === "offline") {
+      this.cloudStatus = "offline";
+    }
+    if (this.screen === "profile" && !document.body.classList.contains("in-match")) {
+      renderProfileScreen(this);
+    }
+    return res;
+  }
+
+  async syncCloudOnStartup() {
+    if (!isCloudConfigured()) return;
+    const session = loadCloudSession();
+    if (!session) return;
+    if (session.conflict) {
+      this.cloudStatus = "conflict";
+      return;
+    }
+    this.cloudStatus = "syncing";
+    if (session.pendingSync) {
+      await this.flushCloudPush();
+      return;
+    }
+    const res = await pullOnlineProfile();
+    if (res.status === "updated" && res.profile) {
+      this.cloudStatus = "synced";
+      this.applyCloudProfile(res.profile);
+      this.toast(`Profil synchronisé (${session.email} · rév. ${res.rev}).`);
+      if (this.screen !== "match") this.navigate(this.screen);
+    } else if (res.status === "up-to-date") {
+      this.cloudStatus = "synced";
+    } else if (res.status === "conflict") {
+      this.cloudStatus = "conflict";
+      this.openCloudConflictModal(res.conflict);
+    } else if (res.status === "expired") {
+      this.cloudStatus = "signed-out";
+      this.toast("Session en ligne expirée. Reconnecte-toi dans Profil.");
+    } else if (res.status === "offline") {
+      this.cloudStatus = "offline";
+    }
+    if (this.screen === "profile") renderProfileScreen(this);
+  }
+
+  openCloudConflictModal(conflict) {
+    if (!conflict?.remoteProfile) return;
+    const localP = this.profile;
+    const remoteP = conflict.remoteProfile;
+    const localCards = Object.keys(localP.ownedCards || {}).length;
+    const remoteCards = Object.keys(remoteP.ownedCards || {}).length;
+    const localDecks = (localP.customDecks || []).length;
+    const remoteDecks = (remoteP.customDecks || []).length;
+    const remoteDate = conflict.remoteUpdatedAt
+      ? new Date(conflict.remoteUpdatedAt).toLocaleString("fr-FR")
+      : "récemment";
+
+    this.openModal(`
+      <h2 style="font-family:var(--font-display);color:var(--text-gold);margin-top:0;">Sauvegarde plus récente détectée</h2>
+      <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.45;">
+        Un autre appareil a enregistré une version plus récente de ton compte (révision <strong>#${conflict.remoteRev}</strong>, ${escapeHtml(remoteDate)}).
+        Pour éviter toute perte de cartes ou de decks, choisis la version à conserver :
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0;">
+        <div style="padding:12px;border-radius:10px;background:rgba(255,212,122,0.08);border:1px solid rgba(255,212,122,0.45);">
+          <div style="font-family:var(--font-display);color:var(--text-gold);font-weight:700;margin-bottom:6px;">Sauvegarde en ligne (#${conflict.remoteRev})</div>
+          <div style="font-size:0.82rem;line-height:1.5;">
+            <div><strong>${escapeHtml(remoteP.name || "Invocateur")}</strong> · Niv. ${getLevelFromXp(remoteP.xp).level}</div>
+            <div>${remoteCards} cartes · ${remoteDecks} deck(s) perso</div>
+            <div>${remoteP.resources?.or || 0} Or · ${remoteP.resources?.cristaux || 0} Cristaux</div>
+            <div>${remoteP.stats?.wins || 0}V / ${remoteP.stats?.losses || 0}D</div>
+          </div>
+        </div>
+        <div style="padding:12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
+          <div style="font-family:var(--font-display);color:#fff2d6;font-weight:700;margin-bottom:6px;">Cet appareil</div>
+          <div style="font-size:0.82rem;line-height:1.5;">
+            <div><strong>${escapeHtml(localP.name || "Invocateur")}</strong> · Niv. ${getLevelFromXp(localP.xp).level}</div>
+            <div>${localCards} cartes · ${localDecks} deck(s) perso</div>
+            <div>${localP.resources?.or || 0} Or · ${localP.resources?.cristaux || 0} Cristaux</div>
+            <div>${localP.stats?.wins || 0}V / ${localP.stats?.losses || 0}D</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px;">
+        <button class="btn" id="cloud-keep-local">Garder cet appareil (remplacer en ligne)</button>
+        <button class="btn btn-primary" id="cloud-load-remote">Charger la sauvegarde en ligne</button>
+      </div>
+    `);
+
+    document.getElementById("cloud-load-remote")?.addEventListener("click", async () => {
+      const res = await resolveCloudConflict("remote", this.profile);
+      if (res.status === "loaded-remote" && res.profile) {
+        this.cloudStatus = "synced";
+        this.applyCloudProfile(res.profile);
+        this.closeModal();
+        this.toast(`Sauvegarde en ligne (#${res.session.rev}) restaurée.`);
+        this.navigate(this.screen);
+      }
+    });
+
+    document.getElementById("cloud-keep-local")?.addEventListener("click", async () => {
+      const res = await resolveCloudConflict("local", this.profile);
+      if (res.status === "saved") {
+        this.cloudStatus = "synced";
+        this.closeModal();
+        this.toast(`Version locale envoyée en ligne (rév. #${res.rev}).`);
+        if (this.screen === "profile") renderProfileScreen(this);
+      } else if (res.status === "conflict") {
+        this.openCloudConflictModal(res.conflict);
+      } else {
+        this.toast(res.error || "Impossible d'envoyer la sauvegarde.");
+      }
+    });
   }
 
   navigate(screen) {

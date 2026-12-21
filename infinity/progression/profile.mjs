@@ -185,6 +185,26 @@ function upgradeEconomy(p){
  for(const k in p.ownedCards)if(p.ownedCards[k]>0)p.ownedCards[k]=1;
  return p;
 }
+export function normalizeProfile(parsed, fallbackAccountType = "local") {
+  const base = createDefaultProfile(parsed?.accountType || fallbackAccountType, parsed?.name || "Invocateur");
+  const merged = {
+    ...base,
+    ...(parsed || {}),
+    resources: { ...base.resources, ...(parsed?.resources || {}) },
+    summonState: {
+      ...base.summonState,
+      ...(parsed?.summonState || {}),
+      pity: { ...base.summonState.pity, ...(parsed?.summonState?.pity || {}) }
+    },
+    campaignProgress: { ...base.campaignProgress, ...(parsed?.campaignProgress || {}) },
+    energyXp: { ...base.energyXp, ...(parsed?.energyXp || {}) },
+    stats: { ...base.stats, ...(parsed?.stats || {}) },
+    settings: { ...base.settings, ...(parsed?.settings || {}) }
+  };
+  if (parsed?.summonState?.wishes == null) delete merged.summonState.wishes;
+  return upgradeEconomy(merged);
+}
+
 let blocked=false;
 function storageWarning(){globalThis.dispatchEvent?.(new Event("spellaho-storage-error"))}
 export function loadProfile() {
@@ -197,23 +217,9 @@ export function loadProfile() {
     }
     let parsed;
     try{parsed=JSON.parse(raw)}catch{parsed=JSON.parse(globalThis.localStorage.getItem(PROFILE_KEY+".previous")); if(!parsed)throw Error();queueMicrotask(storageWarning)}
-    const base = createDefaultProfile(parsed.accountType || "local", parsed.name || "Invocateur");
-    const merged = {
-      ...base,
-      ...parsed,
-      resources: { ...base.resources, ...(parsed.resources || {}) },
-      summonState: {
-        ...base.summonState,
-        ...(parsed.summonState || {}),
-        pity: { ...base.summonState.pity, ...(parsed.summonState?.pity || {}) }
-      },
-      campaignProgress: { ...base.campaignProgress, ...(parsed.campaignProgress || {}) },
-      energyXp: { ...base.energyXp, ...(parsed.energyXp || {}) },
-      stats: { ...base.stats, ...(parsed.stats || {}) },
-      settings: { ...base.settings, ...(parsed.settings || {}) }
-    };
+    const merged = normalizeProfile(parsed, "local");
     migrateLegacyV1Profile(merged);
-    if(parsed.summonState?.wishes==null)delete merged.summonState.wishes;return upgradeEconomy(merged);
+    return merged;
   } catch {
     blocked=true;queueMicrotask(storageWarning);
     return createDefaultProfile("local", "Invocateur");

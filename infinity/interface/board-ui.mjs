@@ -48,12 +48,19 @@ export class BoardController {
     this.puzzleInfo = null;
     this.initOptionsForReplay = null;
     this.syncStatus = { status: "idle", detail: "" };
+    this.onlineRoom = null;
+    this.lastSeenEmoteTs = 0;
+    this._turnClockTimer = null;
   }
 
   cancelTurn() {
     document.getElementById('sky3')?.remove();
     document.querySelectorAll('.god3').forEach(n=>n.remove());
     document.body.classList.remove('eco3');
+    if (this._turnClockTimer) {
+      clearInterval(this._turnClockTimer);
+      this._turnClockTimer = null;
+    }
     this.session = Symbol();
     this.aiRunning = false;
     this.sending = false;
@@ -85,6 +92,8 @@ export class BoardController {
     this.cancelTurn();
     this.divineState = {};
     this.isOnline = true;
+    this.onlineRoom = roomSummary;
+    this.lastSeenEmoteTs = roomSummary.lastEmote?.ts || 0;
     this.initOptionsForReplay=null;
     this.onMatchFinished=null;
     this.viewerSide = roomSummary.match?.coop && viewerSide!=="spectator"?"player":viewerSide;
@@ -95,28 +104,90 @@ export class BoardController {
     this.finishedHandled = false;
     document.body.classList.add("in-match");
     this.updateOnlineRoom(roomSummary);
+    this._startOnlineClock();
+  }
+
+  _startOnlineClock() {
+    if (this._turnClockTimer) clearInterval(this._turnClockTimer);
+    this._turnClockTimer = setInterval(() => {
+      if (!this.isOnline || !document.body.classList.contains("in-match")) return;
+      const el = document.getElementById("mp-turn-clock");
+      if (!el || !this.onlineRoom?.turnStartedAt) return;
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - this.onlineRoom.turnStartedAt) / 1000));
+      const remaining = Math.max(0, 90 - elapsedSec);
+      const mins = Math.floor(remaining / 60);
+      const secs = String(remaining % 60).padStart(2, "0");
+      el.textContent = `⏱ ${mins}:${secs}`;
+      el.classList.toggle("warn", remaining <= 20 && remaining > 10);
+      el.classList.toggle("urgent", remaining <= 10);
+    }, 1000);
+  }
+
+  showEmoteBubble(emote) {
+    if (!emote?.text) return;
+    const isMine = emote.side === this.viewerSide;
+    const host = document.querySelector(`.hero-bar.${isMine ? "south" : "north"}`);
+    if (!host) return;
+    host.querySelector(".emote-bubble")?.remove();
+    const bubble = document.createElement("div");
+    bubble.className = `emote-bubble ${isMine ? "is-south" : "is-north"}`;
+    bubble.textContent = emote.text;
+    host.append(bubble);
+    audio.playSfx("click");
+    setTimeout(() => bubble.classList.add("is-fading"), 2700);
+    setTimeout(() => bubble.remove(), 3200);
   }
 
   updateOnlineRoom(roomSummary) {
     if (!roomSummary?.match) return;
-    const previous=this.state;
+    this.onlineRoom = roomSummary;
+    const previous = this.state;
+    const versionAdvanced = previous?.matchId === roomSummary.match.matchId && previous?.sides && previous.version < roomSummary.match.version;
+    const incomingEvents = versionAdvanced ? (roomSummary.match.lastEvents || []) : [];
+
+    // Déclenche battleMotion avant le re-render pour capturer les anciennes positions DOM !
+    if (incomingEvents.length) {
+      battleMotion(this, incomingEvents);
+    }
+
     this.state = roomSummary.match;
-    if(previous?.matchId===this.state.matchId && previous?.sides && previous.version<this.state.version){
-      for(const side of ['player','opponent'])for(const x of this.state.sides[side].board)
-        if(!previous.sides[side].board.some(u=>u.uid===x.uid))appearance(this,x);
-      const combat=(this.state.lastEvents||[]).filter(e=>['combat','attack_hero'].includes(e.type));
-      if(combat.length)this.playEventFeedback(combat);
-      for(const side of Object.values(this.state.sides)){
-        for(const unit of side.board){
-          const before=previous.sides[side.side]?.board.find(c=>c.uid===unit.uid);
-          if(!before && forms.includes(unit.id))this.film=playEvolution(this.app,unit);
-          else if(unit.evolved && !before?.evolved)this.film=playEvolution(this.app,unit,unit.evolved);
-          if(unit.fusionOrigin && !previous.sides[side.side]?.board.some(c=>c.uid===unit.uid))
-            this.film=playFusion(this.app,unit.fusionOrigin.recipeId,unit.fusionOrigin.sources);
+
+    if (versionAdvanced) {
+      for (const side of ['player', 'opponent']) {
+        for (const x of this.state.sides[side].board) {
+          if (!previous.sides[side].board.some(u => u.uid === x.uid)) appearance(this, x);
+        }
+      }
+      if (incomingEvents.length) {
+        this.playEventFeedback(incomingEvents);
+      }
+      for (const side of Object.values(this.state.sides)) {
+        for (const unit of side.board) {
+          const before = previous.sides[side.side]?.board.find(c => c.uid === unit.uid);
+          if (!before && forms.includes(unit.id)) this.film = playEvolution(this.app, unit);
+          else if (unit.evolved && !before?.evolved) this.film = playEvolution(this.app, unit, unit.evolved);
+          if (unit.fusionOrigin && !previous.sides[side.side]?.board.some(c => c.uid === unit.uid)) {
+            this.film = playFusion(this.app, unit.fusionOrigin.recipeId, unit.fusionOrigin.sources);
+          }
         }
       }
     }
+
+    // Met à jour l'état de revanche si la modale de fin de duel est ouverte
+    const oppSlot = roomSummary.players?.[this.viewerSide === "opponent" ? "player" : "opponent"];
+    const rematchNote = document.getElementById("mp-rematch-status");
+    if (rematchNote && oppSlot?.rematchReady) {
+      rematchNote.textContent = "✦ Ton adversaire propose une revanche !";
+      rematchNote.style.color = "#8df5b8";
+    }
+
     this.render();
+
+    if (roomSummary.lastEmote?.ts && roomSummary.lastEmote.ts > this.lastSeenEmoteTs) {
+      this.lastSeenEmoteTs = roomSummary.lastEmote.ts;
+      this.showEmoteBubble(roomSummary.lastEmote);
+    }
+
     if (this.state.phase === "over" && !this.finishedHandled) {
       this.finishedHandled = true;
       this.handleMatchEnd();
@@ -340,6 +411,7 @@ export class BoardController {
         <p style="color:var(--text-gold);font-weight:700;">+${reward.xpGain} XP · +${reward.goldGain} Or${reward.crystalsGain?' · +1 Cristal':''}${reward.fragmentsGain?' · +1 Fragment':''}${reward.mmrDelta ? ` · ${reward.mmrDelta > 0 ? "+" : ""}${reward.mmrDelta} MMR` : ""}</p>
         ${reward.pact ? `<p>✦ Pacte de ${escapeHtml(reward.pact.name)} · bonus inclus (+${reward.pact.xp} XP)</p>` : ""}
         ${missionsHtml}
+        ${this.isOnline ? `<p id="mp-rematch-status" style="font-size:0.84rem;color:var(--text-muted);margin:10px 0 0;"></p>` : ""}
         <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;">
           ${this.isOnline ? `<button class="btn btn-primary" id="btn-mp-rematch">🔄 Proposer une revanche</button>` : ""}
           <button class="btn btn-cyan" id="btn-end-play">⚔️ Nouveau duel</button>
@@ -348,10 +420,17 @@ export class BoardController {
       </div>
     `);
 
-    document.getElementById("btn-mp-rematch")?.addEventListener("click", async () => {
-      await this.app.net.requestRematch();
-      this.app.toast("Demande de revanche envoyée !");
-      this.app.closeModal();
+    document.getElementById("btn-mp-rematch")?.addEventListener("click", async (e) => {
+      e.currentTarget.disabled = true;
+      const res = await this.app.net.requestRematch();
+      const note = document.getElementById("mp-rematch-status");
+      if (res?.restarted) {
+        this.app.closeModal();
+        this.app.toast("Revanche lancée !");
+      } else {
+        if (note) note.textContent = "Demande envoyée — en attente de ton adversaire…";
+        this.app.toast("Demande de revanche envoyée !");
+      }
     });
     if(won) victorySeal(this.state.sides[this.viewerSide]);
     document.getElementById("btn-end-play")?.addEventListener("click", () => {

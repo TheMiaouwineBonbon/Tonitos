@@ -15,16 +15,20 @@ body[data-screen=play] #app-main{justify-content:center;max-width:1460px}
 .arena-copy p{margin:0 0 22px;color:#e3c9b9;font-size:1.04rem}
 .arena-loadout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .arena-loadout label,.arena-event{font-size:.9rem;color:#d9c8b7}
-.arena-loadout select,.arena-picker input{display:block;width:100%;padding:11px 9px;border-radius:10px;border:1px solid var(--rim);margin-top:5px;min-height:44px;font-size:1rem}
+.arena-loadout select,.arena-picker input{display:inline-block;width:100%;padding:11px 9px;border-radius:10px;border:1px solid var(--rim);margin-top:5px;min-height:44px;font-size:1rem}
 .arena-event{display:flex;gap:8px;align-items:center;min-height:52px;cursor:pointer}
 .arena-event input{accent-color:#ffc366;width:18px;height:18px}
 .arena-copy .btn{width:100%;padding:14px;font-size:1.15rem}
 .arena-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:18px 0 6px}
-.arena-tile{background:linear-gradient(transparent,#0b0913ed 89%),var(--scene) center/cover;border-radius:16px;border:1px solid var(--rim);min-height:clamp(125px,18vh,210px);display:flex;flex-direction:column;justify-content:flex-end;align-items:start;text-align:left;gap:4px;padding:16px;color:#ffebc1;transition:transform .2s,border-color .2s}
+.arena-tile{position:relative;overflow:hidden;isolation:isolate;background:#0b0913;border-radius:16px;border:1px solid var(--rim);min-height:clamp(125px,18vh,210px);display:flex;flex-direction:column;justify-content:flex-end;align-items:start;text-align:left;gap:4px;padding:16px;color:#ffebc1;transition:border-color .22s ease,box-shadow .22s ease}
+.arena-tile::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--scene) center/cover no-repeat;transform:translateZ(0) scale(1);backface-visibility:hidden;transition:transform .28s ease;pointer-events:none}
+.arena-tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 15%,#0b0913f5 92%);opacity:1;transition:opacity .22s ease;pointer-events:none}
 .arena-tile strong{font:700 clamp(16px,1.5vw,24px) Georgia;text-shadow:0 2px 6px #000}
 .arena-tile small{color:#efddd0}
 .arena button:hover{border-color:#ffdc91;filter:brightness(1.13)}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){.arena-tile:hover{transform:translateY(-4px)}}
+.arena .arena-tile:hover{filter:none;border-color:#ffdc91;box-shadow:0 8px 24px #0009,0 0 0 1px #ffdc9140}
+.arena .arena-tile:hover::after{opacity:.78}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.arena .arena-tile:hover::before{transform:translateZ(0) scale(1.05)}}
 .arena-picker{background:#161322;color:#ffe1a3;width:min(560px,94vw);max-height:82dvh;border:1px solid var(--rim);border-radius:20px;padding:18px;overscroll-behavior:contain}
 .arena-picker::backdrop{background:#04030bcc}
 .arena-picker header,.arena-picker section>div,.arena-picker section>button{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -62,9 +66,9 @@ body[data-screen=play] #app-main{justify-content:center;max-width:1460px}
 .arena-copy{background:linear-gradient(90deg,#100e1bf5,#17101fe8 65%,transparent)}
 .arena-copy .initiative-note{display:block;width:100%;font:13px/1.45 system-ui;color:#e6d9cd;letter-spacing:normal;text-transform:none;margin-top:12px}
 .arena .arena-loadout label{min-width:0}
-.arena .arena-loadout select{background:#140f20ed;color:#fff4db}
+.arena .arena-loadout select{appearance:none;-webkit-appearance:none;-moz-appearance:none;box-sizing:border-box;display:block;width:100%;height:44px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 32px 10px 11px;background:#140f20ed url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%23ffd47a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 11px center/12px 8px no-repeat;color:#fff4db}
+.arena .arena-loadout select::picker-icon{display:none}
 .arena button:focus-visible{outline:2px solid #ffdc91;outline-offset:2px}
-.arena-links .arena-tile{background:linear-gradient(180deg,transparent 15%,#0b0913f5 92%),var(--scene) center/cover}
 @media(max-width:650px){
 .arena .arena-art{width:100%;height:170px;mask-image:linear-gradient(0deg,transparent,#000 45%);object-position:50% 34%}
 .arena-copy{background:linear-gradient(90deg,#0d0916cf,transparent 95%)}
@@ -76,7 +80,7 @@ body[data-screen=play] #app-main{justify-content:center;max-width:1460px}
 .arena-copy h2{font-size:28px;margin:2px 0}
 .arena-copy p{margin-bottom:6px}
 .arena-loadout{gap:6px}
-.arena-loadout select{min-height:36px;padding:5px;font-size:14px}
+.arena .arena-loadout select{min-height:36px;height:36px;line-height:20px;padding:7px 28px 7px 9px;font-size:14px}
 .arena-copy .initiative-note{margin-top:5px}
 .arena-event{min-height:38px}
 .arena-copy .btn{padding:9px}

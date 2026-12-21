@@ -1,4 +1,4 @@
-import {landProduction} from '../engine/mana.mjs';
+import {COLOR_META, landProduction} from '../engine/mana.mjs';
 import {enlargeCard} from './card-view.mjs';
 import {landscapes} from './realms.mjs';
 import {landsPanel,targeting} from "./battlecraft.mjs";
@@ -33,6 +33,54 @@ export function arrangeTable(main, game, me, opp) {
   });
   toggle.className='table-menu';
   toggle.setAttribute('aria-label','Menu du duel');
+  if(game.isOnline){
+    const hud=add('mp-live-hud',altar);
+    const oppKey=game.viewerSide==='opponent'?'player':'opponent';
+    const oppOnline=game.onlineRoom?.players?.[oppKey]?.online!==false;
+    const ping=game.app.net.latencyMs?`${game.app.net.latencyMs} ms`:'P2P';
+    const presence=add('mp-presence'+(oppOnline?' online':' offline'),hud,'span');
+    presence.title=oppOnline?`Adversaire connecté (${ping})`:'Adversaire hors ligne';
+    presence.textContent=oppOnline?`● ${ping}`:'● Hors ligne';
+    const clock=add('mp-turn-clock',hud,'span');
+    clock.id='mp-turn-clock';
+    const elapsed=game.onlineRoom?.turnStartedAt?Math.max(0,Math.floor((Date.now()-game.onlineRoom.turnStartedAt)/1000)):0;
+    const rem=Math.max(0,90-elapsed);
+    clock.textContent=`⏱ ${Math.floor(rem/60)}:${String(rem%60).padStart(2,'0')}`;
+    if(game.viewerSide!=='spectator'){
+      const emoteBtn=add('mp-emote-btn',hud,'button');
+      emoteBtn.type='button';
+      emoteBtn.textContent='💬';
+      emoteBtn.title='Envoyer une émote tactique';
+      emoteBtn.setAttribute('aria-label','Envoyer une émote tactique');
+      const wheel=add('mp-emote-wheel hidden',altar);
+      const emotes=[
+        ['bien-joue','Bien joué !'],
+        ['impressionnant','Impressionnant !'],
+        ['aetheria','Pour Aetheria !'],
+        ['strategie','Belle stratégie…'],
+        ['oups','Oups !'],
+        ['merci','Merci, belle partie !']
+      ];
+      for(const [id,label] of emotes){
+        const b=add('mp-emote-choice',wheel,'button');
+        b.type='button';
+        b.textContent=label;
+        b.onclick=async e=>{
+          e.stopPropagation();
+          wheel.classList.add('hidden');
+          const r=await game.app.net.sendEmote?.(id);
+          if(r?.error)game.app.toast(r.error);
+        };
+      }
+      emoteBtn.onclick=e=>{
+        e.stopPropagation();
+        wheel.classList.toggle('hidden');
+      };
+      altar.addEventListener('pointerdown',e=>{
+        if(!emoteBtn.contains(e.target)&&!wheel.contains(e.target))wheel.classList.add('hidden');
+      });
+    }
+  }
   shell.append(tools);
   const guide=main.querySelector(".tutorial-banner");
   if(guide)shell.append(guide);
@@ -73,13 +121,43 @@ export function arrangeTable(main, game, me, opp) {
     pile.dataset.empty=String(!side.deckCount);
     pile.title='Pioche de '+side.name;pile.textContent=side.deckCount;
     const terrain=add('table-lands '+key,altar,'button');
-    terrain.title='Terrains de '+side.name;
+    const readyCount=side.lands.filter(l=>!l.tapped).length;
+    terrain.title=`Terrains de ${side.name} (${readyCount}/${lands} disponibles)`;
     terrain.setAttribute('aria-label',terrain.title);
-    for(const land of side.lands.slice(-5)){
-      const img=add(land.tapped?'spent':'',terrain,'img');
-      img.src=game.app.catalog.get(land.id)?.imageResolved||land.imageResolved; img.alt=land.name;
+    terrain.dataset.empty=String(!lands);
+    const fanWrap=add('land-fan',terrain);
+    const visibleLands=side.lands.slice(-6);
+    visibleLands.forEach((land,idx)=>{
+      const def=game.app.catalog.get(land.id)||land;
+      const prod=landProduction(def);
+      const c1=COLOR_META[prod.colors?.[0]]?.hex||'#e6bf74';
+      const c2=COLOR_META[prod.colors?.[1]]?.hex||c1;
+      const chip=add('land-chip'+(land.tapped?' spent':' ready'),fanWrap,'span');
+      chip.style.setProperty('--c1',c1);
+      chip.style.setProperty('--c2',c2);
+      chip.style.setProperty('--fan',((idx-(visibleLands.length-1)/2)*4.5)+'deg');
+      const img=add('',chip,'img');
+      img.src=def.imageResolved||land.imageResolved;
+      img.alt=land.name;
+      const dot=add('land-pip',chip,'i');
+      dot.style.background=`linear-gradient(135deg,${c1},${c2})`;
+    });
+    const hud=add('land-hud',terrain);
+    if(lands){
+      const byColor=side.manaSummary?.byColor||{};
+      const activeCols=Object.entries(byColor).filter(([,v])=>v>0);
+      if(activeCols.length){
+        const pips=add('land-pips',hud);
+        for(const [col,amt] of activeCols){
+          const pill=add('land-color-pill',pips,'span');
+          pill.style.setProperty('--col',COLOR_META[col]?.hex||'#ffd47a');
+          pill.textContent=String(amt);
+        }
+      }
+      add('land-ready',hud,'span').textContent=`${readyCount}/${lands}`;
+    }else{
+      add('land-empty-tag',hud,'span').textContent='Terrains · 0';
     }
-    if(lands)add('land-ready',terrain,'span').textContent=side.lands.filter(l=>!l.tapped).length+'/'+lands;
     terrain.onclick=()=>landsPanel(game,side);
     bar.classList.toggle('critical',side.life<=5);
     const portrait=bar.querySelector('img');

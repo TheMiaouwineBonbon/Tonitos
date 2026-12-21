@@ -73,24 +73,36 @@ export function performSummon(p,catalog,{portalId,count,seed=Date.now(),claimId}
  if(!portal||![5,20].includes(count))return {ok:false,error:'Tirage invalide'};
  const price=count===5?portal.costSingle:portal.costMulti;
  const claims=state.processedClaims??={};
- if(claimId&&Object.hasOwn(claims,claimId))return {ok:true,deduplicated:true,results:claims[claimId]};
+ if(claimId&&Object.hasOwn(claims,claimId)){
+  const cached=claims[claimId];
+  const duplicateWishes=cached.reduce((s,x)=>s+(x.wishGain||(x.isNew?0:1)),0);
+  return {ok:true,deduplicated:true,results:cached,pullsCount:cached.length,baseWishes:1,duplicateWishes,totalWishGain:1+duplicateWishes};
+ }
  if(!price||!(p.resources[portal.resource]>=price))return {ok:false,error:'Tirage indisponible ou solde insuffisant.'};
  const rng=createRng(seed),{entries}=nextPullRates(catalog,portal);
  if(Math.abs(entries.reduce((n,x)=>n+x.probability,0)-1)>1e-8)throw Error('Portail incomplet');
  const results=[];
+ let duplicateWishes=0;
  for(let i=0;i<count;i++){
   let n=rng.next();
   const card=(entries.find(e=>(n-=e.probability)<0)||entries.at(-1)).card;
   const isNew=!p.ownedCards[card.id];
   p.ownedCards[card.id]=1;
-  results.push({cardId:card.id,isNew,rarityId:classifyCardRarity(card)});
+  const wishGain=isNew?0:1;
+  if(wishGain)duplicateWishes+=wishGain;
+  results.push({cardId:card.id,isNew,rarityId:classifyCardRarity(card),wishGain});
  }
  p.resources[portal.resource]-=price;
  recordResourceChange(p,portal.resource,-price,portal.name);
- state.wishes=(state.wishes||0)+1;
+ const baseWishes=1;
+ const totalWishGain=baseWishes+duplicateWishes;
+ state.wishes=(state.wishes||0)+totalWishGain;
+ if(duplicateWishes>0){
+  recordResourceChange(p,'voeux',duplicateWishes,`Doublons convertis · ${portal.name}`);
+ }
  p.stats.summonsTotal=(p.stats.summonsTotal||0)+count;
  if(claimId){claims[claimId]=results;if(Object.keys(claims).length>40)delete claims[Object.keys(claims)[0]]}
- return {ok:true,results,pullsCount:count};
+ return {ok:true,results,pullsCount:count,baseWishes,duplicateWishes,totalWishGain};
 }
 export function recordResourceChange(profile, resourceId, delta, reason) {
   profile.resourceHistory = profile.resourceHistory || [];

@@ -25,6 +25,15 @@ import {
   getRankFromMmr,
   importProfileJson
 } from "../progression/profile.mjs";
+import {
+  MIN_ACCOUNT_PASSWORD_LEN,
+  isCloudConfigured,
+  loadCloudSession,
+  loginOnlineAccount,
+  logoutOnlineAccount,
+  pullOnlineProfile,
+  registerOnlineAccount
+} from "../progression/cloud.mjs";
 import { loadMpSession } from "../network/client.mjs";
 import { escapeHtml } from "./card-view.mjs";
 import { icon } from "./icons.mjs";
@@ -86,7 +95,7 @@ export function renderPortalScreen(app) {
           <button class="home-tile" id="tile-sanctuary">
             ${icon("spark", "ui-ico home-tile-ico")}
             <span class="home-tile-title">Sanctuaire</span>
-            <span class="home-tile-sub">5 portails · ${app.profile.summonState.wishes||0} vœux</span>
+            <span class="home-tile-sub">5 portails · ${(app.profile.summonState.wishes||0)===1?"1 vœu":`${app.profile.summonState.wishes||0} vœux`}</span>
           </button>
 
           <button class="home-tile" id="tile-decks">
@@ -277,6 +286,22 @@ export async function renderMultiplayerScreen(app) {
   if(app.screen!=="multiplayer"||document.body.classList.contains("in-match"))return;
   const saved = app.net.direct?app.net.saved():loadMpSession();
 
+  const mpDeckOptions = (selectedId = "") => {
+    const official = OFFICIAL_DECKS.filter((d) => playable(app, d)).map((d) => ({ id: d.id, name: d.name }));
+    const custom = (app.profile.customDecks || []).filter((d) => playable(app, d)).map((d) => ({ id: `custom:${d.id}`, name: `★ ${d.name}` }));
+    return [...custom, ...official]
+      .map((d) => `<option value="${escapeHtml(d.id)}" ${d.id === selectedId ? "selected" : ""}>${escapeHtml(d.name)}</option>`)
+      .join("");
+  };
+  const resolveMpDeckChoice = (val) => {
+    if (String(val || "").startsWith("custom:")) {
+      const cid = val.slice(7);
+      const found = (app.profile.customDecks || []).find((d) => d.id === cid);
+      if (found) return { deckId: found.id, customDeck: found };
+    }
+    return { deckId: val, customDeck: null };
+  };
+
   main.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
       <p style="margin:0;color:var(--text-muted);">${app.net.direct?"Entre amis · Partage le lien ou le code. L’hôte doit garder cet onglet ouvert. Une connexion directe peut révéler ton adresse IP à ton ami.":"Serveur local · Codes d’invitation et spectateurs"}</p>
@@ -297,7 +322,7 @@ export async function renderMultiplayerScreen(app) {
         <h3 style="margin:0 0 12px;font-family:var(--font-display);color:var(--text-gold);">Créer un Salon Privé</h3>
         <div style="display:flex;flex-direction:column;gap:10px;">
           <select class="select" id="mp-create-deck">
-            ${OFFICIAL_DECKS.filter(d=>playable(app,d)).map((d) => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("")}
+            ${mpDeckOptions()}
           </select>
           <select class="select" id="mp-create-deity">
             ${DEITIES.map((d) => `<option value="${d.id}">${escapeHtml(d.name)} (${d.color})</option>`).join("")}
@@ -315,7 +340,7 @@ export async function renderMultiplayerScreen(app) {
         <div style="display:flex;flex-direction:column;gap:10px;">
           <input class="input" id="mp-join-code" placeholder="Code à 6 caractères (ex: A7K9M2)" maxlength="6" style="text-transform:uppercase;letter-spacing:0.15em;font-weight:700;">
           <select class="select" id="mp-join-deck">
-            ${OFFICIAL_DECKS.filter(d=>playable(app,d)).map((d) => `<option value="${d.id}" ${d.id === "rouge-noir" ? "selected" : ""}>${escapeHtml(d.name)}</option>`).join("")}
+            ${mpDeckOptions("rouge-noir")}
           </select>
           <select class="select" id="mp-join-deity">
             ${DEITIES.map((d) => `<option value="${d.id}" ${d.id === "ulgod" ? "selected" : ""}>${escapeHtml(d.name)} (${d.color})</option>`).join("")}
@@ -348,11 +373,13 @@ export async function renderMultiplayerScreen(app) {
 
   document.getElementById("mp-create-btn")?.addEventListener("click", async () => {
     try {
+      const deckChoice = resolveMpDeckChoice(document.getElementById("mp-create-deck").value);
       const data = await app.net.createRoom({
         boss:document.getElementById("coop-boss")?.value,
         name: app.profile.name,
         avatar: app.profile.avatar,
-        deckId: document.getElementById("mp-create-deck").value,
+        deckId: deckChoice.deckId,
+        customDeck: deckChoice.customDeck,
         deityId: document.getElementById("mp-create-deity").value,
         allowSpectators: document.getElementById("mp-spec-chk").checked,
         enableEvents: document.getElementById("mp-evt-chk").checked
@@ -382,10 +409,12 @@ export async function renderMultiplayerScreen(app) {
   const doJoin = async (role) => {
     try {
       const code = document.getElementById("mp-join-code").value.trim().toUpperCase();
+      const deckChoice = resolveMpDeckChoice(document.getElementById("mp-join-deck").value);
       const data = await app.net.joinRoom(code, {
         name: app.profile.name,
         avatar: app.profile.avatar,
-        deckId: document.getElementById("mp-join-deck").value,
+        deckId: deckChoice.deckId,
+        customDeck: deckChoice.customDeck,
         deityId: document.getElementById("mp-join-deity").value,
         role
       });
@@ -410,6 +439,26 @@ export function renderProfileScreen(app) {
   const lvl = getLevelFromXp(p.xp);
   const rank = getRankFromMmr(p.mmr);
   const winRate = p.stats.gamesPlayed > 0 ? Math.round((p.stats.wins / p.stats.gamesPlayed) * 100) : 0;
+  const cloudSession = loadCloudSession();
+  const cloudReady = isCloudConfigured();
+  const ownedCount = Object.keys(p.ownedCards || {}).length;
+  const customDecksCount = (p.customDecks || []).length;
+
+  let cloudStatusLabel = "Hors ligne";
+  let cloudStatusColor = "var(--text-muted)";
+  if (cloudSession) {
+    if (cloudSession.conflict) {
+      cloudStatusLabel = `Conflit détecté (rév. en ligne #${cloudSession.conflict.remoteRev})`;
+      cloudStatusColor = "#ff9b7a";
+    } else if (cloudSession.pendingSync) {
+      cloudStatusLabel = `En attente de synchronisation · rév. #${cloudSession.rev}`;
+      cloudStatusColor = "#ffd47a";
+    } else {
+      const syncedStr = cloudSession.syncedAt ? new Date(cloudSession.syncedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+      cloudStatusLabel = `Synchronisé · rév. #${cloudSession.rev}${syncedStr ? ` (${syncedStr})` : ""}`;
+      cloudStatusColor = "#7ce8a5";
+    }
+  }
 
   main.innerHTML = `
     <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
@@ -417,6 +466,54 @@ export function renderProfileScreen(app) {
       <button class="btn btn-sm" id="prof-export">Exporter Sauvegarde JSON</button>
       <button class="btn btn-sm" id="prof-import">Restaurer Sauvegarde</button>
     </div>
+
+    <section class="panel" id="prof-cloud-panel" style="margin-bottom:18px;border-color:rgba(214,175,117,0.55);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;font-family:var(--font-display);color:var(--text-gold);">Compte en ligne &amp; Synchronisation</h3>
+          <div style="font-size:0.8rem;color:${cloudStatusColor};margin-top:2px;" id="cloud-status-line">
+            ${cloudSession
+              ? `${escapeHtml(cloudSession.email)} · ${escapeHtml(cloudStatusLabel)}`
+              : cloudReady
+                ? "Profil local uniquement — crée un compte pour sauvegarder et jouer sur plusieurs appareils."
+                : "Service cloud en attente de publication Cloudflare — la sauvegarde locale et l'export JSON restent disponibles."}
+          </div>
+        </div>
+        ${cloudSession ? `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${cloudSession.conflict ? `<button class="btn btn-primary btn-sm" id="cloud-resolve-btn">Résoudre le conflit</button>` : ""}
+            <button class="btn btn-sm" id="cloud-sync-btn">Synchroniser</button>
+            <button class="btn btn-sm" id="cloud-logout-btn">Déconnexion</button>
+          </div>
+        ` : ""}
+      </div>
+
+      ${!cloudSession ? `
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" type="button" id="cloud-tab-register" aria-pressed="true">Créer un compte</button>
+          <button class="btn btn-sm" type="button" id="cloud-tab-login" aria-pressed="false">Se connecter</button>
+        </div>
+        <form id="cloud-auth-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-items:end;">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;color:var(--text-muted);">
+            Adresse e-mail
+            <input class="input" id="cloud-email" type="email" autocomplete="email" placeholder="invocateur@exemple.fr" required ${cloudReady ? "" : "disabled"}>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;color:var(--text-muted);">
+            Mot de passe (${MIN_ACCOUNT_PASSWORD_LEN}+ caractères)
+            <input class="input" id="cloud-password" type="password" autocomplete="new-password" minlength="${MIN_ACCOUNT_PASSWORD_LEN}" maxlength="128" placeholder="12 caractères minimum" required ${cloudReady ? "" : "disabled"}>
+          </label>
+          <button class="btn btn-primary" type="submit" id="cloud-submit-btn" style="min-height:42px;" ${cloudReady ? "" : "disabled"}>Créer mon compte</button>
+        </form>
+        <div id="cloud-hint" style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;">
+          Tes <strong>${ownedCount}</strong> cartes, <strong>${customDecksCount}</strong> deck(s) perso et tes ressources actuels sont automatiquement conservés lors de l'inscription.
+        </div>
+        <div id="cloud-feedback" role="status" style="font-size:0.82rem;margin-top:6px;min-height:1.1em;color:#ffd47a;"></div>
+      ` : `
+        <div style="font-size:0.78rem;color:var(--text-muted);">
+          Protection anti-écrasement active : si un autre appareil enregistre une version plus récente, tu pourras choisir quelle sauvegarde conserver avant tout remplacement.
+        </div>
+      `}
+    </section>
 
     <div class="portal-grid" style="margin-bottom:18px;">
       <div class="panel">
@@ -480,6 +577,105 @@ export function renderProfileScreen(app) {
     app.renderChrome();
     app.toast("Pseudo mis à jour.");
   });
+
+  // --- COMPTE EN LIGNE & SYNC CLOUD ---
+  if (!cloudSession) {
+    let authMode = "register";
+    const tabReg = document.getElementById("cloud-tab-register");
+    const tabLog = document.getElementById("cloud-tab-login");
+    const pwdInput = document.getElementById("cloud-password");
+    const submitBtn = document.getElementById("cloud-submit-btn");
+    const hint = document.getElementById("cloud-hint");
+    const feedback = document.getElementById("cloud-feedback");
+
+    const setMode = (mode) => {
+      authMode = mode;
+      tabReg?.classList.toggle("btn-primary", mode === "register");
+      tabLog?.classList.toggle("btn-primary", mode === "login");
+      tabReg?.setAttribute("aria-pressed", String(mode === "register"));
+      tabLog?.setAttribute("aria-pressed", String(mode === "login"));
+      if (pwdInput) pwdInput.autocomplete = mode === "register" ? "new-password" : "current-password";
+      if (submitBtn) submitBtn.textContent = mode === "register" ? "Créer mon compte" : "Me connecter";
+      if (hint) {
+        hint.innerHTML = mode === "register"
+          ? `Tes <strong>${ownedCount}</strong> cartes, <strong>${customDecksCount}</strong> deck(s) perso et tes ressources actuels sont automatiquement conservés lors de l'inscription.`
+          : "La connexion restaure la sauvegarde en ligne associée à cette adresse e-mail sur cet appareil.";
+      }
+      if (feedback) feedback.textContent = "";
+    };
+
+    tabReg?.addEventListener("click", () => setMode("register"));
+    tabLog?.addEventListener("click", () => setMode("login"));
+
+    document.getElementById("cloud-auth-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("cloud-email")?.value || "";
+      const password = pwdInput?.value || "";
+      if (submitBtn) submitBtn.disabled = true;
+      if (feedback) {
+        feedback.style.color = "#ffd47a";
+        feedback.textContent = authMode === "register" ? "Création du compte et sauvegarde en cours…" : "Connexion en cours…";
+      }
+      try {
+        if (authMode === "register") {
+          const { profile: syncedProfile } = await registerOnlineAccount(email, password, app.profile);
+          app.cloudStatus = "synced";
+          app.applyCloudProfile(syncedProfile);
+          app.toast("Compte créé ! Tes cartes, decks et ressources ont été sauvegardés.");
+        } else {
+          const { profile: cloudProfile } = await loginOnlineAccount(email, password);
+          app.cloudStatus = "synced";
+          app.applyCloudProfile(cloudProfile);
+          app.toast("Connexion réussie — profil restauré depuis le cloud.");
+        }
+        renderProfileScreen(app);
+      } catch (err) {
+        if (feedback) {
+          feedback.style.color = "#ff9b7a";
+          feedback.textContent = err?.message || "Impossible de joindre le service de comptes.";
+        }
+      } finally {
+        if (submitBtn && cloudReady) submitBtn.disabled = false;
+      }
+    });
+  } else {
+    document.getElementById("cloud-resolve-btn")?.addEventListener("click", () => {
+      const s = loadCloudSession();
+      if (s?.conflict) app.openCloudConflictModal(s.conflict);
+    });
+
+    document.getElementById("cloud-sync-btn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        const s = loadCloudSession();
+        if (s?.conflict) {
+          app.openCloudConflictModal(s.conflict);
+          return;
+        }
+        const pushRes = await app.flushCloudPush();
+        if (pushRes?.status === "saved") {
+          app.toast(`Sauvegarde synchronisée (rév. #${pushRes.rev}).`);
+        } else if (pushRes?.status === "offline") {
+          const pullRes = await pullOnlineProfile();
+          if (pullRes.status === "offline") app.toast("Réseau indisponible — synchronisation en attente.");
+        }
+      } finally {
+        btn.disabled = false;
+        renderProfileScreen(app);
+      }
+    });
+
+    document.getElementById("cloud-logout-btn")?.addEventListener("click", async () => {
+      await logoutOnlineAccount();
+      app.cloudStatus = "signed-out";
+      app.profile.accountType = "local";
+      delete app.profile.cloudEmail;
+      app.saveCurrentProfile({ skipCloud: true });
+      app.toast("Déconnecté. Ta progression locale reste intacte sur cet appareil.");
+      renderProfileScreen(app);
+    });
+  }
 
   document.getElementById("prof-ledger").onclick=()=>{
     app.openModal('<div class="hand-heading"><strong>Journal de l’invocateur</strong><button class="btn" id="ledger-close">Fermer</button></div><h3>Derniers duels</h3><div class="profile-ledger" id="duels"></div><h3>Ressources</h3><div class="profile-ledger" id="wallet"></div>');
@@ -567,7 +763,7 @@ export function openSettingsModal(app) {
     button.disabled=true;
     try{
       const names=await caches.keys();
-      const key=names.find(n=>n.startsWith("spellaho-infinity-v2.5"));
+      const key=names.find(n=>n.startsWith("spellaho-infinity-"));
       if(!key){status.textContent="Cache indisponible. Recharge le jeu sur localhost ou HTTPS.";return}
       const cache=await caches.open(key);
       const urls=[...new Set(app.catalog.all.map(c=>c.imageResolved).filter(Boolean))];

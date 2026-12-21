@@ -16,18 +16,31 @@ body.in-match #app-main{height:100dvh;padding:0;display:grid;place-items:center;
 .table-stat{flex:1;text-align:center;background:linear-gradient(#a44b51,#42162a);color:white;font:bold 1.18cqw/1.95 Georgia}
 .table-stat:nth-child(2){background:linear-gradient(#439bd1,#0e3857)}
 .table-stat:last-child{background:linear-gradient(#c4984b,#573816)}
-.table-lands{position:absolute;left:3%;width:13%;height:15%;border:0;background:none;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
-.table-lands.north{top:33%}.table-lands.south{bottom:33%}
-.table-lands img{height:86%;width:40%;object-fit:cover;border:1px solid #e6bf74;border-radius:5px}
-.table-lands img+img{margin-left:-24%}.table-lands .spent{filter:grayscale(.85);transform:rotate(10deg)}
-.table-pile,.duel-altar>.zone-pill{position:absolute;right:2.4%;width:9.1%;text-align:center;color:#fff0c1;font:bold 1.65cqw Georgia;text-shadow:0 2px 3px black}
+.table-lands{position:absolute;left:2.938%;width:13.75%;height:15.405%;border:0;border-radius:.48cqw;padding:.3cqw .4cqw;background:radial-gradient(ellipse at 50% 50%,rgba(24,18,38,.36),rgba(8,6,18,.2));display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;cursor:pointer;transition:background .2s ease,box-shadow .2s ease}
+.table-lands.north{top:33.514%}.table-lands.south{bottom:33.514%}
+.table-lands:hover{background:radial-gradient(ellipse at 50% 50%,rgba(255,216,130,.18),rgba(24,18,38,.38));box-shadow:inset 0 0 .9cqw rgba(255,216,130,.38)}
+.land-fan{display:flex;align-items:center;justify-content:center;width:100%;flex:1;min-height:0;padding:.2cqw .25cqw 0}
+.land-chip{position:relative;height:90%;aspect-ratio:.72;border-radius:.38cqw;padding:1.5px;background:linear-gradient(135deg,var(--c1,#e6bf74),var(--c2,#e6bf74));box-shadow:0 .22cqw .5cqw rgba(0,0,0,.78),0 0 .45cqw color-mix(in srgb,var(--c1,#e6bf74) 45%,transparent);transform:rotate(var(--fan,0deg));transition:transform .2s ease,filter .2s ease;flex:none}
+.land-chip+.land-chip{margin-left:-1.55cqw}
+.land-chip img{display:block;width:100%;height:100%;object-fit:cover;border-radius:calc(.38cqw - 1px)}
+.land-pip{position:absolute;top:.18cqw;right:.18cqw;width:.52cqw;height:.52cqw;border-radius:50%;border:1px solid #0b0714;box-shadow:0 0 .35cqw var(--c1,#ffd47a)}
+.land-chip.spent{filter:brightness(.55) saturate(.42);transform:rotate(calc(var(--fan,0deg) + 14deg)) translateY(10%);box-shadow:0 .14cqw .35cqw rgba(0,0,0,.6)}
+.land-chip.spent .land-pip{opacity:.35}
+.table-lands:hover .land-chip.ready{transform:rotate(var(--fan,0deg)) translateY(-8%) scale(1.06)}
+.land-hud{display:flex;align-items:center;justify-content:center;gap:.35cqw;width:100%;padding:.1cqw .2cqw;pointer-events:none}
+.land-pips{display:inline-flex;align-items:center;gap:.22cqw}
+.land-color-pill{display:inline-flex;align-items:center;gap:.16cqw;padding:.05cqw .32cqw;border-radius:999px;background:rgba(10,8,20,.88);border:1px solid color-mix(in srgb,var(--col) 70%,transparent);color:#fff6e2;font:700 .78cqw/1.25 system-ui}
+.land-color-pill:before{content:"";width:.42cqw;height:.42cqw;border-radius:50%;background:var(--col);box-shadow:0 0 .35cqw var(--col)}
+.land-ready,.land-empty-tag{padding:.06cqw .42cqw;border-radius:999px;background:rgba(12,9,24,.88);border:1px solid rgba(235,196,120,.5);color:#ffe9b0;font:700 .82cqw/1.25 Georgia;text-shadow:0 1px 2px #000}
+.land-empty-tag{opacity:.72;font-size:.76cqw}
+.table-pile{position:absolute;right:2.4%;width:9.1%;text-align:center;color:#fff0c1;font:bold 1.65cqw Georgia;text-shadow:0 2px 3px black}
+.duel-altar>.zone-pill{position:absolute;right:2.344%;width:9.688%;height:13.108%;padding:0;min-height:0;border:none;border-radius:.44cqw;overflow:hidden;box-sizing:border-box;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2cqw;text-align:center;color:#fff0c1;font:bold 1.55cqw/1.05 Georgia;text-shadow:0 2px 4px #000;cursor:pointer;transition:background .2s ease,box-shadow .2s ease}
 .table-pile{height:24%;display:flex;justify-content:center;align-items:end;gap:0}
 .table-pile.north{top:5.8%}.table-pile.south{bottom:5.8%}
 .table-pile:before,.back{content:"";background:url("../../Images/Tapis de Jeu/Carte Dos.webp") center/100% 100%;border:1px solid #c6a367;border-radius:.42cqw;box-shadow:.25cqw -.15cqw #241937,.32cqw -.22cqw #daaf68,.59cqw -.4cqw #171328,.66cqw -.48cqw #dfb871,0 .5cqw 1cqw #050413}
 .table-pile:before{position:absolute;top:6%;height:68%;aspect-ratio:.69}
-.duel-altar>.zone-pill{height:13%;padding:0;min-height:0;border:none;background:transparent;display:grid;place-content:center;cursor:pointer}
-.zone-pill.north{top:34%}.zone-pill.south{bottom:34%}
-.duel-altar>.zone-pill:after{content:"Cimetière";font:small-caps bold 1.16cqw Georgia;letter-spacing:.03em}
+.zone-pill.north{top:34.527%}.zone-pill.south{bottom:34.527%}
+.duel-altar>.zone-pill:after{content:"Cimetière";font:small-caps bold 1.08cqw/1.1 Georgia;letter-spacing:.04em;opacity:.94}
 .duel-altar>.zone-pill:hover,.table-lands:hover{background:#ffdf8a18}
 .in-match .battle-row{position:absolute;left:18%;width:63%;height:18%;min-height:0;background:transparent;border:0;padding:.3cqw;gap:.65cqw;overflow-y:hidden}
 #opp-board{top:28.2%}#my-board{bottom:28.2%}
@@ -68,26 +81,30 @@ body.in-match #app-main{height:100dvh;padding:0;display:grid;place-items:center;
 .in-match .altar-midbar .event-banner,.in-match .altar-midbar .btn-sm:not(#btn-end-turn){font-size:clamp(10px,1.1cqw,16px);min-height:0;padding:4px}
 .in-match .table-menu{min-width:34px}
 @media(max-aspect-ratio:6/5){
-.in-match .duel-shell{width:100vw;height:min(97dvh,145vw)}
+.in-match .duel-shell{width:100vw;height:100dvh}
 .in-match .hero-identity{width:100%;height:auto}
 .in-match .hero-bar{width:16%;left:1.3%}
 .table-stat{font-size:2cqw;line-height:2.6}
 .table-pile:before{width:85%;height:auto;top:24%}
-.table-pile,.duel-altar>.zone-pill{font-size:3cqw}
+.table-pile,.duel-altar>.zone-pill{font-size:2.6cqw}
 .table-pile{align-items:center;padding-top:16%}
-.duel-altar>.zone-pill:after{font-size:1.8cqw;content:"Défunts"}
-.table-lands img{height:42%}
+.duel-altar>.zone-pill:after{font-size:1.55cqw;content:"Cimetière"}
+.land-chip{height:76%}
+.land-chip+.land-chip{margin-left:-2.4cqw}
+.land-color-pill{font-size:1.55cqw;padding:.1cqw .5cqw}
+.land-color-pill:before{width:.85cqw;height:.85cqw}
+.land-ready,.land-empty-tag{font-size:1.65cqw;padding:.12cqw .7cqw}
 .back{width:6.5cqw}
-.table-menu{font-size:4cqw}
-.in-match .phase-badge,.in-match #btn-end-turn{font-size:2.6cqw;padding:2.4cqw 1.4cqw}
-.in-match .altar-midbar{left:16%;width:71%;justify-content:flex-start}
-.in-match .altar-midbar>div:first-child{max-width:60%;flex-wrap:wrap!important}
+.table-menu{font-size:4cqw;top:1.4%;right:12.6%;width:8.6cqw;min-width:32px}
+.in-match .phase-badge,.in-match #btn-end-turn{font-size:2.5cqw;padding:2cqw 1.4cqw}
+.in-match .altar-midbar{left:17.5%;width:68.5%;justify-content:flex-start}
+.in-match .altar-midbar>div:first-child{max-width:58%;flex-wrap:wrap!important}
 .in-match .battle-row .inf-card{width:18cqw;height:22cqw}
-.in-match #my-hand{left:17%;width:70%;height:28%;overflow:auto;justify-content:safe center;align-items:center;gap:1cqw}
-.in-match #my-hand .paper{width:21cqw;transform:none;margin:0}
+.in-match #my-hand{left:16%;width:69.5%;height:23%;bottom:1.6%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;justify-content:safe center;align-items:end;gap:.5cqw;padding:0 .5cqw}
+.in-match #my-hand::-webkit-scrollbar{display:none}
+.in-match #my-hand .paper{width:16.5cqw;flex:none;transform:none;margin:0}
 .in-match #my-hand .paper:hover{transform:none}
 .in-match .duel-shell .tutorial-banner{font-size:clamp(10px,2.7cqw,15px);width:61%;left:19%;top:12%;max-height:16%}
-.in-match .duel-shell{height:min(98dvh,160vw)}
 }
 .in-match .hero-identity{flex:none}
 .in-match .hero-avatar{aspect-ratio:1}
@@ -96,6 +113,18 @@ body.in-match #app-main{height:100dvh;padding:0;display:grid;place-items:center;
 .in-match .battle-row{box-shadow:inset 0 0 2cqw #07071880}
 .in-match .table-action:hover,.in-match .table-menu:hover{filter:brightness(1.25)}
 .in-match .table-menu{touch-action:manipulation}
+.mp-live-hud{position:absolute;top:2.2%;right:19%;z-index:36;display:flex;align-items:center;gap:.45cqw;padding:.25cqw .55cqw;border-radius:999px;background:rgba(12,9,24,.88);border:1px solid rgba(226,184,116,.55);box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.mp-presence,.mp-turn-clock{font:700 clamp(9px,.95cqw,14px)/1.1 system-ui;color:#f4e6cf;white-space:nowrap}
+.mp-presence.online{color:#7ce8a5}.mp-presence.offline{color:#ff9b7a}
+.mp-turn-clock.warn{color:#ffd47a}.mp-turn-clock.urgent{color:#ff6b6b}
+.mp-emote-btn{border:1px solid rgba(235,196,120,.55);background:linear-gradient(#38264f,#1c132b);color:#ffeab5;border-radius:50%;width:2.3cqw;min-width:26px;aspect-ratio:1;cursor:pointer;display:grid;place-items:center;font-size:clamp(11px,1.1cqw,16px)}
+.mp-emote-wheel{position:absolute;top:11.5%;right:19%;z-index:55;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px;width:min(280px,76vw);border-radius:14px;background:rgba(14,10,28,.96);border:1px solid #d6af75;box-shadow:0 12px 34px rgba(0,0,0,.75)}
+.mp-emote-wheel.hidden{display:none}
+.mp-emote-choice{padding:7px 9px;border-radius:9px;border:1px solid rgba(214,175,117,.36);background:#231838;color:#fff0c8;font:600 12px system-ui;cursor:pointer;text-align:center}
+.mp-emote-choice:hover{border-color:#ffd47a;background:#352452}
+.emote-bubble{position:absolute;left:95%;top:12%;z-index:60;padding:6px 12px;border-radius:14px 14px 14px 4px;background:linear-gradient(135deg,#2a1b42,#160e26);border:1.5px solid #ffd47a;color:#fff5d6;font:700 clamp(11px,1.15cqw,16px) Georgia;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.65);pointer-events:none;animation:emotePop .28s cubic-bezier(.22,1,.36,1) both}
+.emote-bubble.is-fading{opacity:0;transform:translateY(-6px);transition:opacity .45s ease,transform .45s ease}
+@keyframes emotePop{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .in-match .duel-shell[data-panel=journal] .combat-log-box{height:70%}
 .in-match .duel-shell[data-panel=powers] .duel-sidebar{flex-wrap:nowrap}
 .in-match .deity-box{flex:none}

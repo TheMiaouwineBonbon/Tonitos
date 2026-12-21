@@ -2,14 +2,27 @@ import {createMatch,dispatchAction,projectStateForViewer} from '../engine/match.
 import {chooseAiAction} from '../ai/evaluator.mjs';
 import {combatSpeed} from '../interface/tempo.mjs';
 export const bosses={bhaal:'Bhaal',nilith:'Nilith',umi:'UMI',noxis:'Noxis Bhaal',connor:'Connor'};
-import {OFFICIAL_DECKS,expandDeckCards} from '../engine/decks.mjs';
+import {OFFICIAL_DECKS,analyzeDeck,expandDeckCards} from '../engine/decks.mjs';
 import {DEITIES} from '../engine/deities.mjs';
+
+const EMOTES={
+ 'bien-joue':'Bien joué !',
+ 'impressionnant':'Impressionnant !',
+ 'aetheria':'Pour Aetheria !',
+ 'strategie':'Belle stratégie…',
+ 'oups':'Oups !',
+ 'merci':'Merci, belle partie !'
+};
 
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>alphabet[x%32]).join('');
 const prefix='spellaho-duel-v29-';
-const slot=x=>{
- const deck=OFFICIAL_DECKS.find(d=>d.id===x.deckId);
+const slot=(x,catalog)=>{
+ let deck=OFFICIAL_DECKS.find(d=>d.id===x.deckId);
+ if(!deck && x.customDeck?.entries?.length && catalog){
+  const check=analyzeDeck(x.customDeck.entries,catalog);
+  if(check.valid)deck={id:x.customDeck.id||'custom',name:String(x.customDeck.name||'Deck Perso').slice(0,28),colors:check.activeColors,deityId:x.customDeck.deityId||check.recommendedDeity,entries:x.customDeck.entries};
+ }
  if(!deck)throw Error('Deck absent');
  return {name:String(x.name||'Invocateur').replace(/[<>&"']/g,'').slice(0,30),deck,
  deity:DEITIES.find(d=>d.id===x.deityId)?.id||deck.deityId};
@@ -48,9 +61,9 @@ export class Friends {
  }
  async createRoom(x,saved){
    const id=saved?.code||code(),peer=await this.open(prefix+id);
-   this.code=id;this.side='player';this.host=slot(x);this.settings=x;
+   this.code=id;this.side='player';this.host=slot(x,this.app.catalog);this.settings=x;
    this.boss=Object.hasOwn(bosses,x.boss)?x.boss:null;
-   this.ready=new Set();this.pilot=saved?.pilot||'player';
+   this.ready=new Set();this.pilot=saved?.pilot||'player';this.turnStartedAt=Date.now();this.lastEmote=null;
    if(saved){this.state=saved.state;this.guest=saved.guest}
    peer.on('connection',link=>{
      link.on('close',()=>{
@@ -68,17 +81,29 @@ export class Friends {
            role=watch?'spectator':'opponent';
            if(resume){
              for(const [old,r] of this.links)if(r==='opponent'){this.links.delete(old);old.close()}
-           }else if(!watch)this.guest={...slot(msg.payload),key:msg.payload.key};
+           }else if(!watch)this.guest={...slot(msg.payload,this.app.catalog),key:msg.payload.key};
            this.links.set(link,role);
            if(resume){this.broadcast();this.runBoss()}else if(!watch)this.start();else link.send({room:this.room(role)});
          }else if(role==='opponent'){
            if(msg.type==='action')this.act(role,msg.action,msg.version);
            if(msg.type==='again')this.again(role);
+           if(msg.type==='emote')this._applyEmote('opponent',msg.emoteId);
          }
        }catch{if(link.open)link.send({error:'Demande invalide.'})}
      });
    });
    return {code:id,side:this.side,room:this.room('player')};
+ }
+ _applyEmote(side,emoteId){
+   const text=EMOTES[emoteId];if(!text)return;
+   const who=side==='player'?this.host:this.guest;
+   this.lastEmote={id:emoteId,side,name:who?.name||'Invocateur',text,ts:Date.now()};
+   this.broadcast();
+ }
+ async sendEmote(emoteId){
+   if(this.side==='player'){this._applyEmote('player',emoteId);return {ok:true}}
+   if(this.side==='opponent'&&this.link?.open){this.link.send({type:'emote',emoteId});return {ok:true}}
+   return {ok:false};
  }
  start(){
    this.ready=new Set();
@@ -98,7 +123,7 @@ export class Friends {
    const team=this.boss&&role!=='spectator';
    const match=this.state?projectStateForViewer(this.state,team?'player':role):null;
    if(match&&this.boss)match.coop={active:team&&this.pilot===role,pilot:(this.pilot==='player'?this.host:this.guest).name};
-   return {code:this.code,viewerRole:role,matchVersion:this.state?.version||0,match};
+   return {code:this.code,viewerRole:role,matchVersion:this.state?.version||0,turnStartedAt:this.turnStartedAt||Date.now(),lastEmote:this.lastEmote||null,players:{player:{online:true,rematchReady:this.ready?.has('player')},opponent:{online:Boolean(this.guest),rematchReady:this.ready?.has('opponent')}},match};
  }
  async runBoss(){
    const peer=this.peer;
@@ -157,7 +182,10 @@ export class Friends {
      for(const [link,s] of this.links)if(s===role&&link.open)link.send({error:r.error});
      return {ok:false,error:r.error};
    }
-   this.state=r.state;if(this.boss&&r.state.currentTurn==='opponent')this.pilot=role==='player'?'opponent':'player';this.broadcast();this.runBoss();return {ok:true,events:r.events};
+   const prevTurn=this.state.currentTurn;
+   this.state=r.state;
+   if(this.state.currentTurn!==prevTurn)this.turnStartedAt=Date.now();
+   if(this.boss&&r.state.currentTurn==='opponent')this.pilot=role==='player'?'opponent':'player';this.broadcast();this.runBoss();return {ok:true,events:r.events};
  }
  async sendAction(action){
    if(this.side==='player')return this.act('player',action,this.state.version);

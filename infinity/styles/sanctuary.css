@@ -399,6 +399,6 @@
   .grimoire-core { width: 118px; height: 118px; }
   .mobile-tabbar { display: flex; }
   body.in-match .mobile-tabbar { display: none; }
-  body:not(.in-match) { padding-bottom: 66px; }
-  .game-footer { padding-bottom: 72px; }
+  body:not(.in-match) { padding-bottom: 72px; }
+  .game-footer { padding-bottom: 84px; }
 }

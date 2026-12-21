@@ -31,8 +31,8 @@ border-radius:1.6cqw}
 .table-stats{position:relative;box-shadow:0 0 0 2px #311b1f,0 4px 10px #000b}
 .table-pile:before{transform:rotate(3deg);box-shadow:-1px 1px #f7d184,-3px 3px #312133,-4px 4px #e3b361,-6px 6px #191026,-7px 7px #c09661,-9px 10px 10px #02020b}
 .table-pile[data-empty=true]:before{opacity:.13;box-shadow:none}
-.in-match .zone-pill{isolation:isolate}
-.in-match .zone-pill:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 38% 55%,#af86ed55,transparent 65%),radial-gradient(ellipse at 68% 32%,#8d97f54d,transparent 56%);animation:mist 5s ease-in-out infinite alternate}
+.in-match .zone-pill{isolation:isolate;overflow:hidden}
+.in-match .zone-pill:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(ellipse at 38% 55%,#af86ed40,transparent 65%),radial-gradient(ellipse at 68% 32%,#8d97f538,transparent 56%);animation:mist 5s ease-in-out infinite alternate;pointer-events:none}
 @keyframes mist{to{transform:translateY(-7%) scale(.91);opacity:.45}}
 .in-match .altar-midbar:before{content:"";position:absolute;width:100%;height:2px;background:linear-gradient(90deg,transparent,#e1ab52,#fff4a8,#c48937,transparent);box-shadow:0 0 10px #f9b56870;z-index:-1}
 .in-match .phase-badge{border:1px solid #f4cd83;outline:1px solid #98673d;outline-offset:2px}
@@ -43,6 +43,9 @@ border-radius:1.6cqw}
 .minus{color:#ff7955}.plus{color:#74ffac}
 .ritual,.impact,.spark{border-radius:50%;background:radial-gradient(ellipse,#fff5c3,transparent 64%);box-shadow:0 0 24px #ffc572}
 .ritual{outline:2px dashed #ffe295;outline-offset:5px;border:3px double #fff4bd;background:repeating-conic-gradient(#f5da8266 0 6deg,transparent 6deg 30deg)}
+.impact-flash{border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#ffe79b 38%,transparent 72%);mix-blend-mode:screen}
+.mana-gain{color:#7cf2ff;font:700 clamp(12px,1.25vw,18px) Georgia!important;text-shadow:0 0 10px #3fd5ff,0 2px 4px #000}
+.resurrect-beam{border-radius:50%;background:radial-gradient(circle,#f3d4ff 0%,#b46bff 55%,transparent 80%);box-shadow:0 0 22px #c27bff}
 .drawn{background:url("../../Images/Tapis de Jeu/Carte Dos.webp") center/contain no-repeat}
 .spirit{filter:drop-shadow(0 0 9px #bd81ff)}
 .victory-seal{width:86px;margin:12px auto 24px;aspect-ratio:1;border:4px double var(--aura);border-radius:50%;display:grid;place-items:center;font-size:52px;color:var(--aura);box-shadow:0 0 32px var(--second),inset 0 0 24px var(--second);animation:coronation .9s ease-out}

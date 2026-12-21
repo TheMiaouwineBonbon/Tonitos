@@ -13,7 +13,7 @@ export function conquest(app,tab='route',id=app.profile.starterId,chapter,patron
  root.innerHTML=`<section class="quest"><header><div><small>INFINITY　 /　 LIVRE II</small><h1>La Conquête d’Aetheria</h1></div><b>✧ ${balance(p)} or</b></header>
  <nav>${[['route','Parcours'],['gods','Missions'],['gate','Pity · Vœux'],['old','Chroniques']].map(([key,label])=>'<button data-tab="'+key+'" aria-pressed="'+(key===tab)+'">'+label+'</button>').join('')}</nav><div class="qcontent"></div></section>`;
  const body=root.querySelector('.qcontent');
- root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>b.dataset.tab==='old'?app.campaign.render():go(b.dataset.tab));
+ root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
  if(tab==='route'){
   const foe=c.get(r[i+1]),need=missing(p,d);
   body.innerHTML=`<div class="qstory"><div class="qscene" style="--land:url('${art(r[0])}')">
@@ -56,6 +56,8 @@ export function conquest(app,tab='route',id=app.profile.starterId,chapter,patron
   <h3>Collection · familles et decks</h3><p>Réunis 15 cartes différentes par couleur ou complète les 60 exemplaires d’un deck.</p><div class="qgrid">${milestones(p,c).map(x=>'<button data-claim="'+x.id+'" '+(x.paid||x.n<x.max?'disabled':'')+'>'+esc(x.label)+'<progress max="'+x.max+'" value="'+x.n+'"></progress>'+x.n+'/'+x.max+' · '+(x.paid?'✓ Reçu':(x.n>=x.max?'Recevoir ':'')+(x.max===60?3:2)+' or')+'</button>').join('')}</div>`;
   body.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const n=structuredClone(p);if(collect(n,c,b.dataset.claim)&&app.commitRewards(n))go(tab)});
   body.querySelectorAll('[data-god]').forEach(b=>b.onclick=()=>go('route',missing(p,d)?p.starterId:d.id,undefined,b.dataset.god));
+ }else if(tab==='old'){
+  app.campaign.render(body);
  }else{
   app.sanctuary.tab='wish';app.navigate('sanctuary');
  }

@@ -84,8 +84,8 @@ export class CampaignView {
     });
   }
 
-  render() {
-    const main = document.getElementById("app-main");
+  render(container = null) {
+    const main = container || document.getElementById("app-main");
     if (!main) return;
 
     const done = new Set(this.app.profile.campaignProgress?.completedChapters || []);

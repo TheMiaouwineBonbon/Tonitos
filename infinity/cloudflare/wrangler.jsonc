@@ -1,0 +1,27 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "spellaho-infinity-accounts",
+  "main": "../accounts-worker.mjs",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://themiaouwinebonbon.github.io,http://localhost:4273,http://127.0.0.1:4273"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "spellaho-infinity-accounts",
+      "database_id": "4f724999-b389-40f6-b107-62738fd96d1f"
+    }
+  ]
+}
