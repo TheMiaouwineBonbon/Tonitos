@@ -81,7 +81,7 @@ class InfinityApp {
     this.net.onStatusChange = (info) => this.board.setSyncStatus(info);
     this.net.onUpdate = (room) => {
       if (room?.match) {
-        if (!this.board.isOnline || this.board.state?.matchId !== room.match.matchId) {
+        if (!document.body.classList.contains("in-match") || !this.board.isOnline || this.board.state?.matchId !== room.match.matchId) {
           this.closeModal();this.enterMatchChrome();
           this.board.startOnlineMatch(room, this.net.side);
         } else {
