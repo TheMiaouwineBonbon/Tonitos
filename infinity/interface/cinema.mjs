@@ -1,4 +1,4 @@
-import { paint } from "../prologue/stage.mjs";
+import { paint, preloadStageSprites, drawRenaPortraitCanvas } from "../prologue/stage.mjs";
 import { CINEMA_ACTS } from "./cinema-scenes.mjs";
 import { audio } from "./audio.mjs";
 import { escapeHtml as esc } from "./card-view.mjs";
@@ -146,7 +146,7 @@ export class CinemaPlayer {
 
         <div class="cinema-dialogue" hidden data-complete="false" aria-live="polite">
           <figure class="cinema-portrait">
-
+            <canvas class="cinema-portrait-canvas" width="56" height="68" aria-label="Rena, Déesse de la nature"></canvas>
             <figcaption>RENA</figcaption>
           </figure>
           <div class="cinema-speaker">Rena · Déesse de la nature</div>
@@ -194,6 +194,7 @@ export class CinemaPlayer {
     this.drawerEl = root.querySelector(".cinema-chapters-drawer");
     this.endEl = root.querySelector(".cinema-end");
     this.segFills = [...root.querySelectorAll(".cinema-seg i")];
+    drawRenaPortraitCanvas(root.querySelector(".cinema-portrait-canvas"));
 
     this._bindEvents();
     this._syncCanvasSize();
@@ -202,8 +203,13 @@ export class CinemaPlayer {
       this.resizeObs.observe(this.stageEl);
     }
 
-    // Préchargement prioritaire (acte de départ + 2 suivants + essentiels), plafonné à 2,2 s
+    // Préchargement des 10 modèles pixel art (plafonné à 2 s pour ne jamais bloquer)
     const safeStart = Math.max(0, Math.min(CINEMA_ACTS.length - 1, Number(startSceneIndex) || 0));
+    await Promise.race([
+      preloadStageSprites(),
+      new Promise((r) => setTimeout(r, 2000))
+    ]);
+    if (!this.root) return;
     this.root.dataset.state = "playing";
     this.running = true;
     this.paused = false;
@@ -494,6 +500,7 @@ export class CinemaPlayer {
 
   _renderFrame(act, t, dt) {
     paint(this.vfxCtx,this.actIndex,t);
+    this._triggerCinematicBeats(this.actIndex, t);
     this._renderTransitionVeil(act,t);
     this._renderDialogue(act, t);
 
@@ -503,6 +510,32 @@ export class CinemaPlayer {
       fill.style.transform = `scaleX(${clamp01(t / act.duration).toFixed(4)})`;
     }
 
+  }
+
+  _triggerCinematicBeats(idx, t) {
+    const once = (key, fn) => {
+      if (!this.firedEvents.has(key)) {
+        this.firedEvents.add(key);
+        fn();
+      }
+    };
+    if (idx === 1 && t >= 1.8) once("a1-title", () => audio.playSfx("solar"));
+    if (idx === 3 && t >= 12.0) once("a3-storm", () => { this._triggerShake(); audio.playSfx("storm"); });
+    if (idx === 4 && t >= 0.8) once("a4-war", () => { this._triggerShake(); audio.playSfx("fury"); });
+    if (idx === 4 && t >= 9.4) once("a4-clash2", () => { this._triggerShake(); audio.playSfx("attack"); });
+    if (idx === 4 && t >= 12.6) once("a4-clash3", () => audio.playSfx("eclipse"));
+    if (idx === 6 && t >= 4.7) once("a6-dragon", () => { this._triggerShake(); audio.playSfx("fury"); });
+    if (idx === 7 && t >= 3.8) once("a7-h1", () => audio.playSfx("summon"));
+    if (idx === 7 && t >= 8.2) once("a7-h2", () => audio.playSfx("summon"));
+    if (idx === 7 && t >= 12.6) once("a7-h3", () => audio.playSfx("summon"));
+    if (idx === 7 && t >= 16.9) once("a7-h4", () => audio.playSfx("summon"));
+    if (idx === 8 && t >= 3.15) once("a8-hit1", () => { this._triggerShake(); audio.playSfx("attack"); });
+    if (idx === 8 && t >= 4.35) once("a8-hit2", () => { this._triggerShake(); audio.playSfx("attack"); });
+    if (idx === 8 && t >= 9.0) once("a8-cards", () => audio.playSfx("spell"));
+    if (idx === 9 && t >= 13.5) once("a9-title", () => audio.playSfx("ascension"));
+    if (idx === 12 && t >= 9.2) once("a12-portal", () => audio.playSfx("portal"));
+    if (idx === 13 && t >= 0.8) once("a13-logo", () => audio.playSfx("portal"));
+    if (idx === 13 && t >= 1.9) once("a13-inf", () => audio.playSfx("victory"));
   }
   _renderTransitionVeil(act, t) {
     let op = 0;
