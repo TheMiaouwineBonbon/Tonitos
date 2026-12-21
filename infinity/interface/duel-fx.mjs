@@ -4,7 +4,7 @@ import {strike} from './strike.mjs';
 import {ritual} from "./mythic.mjs";
 const colors={Blanc:'#ffe9a7',Bleu:'#77deff',Vert:'#62efad',Noir:'#d39afa',Rouge:'#ff7655'};
 export function battleMotion(board,events){
-  const settings=board.app.profile.settings;
+  const settings=document.body.classList.contains('eco3')?{...board.app.profile.settings,graphicsQuality:'eco'}:board.app.profile.settings;
   if(settings.reducedMotion||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const speed=combatSpeed(settings);
   const nodes=()=>new Map([...document.querySelectorAll('.battle-row article')].map(n=>[n.dataset.uid,n]));

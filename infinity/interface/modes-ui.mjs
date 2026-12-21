@@ -15,6 +15,7 @@ import {
   createRaidMatch
 } from "../engine/puzzles.mjs";
 import { renderQrCodeSvg } from "../engine/qrcode.mjs";
+import {bosses} from '../network/friends.mjs';
 import { createMatch } from "../engine/match.mjs";
 import { AI_DIFFICULTIES, AI_PERSONALITIES } from "../ai/personalities.mjs";
 import {
@@ -274,7 +275,7 @@ export async function renderMultiplayerScreen(app) {
   const main = document.getElementById("app-main");
   const serverOk = await app.net.checkServerAvailable();
   if(app.screen!=="multiplayer"||document.body.classList.contains("in-match"))return;
-  const saved = loadMpSession();
+  const saved = app.net.direct?app.net.saved():loadMpSession();
 
   main.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
@@ -303,6 +304,7 @@ export async function renderMultiplayerScreen(app) {
           </select>
           <label style="font-size:0.84rem;color:var(--text-muted);"><input type="checkbox" id="mp-spec-chk" checked> Autoriser les spectateurs</label>
           <label style="font-size:0.84rem;color:var(--text-muted);"><input type="checkbox" id="mp-evt-chk"> Activer les Événements d'Aetheria</label>
+           ${app.net.direct?'<label>Mode de jeu<select class="select" id="coop-boss"><option value="">Duel</option>'+Object.entries(bosses).map(([k,v])=>'<option value="'+k+'">Raid à deux · '+v+'</option>').join('')+'</select></label><small>En raid, vous partagez les deux decks, 32 PV et la divinité de l’hôte. Vous jouez chacun votre tour face au boss de 44 PV. Si la connexion coupe, l’hôte reprend le salon en premier.</small>':''}
           <button class="btn btn-primary" id="mp-create-btn" ${serverOk ? "" : "disabled"}>Créer un salon</button>
         </div>
         <div id="mp-waiting-box" style="margin-top:14px;"></div>
@@ -319,7 +321,7 @@ export async function renderMultiplayerScreen(app) {
             ${DEITIES.map((d) => `<option value="${d.id}" ${d.id === "ulgod" ? "selected" : ""}>${escapeHtml(d.name)} (${d.color})</option>`).join("")}
           </select>
           <div style="display:flex;gap:8px;">
-            <button class="btn btn-primary" id="mp-join-btn" style="flex:1;" ${serverOk ? "" : "disabled"}>Rejoindre le Duel</button>
+            <button class="btn btn-primary" id="mp-join-btn" style="flex:1;" ${serverOk ? "" : "disabled"}>Rejoindre le salon</button>
             <button class="btn" id="mp-spec-btn" ${serverOk ? "" : "disabled"}>Spectateur</button>
           </div>
         </div>
@@ -334,7 +336,8 @@ export async function renderMultiplayerScreen(app) {
   }
 
   document.getElementById("mp-resume-btn")?.addEventListener("click", async () => {
-    const resumed = await app.net.resumeSavedSession();
+    const resumed = await app.net.resumeSavedSession().catch(e=>{app.toast(e.message);return null});
+    if(app.net.direct)return;
     if (resumed?.room?.match) {
       app.board.startOnlineMatch(resumed.room, resumed.side);
     } else {
@@ -346,6 +349,7 @@ export async function renderMultiplayerScreen(app) {
   document.getElementById("mp-create-btn")?.addEventListener("click", async () => {
     try {
       const data = await app.net.createRoom({
+        boss:document.getElementById("coop-boss")?.value,
         name: app.profile.name,
         avatar: app.profile.avatar,
         deckId: document.getElementById("mp-create-deck").value,
@@ -362,7 +366,7 @@ export async function renderMultiplayerScreen(app) {
             <div style="font-size:0.78rem;color:var(--text-muted);">Code d'invitation unique</div>
             <div style="font-family:var(--font-display);font-size:1.7rem;font-weight:700;letter-spacing:0.18em;color:var(--text-gold);">${data.code}</div>
             <button class="btn btn-sm" id="mp-copy-invite" style="margin-top:6px;">Copier le lien d'invitation</button>
-            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">En attente d'un adversaire… La partie démarre automatiquement.</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">${app.net.boss?'Raid contre '+bosses[app.net.boss]+' · En attente de ton allié…':'En attente d’un adversaire…'} La partie démarre automatiquement.</div>
           </div>
         </div>
       `;

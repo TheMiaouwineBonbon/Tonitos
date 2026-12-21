@@ -244,7 +244,7 @@ for (const [largeur, hauteur, anchors] of [
 
 export function cardFraming(card) {
   if(newArtFocus.has(card.id)){
-    const [largeur,hauteur]=card.id==='fureur-divine'?[1774,887]:[1672,941];
+    const [largeur,hauteur]=card.id==='trios-heros'?[1448,1086]:card.id==='fureur-divine'?[1774,887]:[1672,941];
     return {dimensions:{largeur,hauteur},position:newArtFocus.get(card.id)+'% 50%'};
   }
   if (card.image?.endsWith('/connor-puissance.webp')) return {position:'50% 0%'};
@@ -283,6 +283,7 @@ const citations = {
 export function normalizeEntry(raw, kind, basePrefix = "../") {
   if(!raw.flavor?.trim() && citations[raw.id]) raw={...raw,flavor:citations[raw.id]};
   if(artPath(raw.id))raw={...raw,image:artPath(raw.id)};
+  if(raw.id==="trios-heros")raw={...raw,name:"Trio des héros"};
   if(raw.id==="aldia")raw={...raw,name:"Aldia, forme divine",image:"infinity/art27/aldia-divine.webp"};
   const divine = {bhaal:"Bhaal",umi:"UMI",ulgod:"Ulgod",nilith:"Nilith",rena:"Rena"}[raw.id];
   if(divine) raw={...raw,name:divine+", forme divine"};

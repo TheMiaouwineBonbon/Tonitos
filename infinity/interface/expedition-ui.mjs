@@ -45,6 +45,7 @@ export class ExpeditionView {
           difficultyId: node.type === "boss" ? "archimage" : node.type === "elite" ? "stratege" : "aventurier",
           personalityId: node.type === "boss" ? "bhaal" : "ulgod"
         },
+        resumeNode:node.id,
         onMatchFinished: (endState) => this.handleCombatOutcome(endState, node)
       });
       return;

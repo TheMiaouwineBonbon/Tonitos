@@ -796,7 +796,7 @@ function dessinerCarte(card, contexte) {
 
   <rect x="${G.art.x - 10}" y="${G.art.y - 10}" width="${G.art.w + 20}" height="${G.art.h + 20}" rx="10" fill="${MATIERE.fond}" opacity="0.9"/>
   <rect x="${G.art.x - 6}" y="${G.art.y - 6}" width="${G.art.w + 12}" height="${G.art.h + 12}" rx="8" fill="url(#orBrosse)"/>
-  <image href="${artHref}" x="${art.x}" y="${art.y}" width="${art.largeur}" height="${art.hauteur}" preserveAspectRatio="${art.preserveAspectRatio}" clip-path="url(#clipArt)"/>
+  <image class="illustration3" href="${artHref}" x="${art.x}" y="${art.y}" width="${art.largeur}" height="${art.hauteur}" preserveAspectRatio="${art.preserveAspectRatio}" clip-path="url(#clipArt)"/>
   <rect x="${G.art.x}" y="${G.art.y}" width="${G.art.w}" height="${G.art.h}" rx="6" fill="none" stroke="#000000" stroke-width="6" opacity="0.26"/>
   <rect x="${G.art.x}" y="${G.art.y}" width="${G.art.w}" height="${G.art.h}" rx="6" fill="none" stroke="${teinteClaire}" stroke-width="2" opacity="0.85"/>
   ${defenderShield(card, `x="${G.art.x+12}" y="${G.art.y+12}" width="78" height="86"`)}

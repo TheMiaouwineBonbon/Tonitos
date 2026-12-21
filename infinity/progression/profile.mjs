@@ -1,3 +1,4 @@
+import {weeklyProgress} from "./weekly.mjs";
 import {recordHeritage} from "./heritage.mjs";
 import {pactReward} from "../engine/pact.mjs";
 // ============================================================================
@@ -294,6 +295,7 @@ export function recordMatchOutcome(profile, matchState, playerSide = "player", i
   const won = matchState.winner === playerSide;
 
   recordHeritage(profile,side,won);
+  weeklyProgress(profile,matchState,side,won);
   profile.stats.gamesPlayed += 1;
   if (won) {
     profile.stats.wins += 1;

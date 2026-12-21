@@ -1,5 +1,8 @@
 import {createMatch,dispatchAction,projectStateForViewer} from '../engine/match.mjs';
-import {OFFICIAL_DECKS} from '../engine/decks.mjs';
+import {chooseAiAction} from '../ai/evaluator.mjs';
+import {combatSpeed} from '../interface/tempo.mjs';
+export const bosses={bhaal:'Bhaal',nilith:'Nilith',umi:'UMI',noxis:'Noxis Bhaal',connor:'Connor'};
+import {OFFICIAL_DECKS,expandDeckCards} from '../engine/decks.mjs';
 import {DEITIES} from '../engine/deities.mjs';
 
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -14,10 +17,21 @@ const slot=x=>{
 export class Friends {
  constructor(app){this.app=app;this.direct=true}
  async checkServerAvailable(){return !!window.RTCPeerConnection}
- async resumeSavedSession(){return null}
+ get saveKey(){return 'spellaho:room3:'+this.app.profile.name}
+ saved(){try{return JSON.parse(localStorage.getItem(this.saveKey))}catch{return null}}
+ forget(){try{if(this.saved()?.code===this.code)localStorage.removeItem(this.saveKey)}catch{}}
+ remember(data){try{localStorage.setItem(this.saveKey,JSON.stringify(data))}catch{this.app.toast('Sauvegarde du salon indisponible.')}}
+ async resumeSavedSession(){
+   const x=this.saved();if(!x)return null;
+   if(x.side==='player'){
+     const res=await this.createRoom(x.settings,x);
+     this.broadcast();this.runBoss();return res;
+   }
+   return this.joinRoom(x.code,x.payload);
+ }
  status(detail){this.onStatusChange?.({status:'connected',detail})}
  disconnect(){
-   this.peer?.destroy();this.peer=null;this.side=null;this.state=null;this.links=new Map();this.guest=null;
+   const peer=this.peer;this.peer=null;peer?.destroy();this.side=null;this.state=null;this.links=new Map();this.guest=null;
    this.pending?.({ok:false,error:'Connexion fermée.'});this.pending=null;
  }
  async open(id){
@@ -32,25 +46,31 @@ export class Friends {
    });
    return peer;
  }
- async createRoom(x){
-   const id=code(),peer=await this.open(prefix+id);
+ async createRoom(x,saved){
+   const id=saved?.code||code(),peer=await this.open(prefix+id);
    this.code=id;this.side='player';this.host=slot(x);this.settings=x;
+   this.boss=Object.hasOwn(bosses,x.boss)?x.boss:null;
+   this.ready=new Set();this.pilot=saved?.pilot||'player';
+   if(saved){this.state=saved.state;this.guest=saved.guest}
    peer.on('connection',link=>{
      link.on('close',()=>{
-       const role=this.links.get(link);this.links.delete(link);
+       if(this.peer!==peer)return;const role=this.links.get(link);this.links.delete(link);
        if(role==='opponent'){this.status('Adversaire déconnecté');if(!this.state)this.guest=null}
      });
      link.on('data',msg=>{
        try{
-         let role=this.links.get(link);
+         if(this.peer!==peer)return;let role=this.links.get(link);
          if(!role){
            if(msg.type!=='join')return;
            const watch=msg.payload.role==='spectator';
-           if(watch?!x.allowSpectators:!!this.guest){link.send({error:'Salon complet ou accès refusé.'});return}
+           const resume=!watch&&this.guest&&this.guest.key&&msg.payload.key===this.guest.key;
+           if(watch?!x.allowSpectators:(!msg.payload.key||!!this.guest&&!resume)){link.send({error:'Salon complet ou accès refusé.'});return}
            role=watch?'spectator':'opponent';
-           if(!watch)this.guest=slot(msg.payload);
+           if(resume){
+             for(const [old,r] of this.links)if(r==='opponent'){this.links.delete(old);old.close()}
+           }else if(!watch)this.guest={...slot(msg.payload),key:msg.payload.key};
            this.links.set(link,role);
-           if(!watch)this.start();else link.send({room:this.room(role)});
+           if(resume){this.broadcast();this.runBoss()}else if(!watch)this.start();else link.send({room:this.room(role)});
          }else if(role==='opponent'){
            if(msg.type==='action')this.act(role,msg.action,msg.version);
            if(msg.type==='again')this.again(role);
@@ -63,21 +83,51 @@ export class Friends {
  start(){
    this.ready=new Set();
    const a=this.host,b=this.guest;
+   this.pilot='player';
+   const god=({connor:'ulgod',noxis:'bhaal'})[this.boss]||this.boss;
+   const enemy=OFFICIAL_DECKS.find(d=>this.boss==='connor'?d.id==='royaume-connor':d.deityId===god)||OFFICIAL_DECKS[0];
    this.state=createMatch({mode:'online',matchId:'mp_'+crypto.randomUUID(),seed:crypto.getRandomValues(new Uint32Array(1))[0],
      playerDeckSpec:a.deck,opponentDeckSpec:b.deck,playerName:a.name,opponentName:b.name,
-     playerDeityId:a.deity,opponentDeityId:b.deity,enableEvents:!!this.settings.enableEvents},this.app.catalog);
+     playerDeityId:a.deity,opponentDeityId:b.deity,enableEvents:!!this.settings.enableEvents,
+     ...(this.boss?{playerCards:[a,b].flatMap(x=>expandDeckCards(x.deck,this.app.catalog)),playerLife:32,
+       playerName:a.name+' & '+b.name,opponentName:bosses[this.boss],opponentDeckSpec:enemy,opponentDeityId:god,
+       opponentLife:44,raidBoss:{name:bosses[this.boss],avatarId:({noxis:"noxis-bhaal-fusion",connor:"roi-sorcier-connor",umi:"apocalypse-umi"})[this.boss]||this.boss,currentPhase:1,phase2Token:({umi:'familier-aile',nilith:'zombie-ressuscite'})[god]||'squelette-ulgod'}}:{})},this.app.catalog);
    this.broadcast();
  }
  room(role){
-   return {code:this.code,viewerRole:role,matchVersion:this.state?.version||0,match:this.state?projectStateForViewer(this.state,role):null};
+   const team=this.boss&&role!=='spectator';
+   const match=this.state?projectStateForViewer(this.state,team?'player':role):null;
+   if(match&&this.boss)match.coop={active:team&&this.pilot===role,pilot:(this.pilot==='player'?this.host:this.guest).name};
+   return {code:this.code,viewerRole:role,matchVersion:this.state?.version||0,match};
+ }
+ async runBoss(){
+   const peer=this.peer;
+   if(!this.boss||this.busy===peer||!peer)return;
+   this.busy=peer;
+   try{
+     let n=0;
+     while(this.peer===peer&&this.state?.phase==='main'&&this.state.currentTurn==='opponent'){
+       await new Promise(r=>setTimeout(r,760/combatSpeed(this.app.profile.settings)));
+       if(this.peer!==peer||this.state?.currentTurn!=='opponent'||this.state.phase!=='main')break;
+       const c=this.app.catalog,s=this.state;
+       let res;
+       try{if(++n<24)res=dispatchAction(s,'opponent',chooseAiAction(s,'opponent',c,{difficultyId:'stratege'}),c)}catch(e){console.error(e)}
+       if(!res?.ok)res=dispatchAction(s,'opponent',{type:'END_TURN'},c);
+       if(!res.ok)break;
+       this.state=res.state;this.broadcast();
+     }
+   }finally{if(this.busy===peer)this.busy=null}
  }
  broadcast(){
+   if(this.state?.phase==="over")this.forget();else if(this.state)this.remember({side:'player',code:this.code,state:this.state,guest:this.guest,settings:this.settings,pilot:this.pilot});
    for(const [link,role] of this.links)if(link.open)link.send({room:this.room(role)});
    this.onUpdate?.(this.room('player'));
  }
  async joinRoom(raw,payload){
    const id=raw.trim().toUpperCase();
    if(!/^[A-Z0-9]{6}$/.test(id))throw Error('Code de six caractères requis.');
+   const prior=this.saved();
+   payload={...payload,key:prior?.code===id&&prior.side==='opponent'?prior.payload.key:crypto.randomUUID()};
    const peer=await this.open(prefix+crypto.randomUUID());
    this.side=payload.role==='spectator'?'spectator':'opponent';this.code=id;
    const link=this.link=peer.connect(prefix+id,{reliable:true});
@@ -85,10 +135,12 @@ export class Friends {
      const timer=setTimeout(()=>this.fail?.(Error('Connexion impossible. Essaie un autre réseau.')),22000);
      this.fail=err=>{clearTimeout(timer);this.fail=null;peer.destroy();reject(err)};
      link.on('open',()=>link.send({type:'join',payload}));
-     link.on('close',()=>{this.status('Hôte déconnecté');this.pending?.({ok:false,error:'Connexion fermée.'})});
+     link.on('close',()=>{if(peer!==this.peer||peer.destroyed)return;this.app.toast('Connexion perdue. Reprends le salon dans Multijoueur.');this.status('Hôte déconnecté');this.pending?.({ok:false,error:'Connexion fermée.'})});
      link.on('data',m=>{
        if(m.error){this.fail?.(Error(m.error));this.pending?.({ok:false,error:m.error});return}
        if(!m.room)return;
+       if(peer!==this.peer)return;
+       if(m.room.match?.phase==='over')this.forget();else if(this.side==='opponent')this.remember({side:'opponent',payload,code:id});
        clearTimeout(timer);this.fail=null;this.lastVersion=m.room.matchVersion;
        this.pending?.({ok:true,room:m.room,events:m.room.match?.lastEvents});
        this.onUpdate?.(m.room);
@@ -97,13 +149,15 @@ export class Friends {
    });
  }
  act(role,action,version){
-   if(version!==this.state.version)return this.broadcast();
-   const r=dispatchAction(this.state,role,action,this.app.catalog);
+   if(version!==this.state.version||this.boss&&(role!==this.pilot||this.state.currentTurn!=='player')){
+     this.broadcast();return {ok:false,error:'Attends ton tour.'}
+   }
+   const r=dispatchAction(this.state,this.boss?'player':role,action,this.app.catalog);
    if(!r.ok){
      for(const [link,s] of this.links)if(s===role&&link.open)link.send({error:r.error});
      return {ok:false,error:r.error};
    }
-   this.state=r.state;this.broadcast();return {ok:true,events:r.events};
+   this.state=r.state;if(this.boss&&r.state.currentTurn==='opponent')this.pilot=role==='player'?'opponent':'player';this.broadcast();this.runBoss();return {ok:true,events:r.events};
  }
  async sendAction(action){
    if(this.side==='player')return this.act('player',action,this.state.version);

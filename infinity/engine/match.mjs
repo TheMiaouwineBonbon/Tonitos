@@ -150,6 +150,7 @@ function createSideState(sideName, config, deckDefs, state, rng) {
 /**
  * Crée une nouvelle partie entièrement déterministe à partir d'une graine.
  */
+import {classifyCardRarity} from './summoning.mjs';
 function generateOpaqueMatchId() {
   if (typeof globalThis.crypto?.randomUUID === "function") {
     return `inf_${globalThis.crypto.randomUUID().slice(0, 12)}`;
@@ -280,7 +281,7 @@ function applyStartRelics(state, catalog) {
 
 function pushLog(state, text) {
   state.log.push({ turn: state.turn, text });
-  if (state.log.length > 80) state.log.shift();
+  if (state.log.length > 300) state.log.shift();
 }
 
 export function oppositeSide(sideName) {
@@ -345,6 +346,10 @@ function buildContext(state, actorSideName, catalog, rng, events) {
 
   const emit = (type, payload = {}) => {
     events.push({ type, ...payload });
+    const hero=state.sides[payload.side]?.name;
+    if(type==='heal'||type==='damage_hero')pushLog(state,(payload.source||'Effet')+' · '+hero+' '+(type==='heal'?'+':'−')+payload.amount+' PV');
+    if(type==='death')pushLog(state,'† '+payload.name+' tombe au combat.');
+    if(type==='summon')pushLog(state,hero+' invoque '+payload.name+'.');
   };
 
   const addAscension = (side, amount, reason = "") => {
@@ -664,6 +669,7 @@ function cleanupAndCheckState(state, ctx) {
       side.board = alive;
 
       for (const unit of dead) {
+        side.stats.losses=(side.stats.losses||0)+1;
         ctx.emit("death", { side: sideName, unitUid: unit.uid, name: unit.name });
 
         // Les jetons disparaissent sans encombrer le cimetière (sauf Daemon forme 2 qui évolue)
@@ -748,6 +754,7 @@ function checkRaidBossPhases(state, ctx) {
 
   if (boss.currentPhase === 1 && hpRatio <= 0.65) {
     boss.currentPhase = 2;
+    if(boss.avatarId)ctx.summonToken(opp,boss.avatarId,boss.name);
     pushLog(state, `🔥 PHASE 2 DU RAID : ${boss.name} déchaîne sa colère !`);
     ctx.emit("boss_phase", { phase: 2, name: boss.name });
     ctx.summonToken(opp, boss.phase2Token || "squelette-ulgod", boss.name);
@@ -832,6 +839,7 @@ export function dispatchAction(inputState, actorSideName, action, catalog) {
       const [land] = actor.hand.splice(idx, 1);
       land.tapped = Boolean(land.entersTapped);
       actor.lands.push(land);
+      (actor.stats.landIds??=[]).push(land.id);
       actor.landsPlayedThisTurn += 1;
       ctx.emit("play_land", { side: actorSideName, landUid: land.uid, name: land.name, tapped: land.tapped });
       pushLog(state, `🏔️ ${actor.name} pose ${land.name}${land.tapped ? " (engagé)" : ""}.`);
@@ -895,6 +903,7 @@ export function dispatchAction(inputState, actorSideName, action, catalog) {
         else actor.board.splice(slot, 0, card);
         actor.creaturesPlayedThisTurn += 1;
         actor.stats.creaturesPlayed += 1;
+        if(classifyCardRarity(catalog.get(card.id)||card)!=='commune')actor.stats.nonCommon=true;
         ctx.emit("play_creature", { side: actorSideName, unitUid: card.uid, name: card.name, family: card.family });
         pushLog(state, `🛡️ ${actor.name} invoque ${card.name} (${card.attack}/${card.life}).`);
 

@@ -1,3 +1,5 @@
+import {checkpoint,report} from './chronicles3.mjs';
+import {appearance,ambience} from './atmosphere.mjs';
 import {combatSpeed} from './tempo.mjs';
 import {bindGestures} from './gestures.mjs';
 import {finale} from './realms.mjs';
@@ -49,6 +51,9 @@ export class BoardController {
   }
 
   cancelTurn() {
+    document.getElementById('sky3')?.remove();
+    document.querySelectorAll('.god3').forEach(n=>n.remove());
+    document.body.classList.remove('eco3');
     this.session = Symbol();
     this.aiRunning = false;
     this.sending = false;
@@ -63,6 +68,7 @@ export class BoardController {
     this.isOnline = false;
     this.aiConfig = opts.aiConfig || null;
     this.onMatchFinished = opts.onMatchFinished || null;
+    this.resumeNode=opts.resumeNode;
     this.puzzleInfo = opts.puzzleInfo || null;
     this.initOptionsForReplay = opts.initOptionsForReplay || null;
     this.selectedAttackerUid = null;
@@ -79,8 +85,9 @@ export class BoardController {
     this.cancelTurn();
     this.divineState = {};
     this.isOnline = true;
+    this.initOptionsForReplay=null;
     this.onMatchFinished=null;
-    this.viewerSide = viewerSide;
+    this.viewerSide = roomSummary.match?.coop && viewerSide!=="spectator"?"player":viewerSide;
     this.aiConfig = null;
     this.puzzleInfo = null;
     this.selectedAttackerUid = null;
@@ -95,6 +102,8 @@ export class BoardController {
     const previous=this.state;
     this.state = roomSummary.match;
     if(previous?.matchId===this.state.matchId && previous?.sides && previous.version<this.state.version){
+      for(const side of ['player','opponent'])for(const x of this.state.sides[side].board)
+        if(!previous.sides[side].board.some(u=>u.uid===x.uid))appearance(this,x);
       const combat=(this.state.lastEvents||[]).filter(e=>['combat','attack_hero'].includes(e.type));
       if(combat.length)this.playEventFeedback(combat);
       for(const side of Object.values(this.state.sides)){
@@ -194,6 +203,10 @@ export class BoardController {
 
   playEventFeedback(events = []) {
     battleMotion(this, events);
+    if(!this.isOnline)for(const e of events)if(['play_creature','summon'].includes(e.type)){
+      const unit=this.state.sides[e.side]?.board.find(x=>x.uid===e.unitUid);
+      if(unit)appearance(this,unit);
+    }
     const fusion=events.find(e=>e.type==="fusion");
     const royal=events.find(e=>e.type==='evolve'&&e.branch==='connor');
     if(royal&&!this.isOnline){
@@ -271,7 +284,7 @@ export class BoardController {
       }
     } catch(error) {
       if(session!==this.session)return;
-      console.error("Tour IA interrompu",error);
+      report(error);console.error("Tour IA interrompu",error);
       this.app.toast("Action interrompue. Reprise de la partie.");
     } finally {
       if(session===this.session){
@@ -445,6 +458,7 @@ export class BoardController {
     const view = this.getViewState();
     const main = document.getElementById("app-main");
     if (!view || !main) return;
+    checkpoint(this);
 
     // Applique l'énergie dominante sur l'autel vivant !
     document.body.dataset.energy = view.dominantEnergy || "neutral";
@@ -454,7 +468,8 @@ export class BoardController {
     const isSpectator = view.viewerSide === "spectator";
     const me = view.sides[mySideName];
     const opp = view.sides[oppSideName];
-    const myTurn = !isSpectator && view.currentTurn === mySideName && view.phase !== "over" && !this.aiRunning;
+    ambience(this,me);
+    const myTurn = (!view.coop||view.coop.active) && !isSpectator && view.currentTurn === mySideName && view.phase !== "over" && !this.aiRunning;
 
     // Actions légales pour surligner cartes jouables et cibles valides
     const legal = !this.isOnline && myTurn ? getLegalActions(this.state, mySideName) : [];
@@ -517,6 +532,7 @@ export class BoardController {
     main.innerHTML = `
       ${helperBanner}
       <div class="duel-tools">
+        ${view.coop?'<strong class="pilot">'+escapeHtml(view.currentTurn==='opponent'?opp.name:view.coop.active?'Votre équipe · à vous':view.coop.pilot+' (allié)')+' joue</strong>':''}
         <button data-panel="powers">Divinités</button>
         <button data-panel="journal">Journal</button>
       </div>
@@ -557,7 +573,7 @@ export class BoardController {
           <!-- Barre Médiane : Tour, Événement, Fusions, Contrôles -->
           <div class="altar-midbar">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="phase-badge">T${view.turn} · ${myTurn ? "À toi" : isSpectator ? `Spectateur (${view.sides[view.currentTurn].name})` : `Tour de ${opp.name}`}</span>
+              <span class="phase-badge">T${view.turn} · ${myTurn ? "À toi" : isSpectator ? `Spectateur (${escapeHtml(view.sides[view.currentTurn].name)})` : view.coop&&view.currentTurn==="player"?"Tour de ton allié":`Tour de ${escapeHtml(opp.name)}`}</span>
               ${eventHtml}
               ${this.selectedSpellCard ? `<span class="event-banner" style="border-color:#ee6352;">Choisis une cible pour ${escapeHtml(this.selectedSpellCard.name)}</span>` : ""}
               ${myTurn?me.board.filter(canUnitEvolve).map(u=>'<button class="btn btn-sm btn-primary evo-now" data-unit="'+escapeHtml(String(u.uid))+'">✦ Évoluer · '+escapeHtml(u.name)+'</button>').join(''):''}

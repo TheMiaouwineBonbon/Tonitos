@@ -2,6 +2,8 @@
 // Spellaho : INFINITY — Rendu des Cartes Authentiques & Inspecteur Agrandi
 // ============================================================================
 
+import {artwork} from '../engine/artwork.mjs';
+import {decorate} from './atmosphere.mjs';
 import { COLOR_META, describeLandProduction, describeManaCost } from "../engine/mana.mjs";
 import { KEYWORDS_GLOSSARY } from "../engine/combat.mjs";
 import { normalizeKeyword, cardFraming } from "../engine/catalog.mjs";
@@ -18,6 +20,7 @@ export function escapeHtml(str) {
 export function renderCardElement(card, opts = {}) {
   const el = document.createElement("article");
   el.className = "inf-card";
+  decorate(el,card);
   const focus = cardFraming(card)?.position;
   if(focus) el.style.setProperty("--art-focus",focus);
   el.dataset.family = card.family || "Incolore";
@@ -181,6 +184,19 @@ export function enlargeCard(app, card, label, action) {
   art.hidden = true;
   dialog.prepend(art);
   const svg = dialog.querySelector('svg');
+  const level=decorate(dialog,full,app);
+  if(level>=20){
+    const original=artwork[full.id]||({'trios-heros':'Images/Trios des Héros.webp','maree-inversee':null})[full.id];
+    const alt=button(original?'Archives':'Estampe',()=>{
+      const active=dialog.classList.toggle('alternate3');
+      if(original){
+        const src=active?'../'+original:full.imageResolved;
+        art.src=src;
+        svg.querySelector('.illustration3')?.setAttribute('href',src);
+      }else dialog.classList.toggle('print3',active);
+      alt.textContent=active?'Original':original?'Archives':'Estampe';
+    });
+  }
   const toggle = button('Illustration',()=>{
     art.hidden = !art.hidden;
     svg.style.display = art.hidden ? 'block' : 'none';

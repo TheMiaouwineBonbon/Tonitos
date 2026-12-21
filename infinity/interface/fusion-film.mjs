@@ -7,10 +7,10 @@ const films = {
  'fusion-noxis-bhaal':['noxis-bhaal-fusion.webp','#ff4876','Éclipse des âmes','eclipse'],
  'fusion-heritage-heros':['Héritage des héros.jpg','#ffdc86','Le serment des deux sceaux','sun'],
  'fusion-apocalypse-umi':["Apacalypse d'UMI.jpg",'#54e6ff','La dernière marée','tide'],
- 'fusion-gardien-eveille':['Robot antique gardien.jpg','#ffe2ab','La forge du rempart','shield'],
- 'fusion-dragon-orages':['Dragon Rouge.jpg','#83d5ff','Le feu et la foudre','storm'],
- 'fusion-ruche-souveraine':['Reine Parasite.PNG','#c8ff6a','Le cœur de l’essaim','hive'],
- 'fusion-relique-eveillee':['robot-antique-creation-divine.webp','#c6a9ff','La mémoire des Anciens','circuit']
+ 'fusion-gardien-eveille':['fusion-gardien-eveille.webp','#ffe2ab','La forge du rempart','shield'],
+ 'fusion-dragon-orages':['fusion-dragon-orages.webp','#83d5ff','Le feu et la foudre','storm'],
+ 'fusion-ruche-souveraine':['fusion-ruche-souveraine.webp','#c8ff6a','Le cœur de l’essaim','hive'],
+ 'fusion-relique-eveillee':['fusion-relique-eveillee.webp','#c6a9ff','La mémoire des Anciens','circuit']
 };
 const tau=Math.PI*2;
 const clamp=x=>Math.max(0,Math.min(1,x));

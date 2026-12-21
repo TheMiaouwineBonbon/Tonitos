@@ -94,7 +94,7 @@ export const FUSION_RECIPES = Object.freeze([
       life: 9,
       keywords: ["Vigilance", "Défenseur", "Portée", "Lien de vie"],
       abilityText: "Fusion : À son arrivée, tu gagnes 4 PV et tes autres créatures gagnent +1/+1.",
-      image: "../Images/Robot antique gardien.webp"
+      image: "../infinity/art27/fusion-gardien-eveille.webp"
     },
     ingredientsByGroup: [
       ["chevalier-errant", "chevalier-froussard", "dyklanne", "aventurier"],
@@ -120,7 +120,7 @@ export const FUSION_RECIPES = Object.freeze([
       life: 7,
       keywords: ["Vol", "Célérité", "Gel"],
       abilityText: "Fusion : À son arrivée, inflige 2 dégâts à toutes les créatures adverses et les gèle.",
-      image: "../Images/Dragon Rouge.webp"
+      image: "../infinity/art27/fusion-dragon-orages.webp"
     },
     ingredientsByGroup: [
       ["bebe-dragon", "dragon-rouge-ulgod", "homme-flammes"],
@@ -146,7 +146,7 @@ export const FUSION_RECIPES = Object.freeze([
       life: 11,
       keywords: ["Parasite", "Défenseur", "Portée"],
       abilityText: "Fusion : À son arrivée, crée deux Parasite Larve 1/1 et donne +2/+2 à tous tes Parasites.",
-      image: "../Images/Reine Parasite.webp"
+      image: "../infinity/art27/fusion-ruche-souveraine.webp"
     },
     ingredientsByGroup: [
       ["reine-parasite", "hero-rena", "gardien-parasite"],
@@ -172,7 +172,7 @@ export const FUSION_RECIPES = Object.freeze([
       life: 9,
       keywords: ["Robot antique", "Vigilance", "Massacre"],
       abilityText: "Fusion : À son arrivée, pioche 2 cartes et répare tous tes Robots antiques.",
-      image: "../infinity/art27/robot-antique-creation-divine.webp"
+      image: "../infinity/art27/fusion-relique-eveillee.webp"
     },
     ingredientsByGroup: [
       ["robot-antique-drone", "robot-antique-petit-compagnon", "robot-antique-chien"],

@@ -26,6 +26,7 @@ import { BoardController } from "./board-ui.mjs";
 import { DeckbuilderView } from "./deckbuilder-ui.mjs";
 import { CodexView } from "./codex-ui.mjs";
 import { ExpeditionView } from "./expedition-ui.mjs";
+import {hub} from './chronicles3.mjs';
 import { SanctuaryView } from "./sanctuary-ui.mjs";
 import {conquest} from './conquest.mjs';
 import { CampaignView } from "./campaign-ui.mjs";
@@ -222,6 +223,7 @@ class InfinityApp {
         </button>
       `;
       center.innerHTML = "";
+      hub(this);
       right.innerHTML = `
         <button class="game-pill" id="chrome-seals-pill" title="Ouvrir les invocations" style="padding:7px 13px;font-size:0.84rem;">
           <span class="res-dot" style="background:#6fc8ff;"></span>
