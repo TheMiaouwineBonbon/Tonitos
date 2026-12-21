@@ -1,3 +1,4 @@
+import {miniature} from './mini.mjs';
 import {weekly,targets,objectives} from '../progression/weekly.mjs';
 import {complete} from '../progression/conquest.mjs';
 import {createMatch} from '../engine/match.mjs';
@@ -82,7 +83,7 @@ export function book(app){
  input.oninput=()=>{
  grid.replaceChildren();
  for(const x of c.all.filter(x=>x.name.toLowerCase().includes(input.value.toLowerCase())).sort((a,b)=>(h[b.id]||0)-(h[a.id]||0))){
- const n=h[x.id]||0,btn=document.createElement('button');btn.innerHTML='<img loading="lazy" src="'+esc(x.imageResolved)+'"><b>'+esc(x.name)+'</b><small>Niv. '+Math.min(50,n)+(n>=50?' · Maître de '+esc(x.name):'')+'</small>';
+ const n=h[x.id]||0,btn=document.createElement('button');btn.innerHTML='<img loading="lazy" src="'+esc(miniature(x))+'"><b>'+esc(x.name)+'</b><small>Niv. '+Math.min(50,n)+(n>=50?' · Maître de '+esc(x.name):'')+'</small>';
  btn.onclick=()=>enlargeCard(app,x);grid.append(btn);
  if(n>=50){const title=document.createElement('button');title.textContent='Porter le titre · '+x.name;title.onclick=()=>{p.title='Maître de '+x.name;app.saveCurrentProfile();app.toast('Titre équipé')};grid.append(title)}
  }

@@ -10,9 +10,10 @@ export function conquest(app,tab='route',id=app.profile.starterId,chapter,patron
  const d=decks.find(x=>x.id===id)||decks[0],r=paths[d.id],step=q.wins[d.id]||0,i=chapter??Math.min(2,step);
  const god=patron||d.deityId,art=x=>esc(new URL(c.get(x).imageResolved,document.baseURI).href.replaceAll("\u0027","%27"));
  const go=(t,k=d.id,j,g)=>conquest(app,t,k,j,g);
- root.innerHTML=`<section class="quest"><header><div><small>INFINITY　 /　 LIVRE II</small><h1>La Conquête d’Aetheria</h1></div><b>✧ ${balance(p)} or</b></header>
+ root.innerHTML=`<section class="quest"><header><div><small>INFINITY　 /　 LIVRE II</small><h1>La Conquête d’Aetheria</h1></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" id="q-cinema-btn">✦ Cinématique (Prologue)</button><b>✧ ${balance(p)} or</b></div></header>
  <nav>${[['route','Parcours'],['gods','Missions'],['gate','Pity · Vœux'],['old','Chroniques']].map(([key,label])=>'<button data-tab="'+key+'" aria-pressed="'+(key===tab)+'">'+label+'</button>').join('')}</nav><div class="qcontent"></div></section>`;
  const body=root.querySelector('.qcontent');
+ root.querySelector('#q-cinema-btn')?.addEventListener('click',()=>app.openCinema(0));
  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
  if(tab==='route'){
   const foe=c.get(r[i+1]),need=missing(p,d);

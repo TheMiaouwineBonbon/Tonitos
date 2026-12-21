@@ -105,6 +105,9 @@ export function bindGestures(main,game,me,opp,myTurn,playable){
     const x=e.clientX,y=e.clientY;
     if(!d.overlay){
       if(Math.hypot(x-d.x,y-d.y)<9)return;
+      if(e.pointerType==='touch' && Math.abs(x-d.x)>Math.abs(y-d.y)){
+        hide();drag=null;return;
+      }
       hide();held=null;blocked=d.el;
       if(!e.buttons){cancel();return}
       d.el.setPointerCapture(e.pointerId);

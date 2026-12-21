@@ -12,7 +12,7 @@ test('Chaque carte et fusion a une citation lisible',async()=>{
    assert.ok(p.flavorLines.length && !p.tronque,card.id);
  }
 });
-test('Le combat respecte le réglage de vitesse à 75 %',()=>{
- for(const animSpeed of [.5,.75,1,1.25,1.5,1.75,2])assert.equal(combatSpeed({animSpeed}),animSpeed*.75);
- assert.equal(combatSpeed({}),.75);
+test('Le combat respecte le réglage de vitesse à 60 %',()=>{
+ for(const animSpeed of [.5,.75,1,1.25,1.5,1.75,2])assert.equal(combatSpeed({animSpeed}),animSpeed*.6);
+ assert.equal(combatSpeed({}),.6);
 });

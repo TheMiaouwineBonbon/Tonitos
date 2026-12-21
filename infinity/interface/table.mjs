@@ -1,3 +1,4 @@
+import {miniature} from './mini.mjs';
 import {COLOR_META, landProduction} from '../engine/mana.mjs';
 import {enlargeCard} from './card-view.mjs';
 import {landscapes} from './realms.mjs';
@@ -137,7 +138,7 @@ export function arrangeTable(main, game, me, opp) {
       chip.style.setProperty('--c2',c2);
       chip.style.setProperty('--fan',((idx-(visibleLands.length-1)/2)*4.5)+'deg');
       const img=add('',chip,'img');
-      img.src=def.imageResolved||land.imageResolved;
+      img.src=miniature(def)||land.imageResolved;
       img.alt=land.name;
       const dot=add('land-pip',chip,'i');
       dot.style.background=`linear-gradient(135deg,${c1},${c2})`;
@@ -285,7 +286,7 @@ export function arrangeTable(main, game, me, opp) {
     el.style.setProperty('--drop',Math.min(3,Math.abs(t))*.13+'cqw');
     el.style.setProperty('--overlap',Math.min(0,(61-10.4*cards.length)/Math.max(1,cards.length-1))+'cqw');
     if(!data?.image)return;
-    const svg=cardSvg({...data,...card},{elements:game.app.catalog.elements,prefixe:'duel'+i,image:path=>encodeURI(path.startsWith('../')?path:'../'+path)});
+    const svg=cardSvg({...data,...card,image:miniature(card,card.image||data.image)},{elements:game.app.catalog.elements,prefixe:'duel'+i,image:path=>encodeURI(path.startsWith('../')?path:'../'+path)});
     el.innerHTML=svg;
     el.classList.add('paper');
     el.style.setProperty('--light',String(12*i)+'%');

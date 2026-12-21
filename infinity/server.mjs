@@ -244,7 +244,7 @@ export async function createInfinityServer({
     let relPath = migratePath(decodeURIComponent(pathname));
     if (relPath === "/" || relPath === "/infinity" || relPath === "/infinity/") {
       relPath = "/infinity/index.html";
-    } else if (!relPath.startsWith("/Images/") && !relPath.startsWith("/Sons/") && !relPath.startsWith("/data/") && !relPath.startsWith("/infinity/")) {
+    } else if (!relPath.startsWith("/Images/") && !relPath.startsWith("/Sons/") && !relPath.startsWith("/data/") && !relPath.startsWith("/infinity/") && !relPath.startsWith("/histoire")) {
       // Permet de charger /styles/..., /engine/..., /interface/... depuis /infinity/
       relPath = `/infinity${relPath}`;
     }

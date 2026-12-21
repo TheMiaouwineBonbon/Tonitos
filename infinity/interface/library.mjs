@@ -1,3 +1,4 @@
+import {miniature} from './mini.mjs';
 import {available,missing,playable} from '../progression/origin.mjs';
 import {classifyCardRarity} from "../engine/summoning.mjs";
 import {enlargeCard,renderCardElement, escapeHtml} from "./card-view.mjs";
@@ -11,7 +12,7 @@ export function shelf(view, official) {
   [...own,...official].forEach((deck,i)=>{
     const cover = view.app.catalog.get(deck.coverCardId);
     const button = document.createElement("button");
-    button.innerHTML = (cover ? '<img alt="" loading="lazy" src="'+escapeHtml(cover.imageResolved || cover.image || "")+'">' : "") +
+    button.innerHTML = (cover ? '<img alt="" loading="lazy" src="'+escapeHtml(miniature(cover) || "")+'">' : "") +
       '<small>'+(i<own.length?"Personnel":"Modèle")+'</small><strong>'+escapeHtml(deck.name)+'</strong>';
     const needed=missing(view.app.profile,deck);
     if(needed)button.querySelector('small').textContent=needed+' à obtenir';

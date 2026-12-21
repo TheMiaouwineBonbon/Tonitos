@@ -1,3 +1,4 @@
+import {miniature} from './mini.mjs';
 import {goals,redeem} from "../progression/heritage.mjs";
 import {escapeHtml} from "./card-view.mjs";
 import {recordResourceChange,RARITY_BY_ID} from "../engine/summoning.mjs";
@@ -23,7 +24,7 @@ export function chronicle(view,body){
   };
   function tile(id,c,label,fn){
     const button=document.createElement('button');
-    button.innerHTML='<img alt="" loading="lazy" src="'+escapeHtml(c.imageResolved||c.image)+'"><small>'+escapeHtml(label)+'</small><strong>'+escapeHtml(c.name)+'</strong>';
+    button.innerHTML='<img alt="" loading="lazy" src="'+escapeHtml(miniature(c))+'"><small>'+escapeHtml(label)+'</small><strong>'+escapeHtml(c.name)+'</strong>';
     button.onclick=fn;body.querySelector(id).append(button);
   }
   for(const c of mastered)tile('#masters',c,h.cards[c.id]+' utilisations',()=>view.openFullscreenCard(c));

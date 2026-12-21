@@ -1,3 +1,4 @@
+import {miniature} from './mini.mjs';
 // ============================================================================
 // Spellaho : INFINITY — Rendu des Cartes Authentiques & Inspecteur Agrandi
 // ============================================================================
@@ -66,7 +67,7 @@ export function renderCardElement(card, opts = {}) {
       <span class="card-cost">${costHtml}</span>
     </div>
     <div class="card-art-wrap">
-      <img class="card-art" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(card.name)}" loading="eager">
+      <img class="card-art" src="${escapeHtml(miniature(card,imgSrc))}" alt="${escapeHtml(card.name)}" loading="lazy" decoding="async">
       <span class="card-family-dot" title="${escapeHtml(meta.name)}">
         <img src="${meta.icon}" alt="${escapeHtml(meta.name)}">
       </span>

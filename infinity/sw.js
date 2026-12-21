@@ -2,7 +2,7 @@
 // Spellaho : INFINITY — Service Worker PWA (Cache versionné & Hors-ligne)
 // ============================================================================
 
-const CACHE_NAME = "spellaho-infinity-v3.0.5";
+const CACHE_NAME = "spellaho-infinity-v3.0.7";
 const CORE_ASSETS = ["./styles/chronicles3.css","./interface/atmosphere.mjs","./interface/chronicles3.mjs","./progression/weekly.mjs","./styles/conquest.css","./interface/conquest.mjs","./progression/conquest.mjs",
   "./",
   "./styles/realms.css","./interface/signatures.mjs","./interface/realms.mjs","./interface/origin.mjs","./progression/origin.mjs",
@@ -14,6 +14,8 @@ const CORE_ASSETS = ["./styles/chronicles3.css","./interface/atmosphere.mjs","./
   "./interface/audio.mjs",
   "./interface/board-ui.mjs", "./interface/tempo.mjs",
   "./interface/campaign-ui.mjs",
+  "./interface/cinema.mjs",
+  "./styles/cinema.css","./styles/phone.css","./interface/mini.mjs",
   "./interface/card-view.mjs",
   "./interface/carte-gabarit.mjs",
   "./interface/codex-ui.mjs",
@@ -87,7 +89,12 @@ const CORE_ASSETS = ["./styles/chronicles3.css","./interface/atmosphere.mjs","./
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => Promise.allSettled(CORE_ASSETS.map(url=>cache.add(url))))
+    caches.open(CACHE_NAME).then(async cache=>{
+      const queue=[...new Set(CORE_ASSETS)];
+      await Promise.all(Array.from({length:4},async()=>{
+        while(queue.length)await cache.add(queue.shift()).catch(()=>{});
+      }));
+    })
   );
   self.skipWaiting();
 });
@@ -105,12 +112,23 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   // Ne jamais mettre en cache les appels API multijoueur !
   if (url.pathname.startsWith("/api/")) return;
-  if (event.request.method !== "GET") return;
+  if (event.request.method !== "GET" || url.origin !== location.origin || event.request.headers.has('range')) return;
+  if(url.pathname.includes('/infinity/mini/')){
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE_NAME);
+      const hit=await cache.match(event.request);
+      if(hit)return hit;
+      const response=await fetch(event.request);
+      if(response.ok)await cache.put(event.request,response.clone()).catch(()=>{});
+      return response;
+    })());
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        if (res.ok && url.origin === location.origin) {
+        if (res.status===200 && !["audio","video"].includes(event.request.destination)) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
         }

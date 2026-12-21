@@ -341,7 +341,16 @@ export class BoardController {
           if(!active())return;
           if(this.film===film)this.film=null;
         }
-        await new Promise(resolve=>setTimeout(resolve,delayMs));
+        // Give visible artwork time to decode without stalling on a failed connection.
+        const pending=[...document.querySelectorAll('.battle-row img.card-art:not([hidden])')].filter(img=>{
+          if(img.complete)return false;
+          const rect=img.getBoundingClientRect();
+          return rect.width && rect.right>0 && rect.left<innerWidth;
+        });
+        const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+        await Promise.all([pause(delayMs),pending.length && Promise.race([
+          Promise.allSettled(pending.map(img=>img.decode())),pause(delayMs+1200)
+        ])]);
         if(!active())return;
         const action=chooseAiAction(this.state,config.side,this.app.catalog,{
           difficultyId:config.difficultyId,personalityId:config.personalityId
@@ -608,6 +617,7 @@ export class BoardController {
       : "";
 
     const offsets = [...main.querySelectorAll(".hand-fan,.battle-row,.lands-ribbon")].map(el=>[el.id,el.scrollLeft,el.scrollTop]);
+    const scrollPositions=['my-hand','my-board','opp-board'].map(id=>[id,document.getElementById(id)?.scrollLeft||0]);
     main.innerHTML = `
       ${helperBanner}
       <div class="duel-tools">
@@ -862,6 +872,7 @@ export class BoardController {
       if (confirm("Abandonner cette partie ?")) this.performAction({ type: "CONCEDE" });
     });
     arrangeTable(main,this,me,opp);
+    for(const [id,x] of scrollPositions)if(x && document.getElementById(id))document.getElementById(id).scrollLeft=x;
     bindGestures(main,this,me,opp,myTurn,playableUids);
     for (const [id,x,y] of offsets) document.getElementById(id)?.scrollTo(x,y);
   }

@@ -40,6 +40,7 @@ class FxEngine {
 
   burstAt(x, y, element = "neutral", count = 24) {
     if (this.reduced || !this.ctx) return;
+    if(window.matchMedia?.('(pointer:coarse)').matches)count=Math.min(60-this.particles.length,Math.ceil(count/2));
     const palette = ELEMENT_COLORS[element] || ELEMENT_COLORS.neutral;
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;

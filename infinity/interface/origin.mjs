@@ -1,3 +1,4 @@
+import {miniature} from './mini.mjs';
 import {chooseStarter} from '../progression/origin.mjs';
 import {OFFICIAL_DECKS} from '../engine/decks.mjs';
 export function origin(app,screen){
@@ -22,7 +23,7 @@ export function origin(app,screen){
  }
  for(const d of OFFICIAL_DECKS){
    const b=document.createElement('button');b.dataset.id=d.id;
-   const img=new Image();img.alt='';img.src=app.catalog.get(d.coverCardId).imageResolved;
+   const img=new Image();img.alt='';img.loading="lazy";img.src=miniature(app.catalog.get(d.coverCardId));
    const text=document.createElement('span');text.textContent=d.name;
    const sub=document.createElement('small');sub.textContent=d.colors.join(' · ');
    text.append(sub);b.append(img,text);b.onclick=()=>select(d);list.append(b);

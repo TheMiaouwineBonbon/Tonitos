@@ -213,6 +213,7 @@ export async function pullOnlineProfile(opts = {}) {
 
   try {
     const { status, ok, data } = await callAccountEndpoint("pull", {}, { ...opts, token: session.token });
+    if(opts.isCurrent && !opts.isCurrent())return {status:"stale"};
     if (status === 401) {
       saveCloudSession(null);
       return { status: "expired", error: data.error || "Session expirée. Reconnecte-toi." };
@@ -228,7 +229,7 @@ export async function pullOnlineProfile(opts = {}) {
       cloudEmail: session.email
     });
 
-    if (session.pendingSync && remoteRev > session.rev) {
+    if ((session.pendingSync || opts.hasLocalChanges?.()) && remoteRev > session.rev) {
       const conflict = {
         remoteRev,
         remoteUpdatedAt: Number(data.updatedAt || Date.now()),

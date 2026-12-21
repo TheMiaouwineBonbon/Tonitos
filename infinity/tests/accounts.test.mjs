@@ -260,3 +260,13 @@ test("Serveur local INFINITY expose /api/accounts/* via accounts-worker.mjs", as
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test('Une réponse tardive ne remplace ni une session différente ni une partie en cours',async()=>{
+  const opts={
+    session:{token:'test',email:'test@example.invalid',rev:1},
+    baseUrl:'https://accounts.test',
+    fetchImpl:async()=>Response.json({profile:createDefaultProfile(),rev:2})
+  };
+  assert.equal((await pullOnlineProfile({...opts,isCurrent:()=>false})).status,'stale');
+  assert.equal((await pullOnlineProfile({...opts,hasLocalChanges:()=>true})).status,'conflict');
+});

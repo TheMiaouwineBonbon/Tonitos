@@ -1,3 +1,4 @@
+import {miniature} from './mini.mjs';
 // ============================================================================
 // Spellaho : INFINITY — Sanctuaire des Invocations & Aperçu des Gains Premium
 // ----------------------------------------------------------------------------
@@ -293,7 +294,7 @@ export class SanctuaryView {
 
     b.innerHTML = `
       <div class="gain-media">
-        <img src="${esc(x.imageResolved)}" alt="${esc(x.name)}" decoding="async">
+        <img src="${esc(miniature(x))}" alt="${esc(x.name)}" decoding="async">
         <span class="gain-rarity">${esc(r.label)}</span>
         ${statusBadge}
         ${r.rank >= 4 ? `<span class="gain-foil" aria-hidden="true"></span>` : ""}
@@ -645,7 +646,7 @@ export class SanctuaryView {
             const coin = CURRENCY_META[x.resource];
             return `
               <button type="button" data-id="${x.id}" aria-pressed="${pt === x && this.tab !== "wish"}" style="--coin:${coin.dot}">
-                <img src="${esc(c.get(x.cover).imageResolved)}" alt="" decoding="async">
+                <img src="${esc(miniature(c.get(x.cover)))}" alt="" decoding="async">
                 <span class="vportal-cost"><i aria-hidden="true"></i>${coin.label}</span>
                 <strong>${esc(x.name)}</strong>
                 <small class="vportal-tag">${esc(PORTAL_BADGES[x.id] || "")}</small>

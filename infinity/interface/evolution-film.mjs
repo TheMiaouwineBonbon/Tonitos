@@ -148,6 +148,6 @@ export function playEvolution(app,unit,branch=null,preview=false){
  art.onload=start;
  art.onerror=()=>{art.onerror=close;art.src=card.imageResolved||card.image};
  art.src=royal?.image||source(card)||card.image;
- timeout=setTimeout(()=>{if(!art.naturalWidth)art.src=card.imageResolved||card.image;start()},950);
+ timeout=setTimeout(start,3000);
  return result;
 }

@@ -192,6 +192,6 @@ export function playFusion(app,id,ids=[],preview=false){
  art.onerror=()=>{art.onerror=null;art.src=result.imageResolved||result.image};
  art.onload=start;
  art.src=master(file);
- timer=setTimeout(()=>{if(!art.naturalWidth)art.src=result.imageResolved||result.image;start()},900);
+ timer=setTimeout(start,3000);
  return done;
 }

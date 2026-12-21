@@ -37,6 +37,7 @@ import { SanctuaryView } from "./sanctuary-ui.mjs";
 import {conquest} from './conquest.mjs';
 import { CampaignView } from "./campaign-ui.mjs";
 import { ReplayView } from "./replay-ui.mjs";
+
 import {
   openCreditsModal,
   openSettingsModal,
@@ -76,6 +77,7 @@ class InfinityApp {
     this.sanctuary = new SanctuaryView(this);
     this.campaign = new CampaignView(this);
     this.replays = new ReplayView(this);
+    this.cinema = null;
     this._cloudPushTimer = null;
     this.cloudStatus = loadCloudSession() ? "idle" : "signed-out";
   }
@@ -84,7 +86,8 @@ class InfinityApp {
     fx.init();
     this.applyAccessibilitySettings();
     this.bindGlobalEvents();
-    this.registerServiceWorker();
+    // Do not compete with catalog and first-frame requests on mobile.
+    setTimeout(()=>this.registerServiceWorker(),3500);
 
     this.net.onStatusChange = (info) => this.board.setSyncStatus(info);
     this.net.onUpdate = (room) => {
@@ -234,6 +237,10 @@ class InfinityApp {
           ${icon("book")}
           <span>Conquête</span>
         </button>
+        <button class="game-pill" id="chrome-cinema-btn" title="Cinématique pixel art — Les Légendes d'Aetheria">
+          ${icon("spark")}
+          <span>Cinématique</span>
+        </button>
       `;
       center.innerHTML = "";
       hub(this);
@@ -253,6 +260,7 @@ class InfinityApp {
       `;
 
       document.getElementById("chrome-histoire-btn")?.addEventListener("click", () => this.navigate("campaign"));
+      document.getElementById("chrome-cinema-btn")?.addEventListener("click", () => this.openCinema(0));
       document.getElementById("chrome-seals-pill")?.addEventListener("click", () => this.navigate("sanctuary"));
       document.getElementById("chrome-profile-btn")?.addEventListener("click", () => this.navigate("profile"));
       return;
@@ -401,24 +409,30 @@ class InfinityApp {
       await this.flushCloudPush();
       return;
     }
-    const res = await pullOnlineProfile();
+    const initial=JSON.stringify(this.profile);
+    const res = await pullOnlineProfile({
+      isCurrent:()=>loadCloudSession()?.token===session.token && loadCloudSession()?.rev===session.rev,
+      hasLocalChanges:()=>document.body.classList.contains('in-match') || JSON.stringify(this.profile)!==initial
+    });
+    if(res.status==="stale")return;
     if (res.status === "updated" && res.profile) {
       this.cloudStatus = "synced";
       this.applyCloudProfile(res.profile);
       this.toast(`Profil synchronisé (${session.email} · rév. ${res.rev}).`);
-      if (this.screen !== "match") this.navigate(this.screen);
+      if (!document.body.classList.contains('in-match')) this.navigate(this.screen);
     } else if (res.status === "up-to-date") {
       this.cloudStatus = "synced";
     } else if (res.status === "conflict") {
       this.cloudStatus = "conflict";
-      this.openCloudConflictModal(res.conflict);
+      if(!document.body.classList.contains('in-match'))this.openCloudConflictModal(res.conflict);
+      else this.toast("Sauvegardes différentes. Ouvre ton profil après la partie.");
     } else if (res.status === "expired") {
       this.cloudStatus = "signed-out";
       this.toast("Session en ligne expirée. Reconnecte-toi dans Profil.");
     } else if (res.status === "offline") {
       this.cloudStatus = "offline";
     }
-    if (this.screen === "profile") renderProfileScreen(this);
+    if (this.screen === "profile" && !document.body.classList.contains("in-match")) renderProfileScreen(this);
   }
 
   openCloudConflictModal(conflict) {
@@ -482,13 +496,22 @@ class InfinityApp {
         this.cloudStatus = "synced";
         this.closeModal();
         this.toast(`Version locale envoyée en ligne (rév. #${res.rev}).`);
-        if (this.screen === "profile") renderProfileScreen(this);
+        if (this.screen === "profile" && !document.body.classList.contains("in-match")) renderProfileScreen(this);
       } else if (res.status === "conflict") {
         this.openCloudConflictModal(res.conflict);
       } else {
         this.toast(res.error || "Impossible d'envoyer la sauvegarde.");
       }
     });
+  }
+
+  async openCinema(startSceneIndex = 0) {
+    try {
+      const {CinemaPlayer}=await import('./cinema.mjs');
+      this.cinema ??= new CinemaPlayer(this);
+      if(!document.body.classList.contains('in-match'))await this.cinema.open(startSceneIndex);
+    } catch {return this.toast("Cinématique indisponible. Vérifie ta connexion.")}
+
   }
 
   navigate(screen) {
