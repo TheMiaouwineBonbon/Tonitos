@@ -1,3 +1,4 @@
+import {combatSpeed} from './tempo.mjs';
 import {EVOLUTION_BRANCHES} from '../engine/evolutions.mjs';
 import {artPath} from '../engine/artwork.mjs';
 import {sigil} from "./sigils.mjs";
@@ -118,7 +119,7 @@ export function playEvolution(app,unit,branch=null,preview=false){
    if(quiet){past.remove();film.querySelector('button').textContent='Fermer';return}
    audio.playSfx(sound);
    const lite=innerWidth<960||innerHeight<550||s.graphicsQuality==='eco';
-   const ms=(preview?3900:royal?2900:k<3?(lite?2200:2700):1450)/Math.min(2,Math.max(.5,s.animSpeed||1));
+   const ms=(preview?3900:royal?2900:k<3?(lite?2200:2700):1450)/combatSpeed(s);
    if(!document.body.classList.contains("soft-light"))sigil(film,sound,ms,.04);
    const run=(node,frames,length,delay=0)=>node.animate(frames,{duration:ms*length,delay:ms*delay,fill:'both',easing:'ease-in-out'});
    if(prior)run(past,[{opacity:1},{opacity:1,offset:.49},{opacity:0}],.47);

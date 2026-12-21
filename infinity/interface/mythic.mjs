@@ -1,3 +1,4 @@
+import {combatSpeed} from './tempo.mjs';
 import {audio} from "./audio.mjs";
 import {getDeity} from '../engine/deities.mjs';
 
@@ -44,7 +45,7 @@ export function scene(id,game,preview=false){
    if(quiet()){stage.querySelector('button').textContent='Fermer';return}
  }
  audio.playSfx(({aldia:'sun',nilith:'eclipse',bhaal:'fury',rena:'hive',umi:'tide',ulgod:'storm'})[id]);
- const duration=preview?3600:(small()?1820:2360)/(game.app.profile.settings.animSpeed||1);
+ const duration=preview?3600:(small()?1820:2360)/combatSpeed(game.app.profile.settings);
  const lines=stage.firstElementChild;
  const paths={
  aldia:['scaleY(.04)','scaleY(1.25)'],bhaal:['translateY(60%)','translateY(-22%)'],

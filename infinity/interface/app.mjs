@@ -328,6 +328,7 @@ class InfinityApp {
   }
 
   navigate(screen) {
+    this.board?.cancelTurn();
     this.board?.stopGestures?.();
     window.scrollTo(0,0);
     document.getElementById("card-inspector")?.classList.add("hidden");

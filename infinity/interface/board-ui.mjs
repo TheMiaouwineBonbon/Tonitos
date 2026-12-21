@@ -1,3 +1,4 @@
+import {combatSpeed} from './tempo.mjs';
 import {bindGestures} from './gestures.mjs';
 import {finale} from './realms.mjs';
 import {forms,playEvolution} from "./evolution-film.mjs";
@@ -47,7 +48,15 @@ export class BoardController {
     this.syncStatus = { status: "idle", detail: "" };
   }
 
+  cancelTurn() {
+    this.session = Symbol();
+    this.aiRunning = false;
+    this.sending = false;
+    this.film = null;
+  }
+
   startLocalMatch(matchState, opts = {}) {
+    this.cancelTurn();
     this.divineState = {};
     this.state = matchState;
     this.viewerSide = opts.viewerSide || "player";
@@ -67,6 +76,7 @@ export class BoardController {
   }
 
   startOnlineMatch(roomSummary, viewerSide) {
+    this.cancelTurn();
     this.divineState = {};
     this.isOnline = true;
     this.onMatchFinished=null;
@@ -124,13 +134,17 @@ export class BoardController {
   }
 
   async performAction(action) {
-    if (!this.state || this.aiRunning) return;
+    if (!this.state || this.aiRunning || this.sending || this.state.phase==="over") return;
+    if(this.aiConfig?.side===this.state.currentTurn)return;
     this.selectedAttackerUid = null;
     this.selectedSpellCard = null;
 
     if (this.isOnline) {
+      const session=this.session;
+      this.sending=true;
       try {
         const res = await this.app.net.sendAction(action);
+        if(session!==this.session)return;
         if (!res.ok) {
           audio.playSfx("error");
           this.app.toast(res.error || "Action refusée par le serveur.");
@@ -140,6 +154,8 @@ export class BoardController {
       } catch (err) {
         audio.playSfx("error");
         this.app.toast(err.message || "Erreur réseau.");
+      } finally {
+        if(session===this.session)this.sending=false;
       }
       return;
     }
@@ -223,43 +239,62 @@ export class BoardController {
     if (this.state.currentTurn !== this.aiConfig.side || this.aiRunning) return;
 
     this.aiRunning = true;
-    const delayMs = Math.max(180, Math.round(520 / (this.app.profile.settings.animSpeed || 1)));
-    let safety = 0;
-
-    while (
-      this.state &&
-      this.state.phase !== "over" &&
-      this.state.currentTurn === this.aiConfig.side &&
-      safety < 24
-    ) {
-      safety += 1;
-      if(this.film){ await this.film; this.film=null; }
-      await new Promise((r) => setTimeout(r, delayMs));
-      if (!this.state || this.state.phase === "over") break;
-
-      const action = chooseAiAction(this.state, this.aiConfig.side, this.app.catalog, {
-        difficultyId: this.aiConfig.difficultyId,
-        personalityId: this.aiConfig.personalityId
-      });
-      const res = dispatchAction(this.state, this.aiConfig.side, action, this.app.catalog);
-      if (!res.ok) {
-        const end = dispatchAction(this.state, this.aiConfig.side, { type: "END_TURN" }, this.app.catalog);
-        if (end.ok) this.state = end.state;
-        break;
+    const session=this.session, config=this.aiConfig;
+    const active=()=>session===this.session && this.state?.phase!=="over" &&
+      this.state?.currentTurn===config.side;
+    const delayMs=Math.round(520/combatSpeed(this.app.profile.settings));
+    const endTurn=()=>{
+      if(!active())return;
+      const end=dispatchAction(this.state,config.side,{type:"END_TURN"},this.app.catalog);
+      if(!end.ok)throw Error(end.error);
+      this.state=end.state;
+    };
+    try {
+      for(let i=0;active() && i<24;i++){
+        if(this.film){
+          const film=this.film;
+          await film;
+          if(!active())return;
+          if(this.film===film)this.film=null;
+        }
+        await new Promise(resolve=>setTimeout(resolve,delayMs));
+        if(!active())return;
+        const action=chooseAiAction(this.state,config.side,this.app.catalog,{
+          difficultyId:config.difficultyId,personalityId:config.personalityId
+        });
+        const res=dispatchAction(this.state,config.side,action,this.app.catalog);
+        if(!res.ok)break;
+        this.state=res.state;
+        this.playEventFeedback(res.events);
+        if(!active())break;
+        this.render();
       }
-      this.state = res.state;
-      this.playEventFeedback(res.events);
-      this.render();
-      if(this.film){ await this.film; this.film=null; }
-      if (action.type === "END_TURN") break;
-    }
-
-    this.aiRunning = false;
-    this.render();
-
-    if (this.state && this.state.phase === "over" && !this.finishedHandled) {
-      this.finishedHandled = true;
-      this.handleMatchEnd();
+    } catch(error) {
+      if(session!==this.session)return;
+      console.error("Tour IA interrompu",error);
+      this.app.toast("Action interrompue. Reprise de la partie.");
+    } finally {
+      if(session===this.session){
+        this.aiRunning=false;
+        try { endTurn(); }
+        catch(error){
+          console.error(error);
+          this.app.toast("Tour bloqué. Relance le tour adverse.");
+        }
+        this.render();
+        if(active()){
+          const retry=document.getElementById("btn-end-turn");
+          if(retry){
+            retry.disabled=false;
+            retry.textContent="Relancer le tour adverse";
+            retry.onclick=()=>this.maybeTriggerAiTurn();
+          }
+        }
+        if(this.state?.phase==="over"&&!this.finishedHandled){
+          this.finishedHandled=true;
+          this.handleMatchEnd();
+        }
+      }
     }
   }
 

@@ -1,3 +1,4 @@
+import {combatSpeed} from './tempo.mjs';
 import {signatures} from './signatures.mjs';
 import {strike} from './strike.mjs';
 import {ritual} from "./mythic.mjs";
@@ -5,20 +6,22 @@ const colors={Blanc:'#ffe9a7',Bleu:'#77deff',Vert:'#62efad',Noir:'#d39afa',Rouge
 export function battleMotion(board,events){
   const settings=board.app.profile.settings;
   if(settings.reducedMotion||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const speed=settings.animSpeed||1;
+  const speed=combatSpeed(settings);
   const nodes=()=>new Map([...document.querySelectorAll('.battle-row article')].map(n=>[n.dataset.uid,n]));
   const rect=n=>n?.getBoundingClientRect();
   const old=new Map([...nodes()].map(([id,n])=>[id,{r:rect(n),n,lane:n.closest('.battle-row').id}]));
   const move=(n,frames,ms,delay=0)=>n?.animate(frames,{duration:ms/speed,delay:delay/speed,easing:'cubic-bezier(.22,.74,.27,1)'});
   const effect=(r,cls,frames,ms,text='',delay=0,source=null)=>{
     if(!r?.width)return;
+    if(document.getElementsByClassName('spell-motion').length>=48)return;
     const node=source?source.cloneNode(true):document.createElement('div');
     if(!source)node.textContent=text;
     node.className='spell-motion '+cls;
     node.setAttribute('aria-hidden','true');
     Object.assign(node.style,{left:r.x+'px',top:r.y+'px',width:r.width+'px',height:r.height+'px'});
     document.body.append(node);
-    move(node,frames,ms,delay).onfinish=()=>node.remove();
+    const animation=move(node,frames,ms,delay);
+    animation.onfinish=animation.oncancel=()=>node.remove();
   };
   const arc=(a,b,ms,cls,src,delay=0)=>{
     if(!a||!b)return;
@@ -26,7 +29,9 @@ export function battleMotion(board,events){
     effect(a,cls,[{transform:'scale(1)'},{transform:'translate('+x+'px,'+y+'px) rotate(12deg) scale(.5)',opacity:0}],ms,'',delay,src);
   };
   const number=(r,x,delay=0)=>{if(x)effect(r,x>0?'plus':'minus',[{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'translateY(-10px) scale(1.2)',offset:.25},{opacity:0,transform:'translateY(-60px)'}],890,(x>0?'+':'−')+Math.abs(x),delay)};
+  const session=board.session;
   requestAnimationFrame(()=>{
+    if(session!==board.session)return;
     if(!document.body.classList.contains('in-match'))return;
     const live=nodes(), mine=board.getViewState()?.viewerSide==='opponent'?'opponent':'player';
     const side=s=>s===mine?'.south':'.north';

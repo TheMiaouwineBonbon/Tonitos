@@ -255,7 +255,33 @@ export function cardFraming(card) {
   const x = card.art?.position?.split(' ')[0] || '50%';
   return {...card.art, dimensions:crop.dimensions, position:x+' '+crop.y+'%'};
 }
+const citations = {
+  "bhaal-terrestre": "À son premier pas, la terre se souvint de ses crocs.",
+  "aldia-terrestre": "Sa main sentait le pain chaud et la pluie.",
+  "nilith-terrestre": "Une corde vibre ici. Un cœur s’arrête ailleurs.",
+  "rena-terrestre": "Au son de son sifflet, les terriers se vident.",
+  "archer-bordeciel": "Le temps d’une bouffée, le vent a tourné.",
+  "gargouille-maudite": "Elle garde la porte depuis qu’on a muré l’entrée.",
+  "tourelle-antique": "Le royaume est tombé. La consigne tient toujours.",
+  "chasseur-dragons": "Le plus dur, c’est de le faire descendre.",
+  "adepte-claudia": "Claudia m’a dit de surveiller mon ombre. Elle ment.",
+  "porte-etendard": "Quand ma voix lâchera, suivez les couleurs.",
+  "abomination": "Il lui reste assez d’humain pour dire merci.",
+  "umi-terrestre": "Même à terre, il entend les secrets des noyés.",
+  "ulgod-terrestre": "Il posa sa coupe. La montagne cracha le feu.",
+  "filet-profondeurs": "Les mailles gardent le froid des abysses.",
+  "dernier-rempart": "Il reste deux flèches. Choisis bien la tienne.",
+  "fureur-divine": "Sous le même ciel, les deux armées prièrent trop tard.",
+  "maree-inversee": "Ce soir, c’est la mer qui rend ses prises.",
+  "pacte-survie": "Il signa de son nom et paya du mien.",
+  "renforts-aube": "Deux bannières se levèrent avant le soleil.",
+  "discussion-mortelle": "Tu te souviens du bon vieux temps où on respirait ?",
+  "repos-eternel": "Les oiseaux ont fait leur nid entre ses côtes.",
+  "epee-roi-sorcier": "Dans la main de Connor, la lame se souvient du trône."
+};
+
 export function normalizeEntry(raw, kind, basePrefix = "../") {
+  if(!raw.flavor?.trim() && citations[raw.id]) raw={...raw,flavor:citations[raw.id]};
   if(artPath(raw.id))raw={...raw,image:artPath(raw.id)};
   if(raw.id==="aldia")raw={...raw,name:"Aldia, forme divine",image:"infinity/art27/aldia-divine.webp"};
   const divine = {bhaal:"Bhaal",umi:"UMI",ulgod:"Ulgod",nilith:"Nilith",rena:"Rena"}[raw.id];

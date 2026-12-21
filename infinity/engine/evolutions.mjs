@@ -81,9 +81,11 @@ export const FUSION_RECIPES = Object.freeze([
   {
     id: "fusion-gardien-eveille",
     name: "Gardien Éveillé d'Aetheria",
+      flavor: "Sous le plastron, deux cœurs battent à l’unisson.",
     customResult: {
       id: "fusion-gardien-eveille",
       name: "Gardien Éveillé d'Aetheria",
+      flavor: "Sous le plastron, deux cœurs battent à l’unisson.",
       subtitle: "Fusion Chevalier & Armure Antique",
       family: "Blanc",
       type: "Créature légendaire - Fusion Gardien",
@@ -105,9 +107,11 @@ export const FUSION_RECIPES = Object.freeze([
   {
     id: "fusion-dragon-orages",
     name: "Dragon des Orages",
+      flavor: "Le tonnerre arrive toujours après ses ailes.",
     customResult: {
       id: "fusion-dragon-orages",
       name: "Dragon des Orages",
+      flavor: "Le tonnerre arrive toujours après ses ailes.",
       subtitle: "Fusion Flamme & Tempête",
       family: "Multicolore",
       type: "Créature légendaire - Fusion Dragon",
@@ -129,9 +133,11 @@ export const FUSION_RECIPES = Object.freeze([
   {
     id: "fusion-ruche-souveraine",
     name: "Ruche Souveraine",
+      flavor: "Mille bouches prononcent le même ordre.",
     customResult: {
       id: "fusion-ruche-souveraine",
       name: "Ruche Souveraine",
+      flavor: "Mille bouches prononcent le même ordre.",
       subtitle: "Fusion Essaim & Reine",
       family: "Vert",
       type: "Créature légendaire - Fusion Parasite",
@@ -153,9 +159,11 @@ export const FUSION_RECIPES = Object.freeze([
   {
     id: "fusion-relique-eveillee",
     name: "Relique Éveillée des Anciens",
+      flavor: "Le premier rouage tourna après mille ans de silence.",
     customResult: {
       id: "fusion-relique-eveillee",
       name: "Relique Éveillée des Anciens",
+      flavor: "Le premier rouage tourna après mille ans de silence.",
       subtitle: "Fusion Réseau Antique",
       family: "Incolore",
       type: "Créature légendaire - Fusion Robot antique",

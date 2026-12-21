@@ -1,3 +1,4 @@
+import {combatSpeed} from './tempo.mjs';
 import {sigil} from "./sigils.mjs";
 import { FUSION_RECIPES } from '../engine/evolutions.mjs';
 import { audio } from './audio.mjs';
@@ -160,7 +161,7 @@ export function playFusion(app,id,ids=[],preview=false){
  const skip=stage.querySelector('button');skip.onclick=close;
  stage.oncancel=e=>{e.preventDefault();close()};
  const lite=innerWidth<960||innerHeight<550||settings.graphicsQuality==='eco';
- const duration=(preview?3700:lite?2180:2650)/Math.max(.5,Math.min(2,settings.animSpeed||1));
+ const duration=(preview?3700:lite?2180:2650)/combatSpeed(settings);
  const scale=Math.min(devicePixelRatio||1,(lite?940:1600)/Math.max(innerWidth,innerHeight));
  canvas.width=Math.round(innerWidth*scale);canvas.height=Math.round(innerHeight*scale);
  function start(){

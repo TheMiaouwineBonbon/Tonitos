@@ -1,3 +1,4 @@
+import {combatSpeed} from './tempo.mjs';
 import {migratePath} from '../engine/artwork.mjs';
 import {getDeity} from '../engine/deities.mjs';
 const zones={
@@ -47,7 +48,7 @@ export function finale(board){
  const dialog=document.createElement('dialog');
  dialog.className='last-sky '+(draw?'balance':won?'triumph':'fall');
  const title=paint(dialog,id);
- const duration=2450/Math.max(.5,Number(s.animSpeed)||1);
+ const duration=2450/combatSpeed(s);
  dialog.style.setProperty('--time',duration+'ms');
  dialog.setAttribute('aria-label','Fin du duel');
  dialog.innerHTML='<div class="final-art"></div><div class="final-orbit"></div><img alt=""><section><small></small><strong></strong><span></span></section><button autofocus>Passer ›</button>';

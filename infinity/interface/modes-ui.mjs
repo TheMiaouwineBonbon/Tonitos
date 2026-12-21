@@ -542,7 +542,7 @@ export function openSettingsModal(app) {
         <input type="range" id="set-font" min="0.9" max="1.25" step="0.05" value="${s.fontScale}">
       </label>
       <label style="display:flex;justify-content:space-between;align-items:center;">
-        <span>Vitesse des animations (${s.animSpeed}×)</span>
+        <span>Rythme de combat · base 75 % (réglage ${s.animSpeed}×)</span>
         <input type="range" id="set-speed" min="0.5" max="2" step="0.25" value="${s.animSpeed}">
       </label>
       <label><input type="checkbox" id="set-hc" ${s.highContrast ? "checked" : ""}> Contraste renforcé</label>
